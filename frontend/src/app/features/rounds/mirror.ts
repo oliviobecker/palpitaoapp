@@ -23,6 +23,8 @@ import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
   selector: 'app-mirror',
   imports: [FormsModule, RouterLink, TranslatePipe, EmptyState, Icon, SkeletonList],
   templateUrl: './mirror.html',
+  // A reading column on desktop instead of a full-width row per match.
+  styles: ':host { display: block; max-width: 720px; margin-inline: auto; }',
 })
 export class Mirror implements OnInit {
   private readonly route = inject(ActivatedRoute);

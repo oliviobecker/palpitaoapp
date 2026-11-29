@@ -38,6 +38,8 @@ import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-
     MultiplierBadge,
   ],
   templateUrl: './results.html',
+  // A reading column on desktop instead of a full-width row per match.
+  styles: ':host { display: block; max-width: 720px; margin-inline: auto; }',
 })
 export class Results implements OnInit {
   private readonly route = inject(ActivatedRoute);

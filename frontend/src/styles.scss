@@ -89,7 +89,9 @@
 
 html,
 body {
-  overflow-x: hidden;
+  // clip, not hidden: hidden turns body into a scroll container and breaks
+  // position: sticky everywhere (the prediction save bar).
+  overflow-x: clip;
 }
 
 // --- Keyboard focus --------------------------------------------------------

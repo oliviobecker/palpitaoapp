@@ -1,26 +1,24 @@
-.team-name {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+:host {
+  display: block;
+  max-width: 720px;
+  margin-inline: auto;
 }
-.team-badge {
-  display: inline-flex;
+/* Home name | box × box | away name: the names sit right next to their boxes. */
+.score-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 8px;
-  flex: none;
-  color: #fff;
-  font-size: 0.62rem;
-  font-weight: 800;
+  gap: 0.5rem;
+}
+.team-name {
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 .score-box {
   width: 3.25rem;
   height: 3.25rem;
-  flex: none;
   padding: 0;
   text-align: center;
   font-size: 1.4rem;
@@ -28,6 +26,9 @@
   border-radius: 12px;
 }
 .predictions-bar {
+  position: sticky;
+  z-index: 5;
+  bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px) + 0.5rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -45,7 +46,6 @@
 }
 @media (min-width: 768px) {
   .predictions-bar {
-    position: sticky;
     bottom: 1rem;
   }
 }
