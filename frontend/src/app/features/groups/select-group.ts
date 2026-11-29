@@ -1,3 +1,4 @@
+import { BrandMark } from '@shared/components/brand-mark/brand-mark';
 import {
   Component,
   ChangeDetectionStrategy,
@@ -18,11 +19,11 @@ import { GroupsService } from '@core/services/groups.service';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-select-group',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, BrandMark],
   template: `
     <div class="container py-4" style="max-width: 560px;">
       <div class="text-center mb-4">
-        <div class="auth-logo">⚽</div>
+        <div class="auth-logo"><app-brand-mark [size]="48" /></div>
         <h1 class="h4 fw-bold mb-1">{{ 'selectGroup.title' | translate }}</h1>
         <p class="text-muted small mb-0">{{ 'selectGroup.subtitle' | translate }}</p>
       </div>

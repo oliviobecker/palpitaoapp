@@ -49,7 +49,7 @@
   </div>
 
   @for (group of groups(); track group.date) {
-    <div class="text-uppercase text-muted small fw-bold mt-2 mb-1">{{ group.date }}</div>
+    <div class="section-label mt-2 mb-1">{{ group.date }}</div>
     @for (f of group.fixtures; track f.externalId) {
       <div
         class="card mb-2"

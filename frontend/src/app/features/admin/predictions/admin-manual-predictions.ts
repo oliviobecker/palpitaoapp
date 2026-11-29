@@ -66,7 +66,7 @@ import { avatarColor } from '@shared/utils/avatar.util';
         flex: none;
         color: #fff;
         font-size: 0.62rem;
-        font-weight: 800;
+        font-weight: 700;
         letter-spacing: 0.02em;
       }
       .score-box {

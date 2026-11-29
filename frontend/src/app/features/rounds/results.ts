@@ -60,7 +60,7 @@ import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-
       --oc: var(--success-fill);
     }
     .result-card--column {
-      --oc: #d97706;
+      --oc: var(--amber-ink);
     }
     .result-card--miss {
       --oc: var(--border-strong);

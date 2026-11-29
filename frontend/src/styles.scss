@@ -6,7 +6,7 @@
 
 :root {
   // --- Palette ------------------------------------------------------------
-  --app-bg: #f3f5f9;
+  --app-bg: #f6f7f9;
   --surface: #ffffff;
   --surface-2: #f8fafc;
   --ink: #1f2733;
@@ -27,12 +27,34 @@
   --navbar-ink: #eef1f6;
   --navbar-muted: #9aa6b8;
 
+  // One accent: the brand green is the action, link, focus and selection colour.
+  // --on-accent is the text on a filled accent surface; --accent-soft its quiet tint.
+  --on-accent: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--bs-primary) 10%, transparent);
+  // Amber = "worth more / attention"; red = live, eliminated, destructive, error.
+  --amber-ink: #b45309;
+  --red-ink: #b91c1c;
+  // "Selected" fills (filter tabs, the vs chip) invert the surface instead of using a colour.
+  --inverse: var(--ink);
+  --on-inverse: var(--surface);
+
   // --- Radii & shadows ----------------------------------------------------
-  --radius-sm: 10px;
-  --radius: 14px;
-  --radius-lg: 18px;
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
-  --shadow: 0 6px 20px rgba(16, 24, 40, 0.06);
+  // Three radii for everything. Surfaces are flat: --shadow is for floating layers only
+  // (menus, dialogs, toasts, sticky bars).
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: none;
+  --shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+
+  // --- Type scale ---------------------------------------------------------
+  --fs-2xs: 0.6875rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
 
   // --- Bootstrap overrides (cascade app-wide) -----------------------------
   --bs-body-bg: var(--app-bg);
@@ -48,14 +70,14 @@
   --bs-success: var(--success-fill);
   --bs-success-rgb: 21, 128, 61;
 
-  // One blue for every action, link, focus ring and "you" marker. Bootstrap ships
-  // #0d6efd; without these the app mixes two blues.
-  --bs-primary: #2563eb;
-  --bs-primary-rgb: 37, 99, 235;
-  --bs-link-color: #2563eb;
-  --bs-link-color-rgb: 37, 99, 235;
-  --bs-link-hover-color: #1d4fd0;
-  --bs-link-hover-color-rgb: 29, 79, 208;
+  // Bootstrap ships a blue primary; the app's primary is the brand green (white on it is
+  // 5.0:1). Links use the darker green ink.
+  --bs-primary: #15803d;
+  --bs-primary-rgb: 21, 128, 61;
+  --bs-link-color: #0f7a39;
+  --bs-link-color-rgb: 15, 122, 57;
+  --bs-link-hover-color: #0b5f2c;
+  --bs-link-hover-color-rgb: 11, 95, 44;
 
   // Height of the fixed mobile bottom nav (shell); sticky bars sit above it.
   --bottomnav-h: 3.75rem;
@@ -78,12 +100,18 @@
   --border-strong: #3a4a66;
   --brand-ink: #4ade80;
 
-  --bs-link-color: #7aa7ff;
-  --bs-link-color-rgb: 122, 167, 255;
-  --bs-link-hover-color: #a5c3ff;
-  --bs-link-hover-color-rgb: 165, 195, 255;
+  // A brighter green carries on dark surfaces; filled buttons take dark text on it.
+  --bs-primary: #22c55e;
+  --bs-primary-rgb: 34, 197, 94;
+  --on-accent: #04220f;
+  --amber-ink: #fbbf24;
+  --red-ink: #f87171;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --bs-link-color: #4ade80;
+  --bs-link-color-rgb: 74, 222, 128;
+  --bs-link-hover-color: #86efac;
+  --bs-link-hover-color-rgb: 134, 239, 172;
+
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
@@ -142,14 +170,106 @@ h6 {
   --bs-card-border-radius: var(--radius-lg);
   --bs-card-inner-border-radius: calc(var(--radius-lg) - 1px);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  transition:
-    box-shadow 0.18s ease,
-    transform 0.18s ease;
+  box-shadow: none;
 }
 
 .card.shadow-sm {
-  box-shadow: var(--shadow-sm) !important;
+  box-shadow: none !important;
+}
+
+// One surface holding a list: rows split by hairlines instead of a stack of loose cards.
+.list-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.list-row + .list-row {
+  border-top: 1px solid var(--border);
+}
+a.list-row:hover,
+button.list-row:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+// Underlined tabs: the admin areas, the round-list filter and the round-detail sections.
+// One scrollable row on a phone, never a wrapped block of chips.
+.tab-strip {
+  display: flex;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab-strip::-webkit-scrollbar {
+  display: none;
+}
+.tab-strip__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  padding: 0.6rem 0;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tab-strip__tab:hover {
+  color: var(--ink);
+}
+.tab-strip__tab.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--bs-primary);
+}
+.tab-strip__count {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+// The quieter second level under an area (Participants: list / requests / aliases).
+.tab-strip--sub {
+  gap: 0.4rem;
+  border-bottom: 0;
+}
+.tab-strip--sub .tab-strip__tab {
+  padding: 0.3rem 0.75rem;
+  margin-bottom: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+.tab-strip--sub .tab-strip__tab.is-active {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+// Numbers that line up: scores, points, positions, counters.
+.num,
+.badge,
+.score-box,
+.score-chip,
+.stat-card__value,
+.rank-pts,
+.rank-pos,
+.podium__pts {
+  font-variant-numeric: tabular-nums;
 }
 
 // --- Buttons ---------------------------------------------------------------
@@ -158,10 +278,9 @@ h6 {
   --bs-btn-font-weight: 600;
   --bs-btn-padding-y: 0.5rem;
   --bs-btn-padding-x: 0.9rem;
-  letter-spacing: 0.01em;
   transition:
-    filter 0.15s ease,
-    box-shadow 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
     transform 0.05s ease;
 }
 
@@ -172,28 +291,25 @@ h6 {
 .btn-lg {
   --bs-btn-border-radius: var(--radius);
   --bs-btn-padding-y: 0.7rem;
+  --bs-btn-font-size: 1rem;
 }
 
-.btn-sm {
-  --bs-btn-border-radius: 8px;
-}
-
-.btn-primary {
+// Filled buttons are flat. Primary and success are the same green: there is one accent.
+.btn-primary,
+.btn-success {
+  --bs-btn-color: var(--on-accent);
   --bs-btn-bg: var(--bs-primary);
   --bs-btn-border-color: var(--bs-primary);
-  --bs-btn-hover-bg: #1d4fd0;
-  --bs-btn-hover-border-color: #1d4fd0;
-  --bs-btn-active-bg: #1a47bb;
-  box-shadow: 0 6px 16px rgba(var(--bs-primary-rgb), 0.22);
-}
-
-.btn-success {
-  --bs-btn-bg: var(--success-fill);
-  --bs-btn-border-color: var(--success-fill);
-  --bs-btn-hover-bg: #166534;
-  --bs-btn-hover-border-color: #166534;
-  --bs-btn-active-bg: #14532d;
-  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+  --bs-btn-hover-color: var(--on-accent);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--bs-primary) 88%, #000);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--bs-primary) 88%, #000);
+  --bs-btn-active-color: var(--on-accent);
+  --bs-btn-active-bg: color-mix(in srgb, var(--bs-primary) 78%, #000);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--bs-primary) 78%, #000);
+  --bs-btn-disabled-color: var(--on-accent);
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
 }
 
 // Outline buttons: lighter, neutral border to match the mockup's quiet actions.
@@ -209,16 +325,17 @@ h6 {
   --bs-btn-hover-color: var(--ink);
 }
 
-// A pressed/selected outline-primary (segmented tabs) is the same blue as a primary button.
+// A pressed/selected outline-primary (segmented tabs) is filled like a primary button.
 .btn-outline-primary {
   --bs-btn-active-bg: var(--bs-primary);
   --bs-btn-active-border-color: var(--bs-primary);
-  --bs-btn-active-color: #fff;
+  --bs-btn-active-color: var(--on-accent);
 }
 
 // Bootstrap compiles its default blue into these; point them at the token.
 .progress {
   --bs-progress-bar-bg: var(--bs-primary);
+  --bs-progress-bg: var(--surface-2);
 }
 .nav-pills {
   --bs-nav-pills-link-active-bg: var(--bs-primary);
@@ -245,7 +362,7 @@ h6 {
 .form-control,
 .form-select {
   --bs-border-radius: var(--radius-sm);
-  background-color: var(--surface-2);
+  background-color: var(--surface);
   border-color: var(--border-strong);
   color: var(--ink);
   padding: 0.55rem 0.8rem;
@@ -259,16 +376,15 @@ h6 {
 }
 
 .form-label {
-  font-size: 0.78rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.02em;
   color: var(--ink-soft);
   margin-bottom: 0.3rem;
 }
 
 // Leading-icon boxes blend with the field (same surface) for a seamless look.
 .input-group-text {
-  background: var(--surface-2);
+  background: var(--surface);
   border-color: var(--border-strong);
   color: var(--muted);
 }
@@ -292,52 +408,67 @@ app-form-field.is-invalid .form-select:focus {
 
 // Soft (tinted) button — quiet primary action like "Search fixtures".
 .btn-soft-primary {
-  --bs-btn-color: var(--bs-primary);
-  --bs-btn-bg: rgba(var(--bs-primary-rgb), 0.08);
-  --bs-btn-border-color: rgba(var(--bs-primary-rgb), 0.18);
-  --bs-btn-hover-color: #1d4fd0;
-  --bs-btn-hover-bg: rgba(var(--bs-primary-rgb), 0.14);
-  --bs-btn-hover-border-color: rgba(var(--bs-primary-rgb), 0.28);
-  --bs-btn-active-bg: rgba(var(--bs-primary-rgb), 0.18);
-  --bs-btn-disabled-color: var(--bs-primary);
+  --bs-btn-color: var(--bs-link-color);
+  --bs-btn-bg: rgba(var(--bs-primary-rgb), 0.1);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--bs-link-hover-color);
+  --bs-btn-hover-bg: rgba(var(--bs-primary-rgb), 0.16);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--bs-link-hover-color);
+  --bs-btn-active-bg: rgba(var(--bs-primary-rgb), 0.22);
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--bs-link-color);
   --bs-btn-disabled-bg: rgba(var(--bs-primary-rgb), 0.06);
-  --bs-btn-disabled-border-color: rgba(var(--bs-primary-rgb), 0.12);
+  --bs-btn-disabled-border-color: transparent;
 }
 
 // --- Badges ----------------------------------------------------------------
+// Small rounded tags, tinted rather than filled. Colour means something: green =
+// positive / "you", amber = worth more / attention, red = live, eliminated, destructive.
+// Everything descriptive (competition, phase, counters) is neutral.
 .badge {
-  --bs-badge-border-radius: 999px;
+  --bs-badge-border-radius: 6px;
   --bs-badge-font-weight: 600;
-  --bs-badge-padding-x: 0.6em;
-  --bs-badge-padding-y: 0.4em;
-  letter-spacing: 0.01em;
+  --bs-badge-font-size: var(--fs-xs);
+  --bs-badge-padding-x: 0.5em;
+  --bs-badge-padding-y: 0.3em;
 }
 
-// Semantic badge set. Colour means something: blue = action/"you"/classic accent,
-// amber = multiplier, red = live/eliminated/destructive only. Everything descriptive
-// (competition, phase, counters) is the neutral soft badge, which follows the theme.
-.badge-soft {
-  background: var(--surface-2);
-  color: var(--ink-soft);
-  border: 1px solid var(--border-strong);
+.badge-soft,
+.badge.text-bg-secondary,
+.badge.text-bg-info {
+  background: var(--surface-2) !important;
+  color: var(--ink-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
-.badge-accent {
-  background: rgba(var(--bs-primary-rgb), 0.1);
-  color: #1d4fd0;
+.badge-accent,
+.badge.text-bg-primary,
+.badge.text-bg-success {
+  background: var(--accent-soft) !important;
+  color: var(--bs-link-color) !important;
 }
-.badge-mult {
-  background: rgba(245, 158, 11, 0.16);
-  color: #b45309;
+.badge-mult,
+.badge.text-bg-warning {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: var(--amber-ink) !important;
 }
+.badge.text-bg-danger {
+  background: rgba(239, 68, 68, 0.12) !important;
+  color: var(--red-ink) !important;
+}
+// The loud exceptions: a ×3+ multiplier, and anything marked solid (live, hard counters).
 .badge-mult--high {
-  background: #b45309;
-  color: #fff;
+  background: #b45309 !important;
+  color: #fff !important;
 }
-[data-bs-theme='dark'] .badge-accent {
-  color: #93b4ff;
+.badge.badge-solid.text-bg-danger {
+  background: #dc2626 !important;
+  color: #fff !important;
 }
-[data-bs-theme='dark'] .badge-mult:not(.badge-mult--high) {
-  color: #fbbf24;
+.badge.badge-solid.text-bg-primary,
+.badge.badge-solid.text-bg-success {
+  background: var(--bs-primary) !important;
+  color: var(--on-accent) !important;
 }
 // A real score: an inverted chip that stays legible in both themes.
 .score-chip {
@@ -356,13 +487,51 @@ app-form-field.is-invalid .form-select:focus {
 }
 
 // --- Alerts / tables / misc ------------------------------------------------
+// Quiet notes rather than banners: a light tint, no border, the text in ink.
 .alert {
   --bs-alert-border-radius: var(--radius);
-  border: 1px solid transparent;
+  --bs-alert-padding-x: 0.9rem;
+  --bs-alert-padding-y: 0.7rem;
+  --bs-alert-color: var(--ink);
+  --bs-alert-link-color: var(--ink);
+  border: 0;
+  font-size: var(--fs-md);
+}
+.alert-warning {
+  --bs-alert-bg: rgba(245, 158, 11, 0.12);
+}
+.alert-info,
+.alert-secondary {
+  --bs-alert-bg: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.alert-success {
+  --bs-alert-bg: var(--accent-soft);
+}
+.alert-danger {
+  --bs-alert-bg: rgba(239, 68, 68, 0.1);
 }
 
 .table {
   --bs-table-border-color: var(--border);
+  --bs-table-bg: transparent;
+}
+// Highlighted rows are tints of the theme, so they hold in the dark theme too
+// (Bootstrap's table-primary / table-danger are fixed pale colours).
+.table > tbody > tr.table-primary > *,
+.table > tbody > tr.table-danger > * {
+  --bs-table-color: var(--ink);
+  --bs-table-hover-color: var(--ink);
+  --bs-table-border-color: var(--border);
+  color: var(--ink);
+}
+.table > tbody > tr.table-primary > * {
+  --bs-table-bg: var(--accent-soft);
+  --bs-table-hover-bg: var(--accent-soft);
+}
+.table > tbody > tr.table-danger > * {
+  --bs-table-bg: rgba(239, 68, 68, 0.08);
+  --bs-table-hover-bg: rgba(239, 68, 68, 0.08);
 }
 
 .dropdown-menu,
@@ -379,63 +548,49 @@ app-form-field.is-invalid .form-select:focus {
 
 // --- Reusable utilities ----------------------------------------------------
 
-// Tiny uppercase section label (e.g. "GERENCIAR", "CICLO DA RODADA").
+// Small section label above a group of content (sentence case, never shouted).
 .section-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
-// Soft tinted icon tile used in action lists / stat cards.
+// Icon tile used in action lists. Neutral by default; colour only when it means
+// something (green = go / done, amber = needs attention, red = danger). The legacy
+// blue / teal / violet modifiers stay as aliases of the neutral tile.
 .icon-tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 12px;
-  background: rgba(var(--bs-primary-rgb), 0.1);
-  font-size: 1.15rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink-soft);
   flex: none;
 }
-// The accent colour doubles as the icon colour: app-icon uses currentColor, so
-// any <app-icon> placed inside a tile picks up the matching tint automatically.
-.icon-tile--blue {
-  background: rgba(var(--bs-primary-rgb), 0.12);
-  color: var(--bs-primary);
-}
 .icon-tile--green {
-  background: rgba(22, 163, 74, 0.14);
-  color: var(--brand);
+  background: var(--accent-soft);
+  color: var(--bs-link-color);
 }
 .icon-tile--amber {
   background: rgba(245, 158, 11, 0.16);
-  color: #d97706;
+  color: var(--amber-ink);
 }
 .icon-tile--red {
-  background: rgba(239, 68, 68, 0.13);
-  color: #dc2626;
-}
-.icon-tile--teal {
-  background: rgba(13, 148, 136, 0.14);
-  color: #0d9488;
-}
-.icon-tile--violet {
-  background: rgba(124, 58, 237, 0.13);
-  color: #7c3aed;
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--red-ink);
 }
 
-// Stat card: icon tile + big number + label (admin dashboard).
+// Stat card: big number + label.
 .stat-card .stat-card__value {
-  font-size: 1.6rem;
-  font-weight: 800;
+  font-size: var(--fs-2xl);
+  font-weight: 700;
   line-height: 1.1;
   color: var(--ink);
 }
 .stat-card .stat-card__label {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
@@ -448,38 +603,37 @@ app-form-field.is-invalid .form-select:focus {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
   color: var(--ink);
   text-decoration: none;
   transition:
     border-color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.12s ease;
+    background-color 0.15s ease;
 }
 .action-card:hover {
   border-color: var(--border-strong);
-  box-shadow: var(--shadow);
-  transform: translateY(-1px);
+  background: var(--surface-2);
   color: var(--ink);
 }
 .action-card__title {
   font-weight: 600;
 }
 .action-card__sub {
-  font-size: 0.78rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 .action-card__arrow {
   margin-left: auto;
   color: var(--muted);
-  font-size: 1.1rem;
 }
 
 // --- Round list visuals (admin + participant) -----------------------------
-// A card/row keyed by round status via the --c custom property.
-.r--draft {
+// A row keyed by round status via the --c custom property. Only the states that need
+// the eye are coloured: open is green, in play is amber, cancelled is red. A draft and
+// a finished round are neutral.
+.r--draft,
+.r--scored {
   --c: #64748b;
-  --c-ink: #475569;
+  --c-ink: var(--ink-soft);
 }
 .r--published {
   --c: #16a34a;
@@ -489,20 +643,19 @@ app-form-field.is-invalid .form-select:focus {
   --c: #f59e0b;
   --c-ink: #b45309;
 }
-.r--scored {
-  --c: var(--bs-primary);
-  --c-ink: #1d4fd0;
-}
 .r--cancelled {
   --c: #ef4444;
   --c-ink: #b91c1c;
 }
 // On dark surfaces the bright status colour is the readable one.
-[data-bs-theme='dark'] [class*='r--'] {
+[data-bs-theme='dark'] .r--published,
+[data-bs-theme='dark'] .r--locked,
+[data-bs-theme='dark'] .r--cancelled {
   --c-ink: var(--c);
 }
+// The status is the pill; the row itself carries no coloured stripe.
 .round-accent {
-  border-left: 4px solid var(--c, #64748b);
+  border-left: 0;
 }
 .round-tile {
   display: flex;
@@ -511,21 +664,21 @@ app-form-field.is-invalid .form-select:focus {
   justify-content: center;
   width: 3rem;
   height: 3rem;
-  border-radius: 12px;
+  border-radius: var(--radius);
   flex: none;
-  background: color-mix(in srgb, var(--c, #64748b) 14%, transparent);
-  color: var(--c-ink, var(--c, #64748b));
+  background: var(--surface-2);
+  color: var(--ink);
 }
 .round-tile__label {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  opacity: 0.85;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--muted);
 }
 .round-tile__num {
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: var(--fs-lg);
+  font-weight: 700;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 /* A part of a round played in parts ("10.2") needs to fit the same fixed tile. */
 .round-tile__num--part {
@@ -541,11 +694,11 @@ app-form-field.is-invalid .form-select:focus {
   align-items: center;
   gap: 0.4rem;
   flex: none;
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--c, #64748b) 12%, transparent);
   color: var(--c-ink, var(--c, #64748b));
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .round-pill::before {
@@ -561,11 +714,11 @@ app-form-field.is-invalid .form-select:focus {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.35rem 0.7rem;
-  border-radius: 999px;
-  background: rgba(22, 163, 74, 0.12);
-  color: var(--brand-700);
-  font-size: 0.78rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--bs-link-color);
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 .pill-active::before {
@@ -611,10 +764,7 @@ app-form-field.is-invalid .form-select:focus {
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background:
-    radial-gradient(1200px 600px at 15% -10%, rgba(22, 163, 74, 0.18), transparent 60%),
-    radial-gradient(900px 500px at 110% 110%, rgba(var(--bs-primary-rgb), 0.18), transparent 55%),
-    linear-gradient(160deg, #0f1626 0%, #131c2e 100%);
+  background: var(--app-bg);
 }
 
 .auth-card {
@@ -622,22 +772,14 @@ app-form-field.is-invalid .form-select:focus {
   max-width: 430px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 22px;
-  box-shadow: 0 24px 60px rgba(8, 12, 24, 0.45);
+  border-radius: var(--radius-lg);
   padding: 2rem;
 }
 
+// Holds the brand mark above the auth titles.
 .auth-logo {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 50%;
-  margin-bottom: 0.5rem;
-  font-size: 1.6rem;
-  background: linear-gradient(150deg, var(--brand) 0%, var(--brand-700) 100%);
-  box-shadow: 0 10px 24px rgba(22, 163, 74, 0.4);
+  margin-bottom: 0.75rem;
 }
 
 // Show/hide password button, overlaid on the right end of the field.
@@ -727,9 +869,7 @@ app-form-field.is-invalid .form-select:focus {
   padding: 0.9rem 0.5rem 0.7rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-top: 3px solid var(--medal, #cbd5e1);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
   min-width: 0;
 }
 .podium__slot--1 {
@@ -742,8 +882,8 @@ app-form-field.is-invalid .form-select:focus {
   --medal: #cd7f32;
 }
 .podium__slot--me {
-  outline: 2px solid var(--brand);
-  outline-offset: -1px;
+  border-color: var(--bs-primary);
+  background: var(--accent-soft);
 }
 .podium__rank {
   display: inline-flex;
@@ -752,18 +892,18 @@ app-form-field.is-invalid .form-select:focus {
   width: 1.4rem;
   height: 1.4rem;
   border-radius: 999px;
-  background: var(--medal);
+  background: var(--medal, #cbd5e1);
   color: #fff;
-  font-weight: 800;
-  font-size: 0.8rem;
+  font-weight: 700;
+  font-size: var(--fs-xs);
 }
 .podium__name {
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   max-width: 100%;
 }
 .podium__pts {
-  font-weight: 800;
+  font-weight: 700;
 }
 .podium__pts small {
   font-weight: 600;

@@ -66,8 +66,8 @@ import { FixtureSearchStore, isRangeInvalid } from './fixture-search.store';
         width: 2.5rem;
         height: 2.5rem;
         border-radius: 50%;
-        background: #161d2c;
-        color: #fff;
+        background: var(--inverse);
+        color: var(--on-inverse);
         font-weight: 700;
         flex: none;
       }

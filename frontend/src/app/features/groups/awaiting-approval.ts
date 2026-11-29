@@ -30,7 +30,9 @@ import { Icon } from '@shared/components/icon/icon';
   template: `
     <div class="container py-4" style="max-width: 560px;">
       <div class="text-center mb-4">
-        <div class="auth-logo"><app-icon name="hourglass" [size]="26" class="text-white" /></div>
+        <div class="auth-logo">
+          <span class="icon-tile icon-tile--amber"><app-icon name="hourglass" [size]="24" /></span>
+        </div>
         <h1 class="h4 fw-bold mb-1">{{ 'awaitingApproval.title' | translate }}</h1>
         <p class="text-muted small mb-0">{{ 'awaitingApproval.intro' | translate }}</p>
       </div>

@@ -2,7 +2,7 @@
 <header class="lh">
   <div class="container d-flex align-items-center justify-content-between py-2">
     <a routerLink="/" class="lh__brand">
-      <span class="lh__logo">⚽</span>
+      <app-brand-mark [size]="26" />
       <span>{{ 'app.name' | translate }}</span>
     </a>
 
@@ -215,7 +215,7 @@
     class="container py-4 d-flex flex-wrap align-items-center justify-content-between gap-2 small"
   >
     <span class="d-inline-flex align-items-center gap-2">
-      <span class="lh__logo">⚽</span>
+      <app-brand-mark [size]="26" />
       <span class="fw-bold text-body">{{ 'app.name' | translate }}</span>
       <span>· {{ 'app.shortTagline' | translate }}</span>
     </span>
