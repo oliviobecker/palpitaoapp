@@ -336,9 +336,12 @@
     "rounds": "Rodadas",
     "absences": "Ausências",
     "penalties": "Punições",
-    "status": "Status",
-    "active": "Ativo",
-    "eliminated": "Eliminado"
+    "eliminated": "Eliminado",
+    "search": "Buscar participante",
+    "noMatch": "Ninguém com esse nome.",
+    "behindLeader": "Atrás do líder",
+    "absenceOne": "1 ausência",
+    "absenceMany": "{{count}} ausências"
   },
   "adminDash": {
     "title": "Administração",

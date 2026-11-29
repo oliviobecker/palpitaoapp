@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { of, switchMap } from 'rxjs';
@@ -25,8 +26,18 @@ import { Podium } from '@shared/components/podium/podium';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-standings',
-  imports: [Podium, RouterLink, TranslatePipe, EmptyState, ErrorState, PageHeader, SkeletonList],
+  imports: [
+    NgTemplateOutlet,
+    Podium,
+    RouterLink,
+    TranslatePipe,
+    EmptyState,
+    ErrorState,
+    PageHeader,
+    SkeletonList,
+  ],
   templateUrl: './standings.html',
+  styles: '.standing-pos { width: 1.6rem; flex: none; } .flex-none { flex: none; }',
 })
 export class Standings implements OnInit {
   private readonly seasonsApi = inject(SeasonsService);
@@ -44,6 +55,26 @@ export class Standings implements OnInit {
 
   /** Top three for the podium; only shown when there are at least three players. */
   protected readonly podium = computed(() => this.standings().slice(0, 3));
+
+  /** Name filter (shown from 11 players on). */
+  protected readonly query = signal('');
+
+  /**
+   * The list under the podium: it starts at 4th when the podium shows the top three, so
+   * nobody is listed twice. A search lists every match, podium places included.
+   */
+  protected readonly rows = computed(() => {
+    const all = this.standings();
+    const q = this.query().trim().toLocaleLowerCase();
+    if (q) return all.filter((s) => s.name.toLocaleLowerCase().includes(q));
+    return all.length >= 3 ? all.slice(3) : all;
+  });
+
+  /** Points behind the leader; 0 (falsy) for the leader and anyone level with them. */
+  protected gap(s: Standing): number {
+    const leader = this.standings()[0]?.totalPoints ?? 0;
+    return Math.max(0, leader - s.totalPoints);
+  }
 
   ngOnInit(): void {
     this.load();
