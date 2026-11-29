@@ -11,13 +11,16 @@
   --surface-2: #f8fafc;
   --ink: #1f2733;
   --ink-soft: #475467;
-  --muted: #8a94a6;
+  --muted: #667085; // 4.97:1 on --surface, 4.56:1 on --app-bg
   --border: #e7eaf0;
   --border-strong: #dde2ea;
 
   --brand: #16a34a;
   --brand-600: #149045;
   --brand-700: #0f7a39;
+  // Green as *text* (and as a fill under white text): AA on light surfaces.
+  --brand-ink: #0f7a39;
+  --success-fill: #15803d;
 
   --navbar-bg: #161d2c;
   --navbar-bg-2: #1d2738;
@@ -42,8 +45,20 @@
   --bs-border-radius-lg: var(--radius-lg);
   --bs-body-font-family:
     'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --bs-success: var(--brand);
-  --bs-success-rgb: 22, 163, 74;
+  --bs-success: var(--success-fill);
+  --bs-success-rgb: 21, 128, 61;
+
+  // One blue for every action, link, focus ring and "you" marker. Bootstrap ships
+  // #0d6efd; without these the app mixes two blues.
+  --bs-primary: #2563eb;
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-link-color: #2563eb;
+  --bs-link-color-rgb: 37, 99, 235;
+  --bs-link-hover-color: #1d4fd0;
+  --bs-link-hover-color-rgb: 29, 79, 208;
+
+  // Height of the fixed mobile bottom nav (shell); sticky bars sit above it.
+  --bottomnav-h: 3.75rem;
 }
 
 // --- Dark theme ------------------------------------------------------------
@@ -61,6 +76,12 @@
   --muted: #8290a8;
   --border: #28344a;
   --border-strong: #3a4a66;
+  --brand-ink: #4ade80;
+
+  --bs-link-color: #7aa7ff;
+  --bs-link-color-rgb: 122, 167, 255;
+  --bs-link-hover-color: #a5c3ff;
+  --bs-link-hover-color-rgb: 165, 195, 255;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.35);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -76,7 +97,7 @@ body {
 // :focus-visible, so this never shows on pointer interactions). Covers links,
 // buttons and any custom interactive element (e.g. clickable cards/tiles).
 :focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--bs-primary);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -85,7 +106,7 @@ a:focus-visible,
 .btn:focus-visible,
 .action-card:focus-visible,
 .cta-hero:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--bs-primary);
   outline-offset: 2px;
 }
 
@@ -157,20 +178,20 @@ h6 {
 }
 
 .btn-primary {
-  --bs-btn-bg: #2563eb;
-  --bs-btn-border-color: #2563eb;
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
   --bs-btn-hover-bg: #1d4fd0;
   --bs-btn-hover-border-color: #1d4fd0;
   --bs-btn-active-bg: #1a47bb;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 6px 16px rgba(var(--bs-primary-rgb), 0.22);
 }
 
 .btn-success {
-  --bs-btn-bg: var(--brand);
-  --bs-btn-border-color: var(--brand);
-  --bs-btn-hover-bg: var(--brand-600);
-  --bs-btn-hover-border-color: var(--brand-600);
-  --bs-btn-active-bg: var(--brand-700);
+  --bs-btn-bg: var(--success-fill);
+  --bs-btn-border-color: var(--success-fill);
+  --bs-btn-hover-bg: #166534;
+  --bs-btn-hover-border-color: #166534;
+  --bs-btn-active-bg: #14532d;
   box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
 }
 
@@ -185,6 +206,29 @@ h6 {
   --bs-btn-hover-bg: var(--surface-2);
   --bs-btn-hover-border-color: var(--muted);
   --bs-btn-hover-color: var(--ink);
+}
+
+// A pressed/selected outline-primary (segmented tabs) is the same blue as a primary button.
+.btn-outline-primary {
+  --bs-btn-active-bg: var(--bs-primary);
+  --bs-btn-active-border-color: var(--bs-primary);
+  --bs-btn-active-color: #fff;
+}
+
+// Bootstrap compiles its default blue into these; point them at the token.
+.progress {
+  --bs-progress-bar-bg: var(--bs-primary);
+}
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--bs-primary);
+}
+.form-check-input:checked {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+}
+.form-check-input:focus {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.14);
 }
 
 // Copy-ready message preview (WhatsApp text). Uses theme tokens instead of
@@ -209,8 +253,8 @@ h6 {
 .form-control:focus,
 .form-select:focus {
   background-color: var(--surface);
-  border-color: #2563eb;
-  box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.14);
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.14);
 }
 
 .form-label {
@@ -229,7 +273,7 @@ h6 {
 }
 .input-group:focus-within .form-control,
 .input-group:focus-within .form-select {
-  border-color: #2563eb;
+  border-color: var(--bs-primary);
 }
 
 // app-form-field marks itself .is-invalid while its error shows; colour the
@@ -247,16 +291,16 @@ app-form-field.is-invalid .form-select:focus {
 
 // Soft (tinted) button — quiet primary action like "Search fixtures".
 .btn-soft-primary {
-  --bs-btn-color: #2563eb;
-  --bs-btn-bg: rgba(37, 99, 235, 0.08);
-  --bs-btn-border-color: rgba(37, 99, 235, 0.18);
+  --bs-btn-color: var(--bs-primary);
+  --bs-btn-bg: rgba(var(--bs-primary-rgb), 0.08);
+  --bs-btn-border-color: rgba(var(--bs-primary-rgb), 0.18);
   --bs-btn-hover-color: #1d4fd0;
-  --bs-btn-hover-bg: rgba(37, 99, 235, 0.14);
-  --bs-btn-hover-border-color: rgba(37, 99, 235, 0.28);
-  --bs-btn-active-bg: rgba(37, 99, 235, 0.18);
-  --bs-btn-disabled-color: #2563eb;
-  --bs-btn-disabled-bg: rgba(37, 99, 235, 0.06);
-  --bs-btn-disabled-border-color: rgba(37, 99, 235, 0.12);
+  --bs-btn-hover-bg: rgba(var(--bs-primary-rgb), 0.14);
+  --bs-btn-hover-border-color: rgba(var(--bs-primary-rgb), 0.28);
+  --bs-btn-active-bg: rgba(var(--bs-primary-rgb), 0.18);
+  --bs-btn-disabled-color: var(--bs-primary);
+  --bs-btn-disabled-bg: rgba(var(--bs-primary-rgb), 0.06);
+  --bs-btn-disabled-border-color: rgba(var(--bs-primary-rgb), 0.12);
 }
 
 // --- Badges ----------------------------------------------------------------
@@ -266,6 +310,48 @@ app-form-field.is-invalid .form-select:focus {
   --bs-badge-padding-x: 0.6em;
   --bs-badge-padding-y: 0.4em;
   letter-spacing: 0.01em;
+}
+
+// Semantic badge set. Colour means something: blue = action/"you"/classic accent,
+// amber = multiplier, red = live/eliminated/destructive only. Everything descriptive
+// (competition, phase, counters) is the neutral soft badge, which follows the theme.
+.badge-soft {
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  border: 1px solid var(--border-strong);
+}
+.badge-accent {
+  background: rgba(var(--bs-primary-rgb), 0.1);
+  color: #1d4fd0;
+}
+.badge-mult {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+.badge-mult--high {
+  background: #b45309;
+  color: #fff;
+}
+[data-bs-theme='dark'] .badge-accent {
+  color: #93b4ff;
+}
+[data-bs-theme='dark'] .badge-mult:not(.badge-mult--high) {
+  color: #fbbf24;
+}
+// A real score: an inverted chip that stays legible in both themes.
+.score-chip {
+  background: var(--ink);
+  color: var(--surface);
+}
+// A quiet informational box (replaces alert-light, which stays light in the dark theme).
+.surface-note {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+// Green text needs a lighter green on dark surfaces.
+[data-bs-theme='dark'] .text-success {
+  color: var(--brand-ink) !important;
 }
 
 // --- Alerts / tables / misc ------------------------------------------------
@@ -294,7 +380,7 @@ app-form-field.is-invalid .form-select:focus {
 
 // Tiny uppercase section label (e.g. "GERENCIAR", "CICLO DA RODADA").
 .section-label {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -309,15 +395,15 @@ app-form-field.is-invalid .form-select:focus {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 12px;
-  background: rgba(37, 99, 235, 0.1);
+  background: rgba(var(--bs-primary-rgb), 0.1);
   font-size: 1.15rem;
   flex: none;
 }
 // The accent colour doubles as the icon colour: app-icon uses currentColor, so
 // any <app-icon> placed inside a tile picks up the matching tint automatically.
 .icon-tile--blue {
-  background: rgba(37, 99, 235, 0.12);
-  color: #2563eb;
+  background: rgba(var(--bs-primary-rgb), 0.12);
+  color: var(--bs-primary);
 }
 .icon-tile--green {
   background: rgba(22, 163, 74, 0.14);
@@ -432,18 +518,27 @@ app-form-field.is-invalid .form-select:focus {
 // A card/row keyed by round status via the --c custom property.
 .r--draft {
   --c: #64748b;
+  --c-ink: #475569;
 }
 .r--published {
   --c: #16a34a;
+  --c-ink: #0f7a39;
 }
 .r--locked {
   --c: #f59e0b;
+  --c-ink: #b45309;
 }
 .r--scored {
-  --c: #2563eb;
+  --c: var(--bs-primary);
+  --c-ink: #1d4fd0;
 }
 .r--cancelled {
   --c: #ef4444;
+  --c-ink: #b91c1c;
+}
+// On dark surfaces the bright status colour is the readable one.
+[data-bs-theme='dark'] [class*='r--'] {
+  --c-ink: var(--c);
 }
 .round-accent {
   border-left: 4px solid var(--c, #64748b);
@@ -458,10 +553,10 @@ app-form-field.is-invalid .form-select:focus {
   border-radius: 12px;
   flex: none;
   background: color-mix(in srgb, var(--c, #64748b) 14%, transparent);
-  color: var(--c, #64748b);
+  color: var(--c-ink, var(--c, #64748b));
 }
 .round-tile__label {
-  font-size: 0.5rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   opacity: 0.85;
@@ -488,7 +583,7 @@ app-form-field.is-invalid .form-select:focus {
   padding: 0.3rem 0.7rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--c, #64748b) 12%, transparent);
-  color: var(--c, #64748b);
+  color: var(--c-ink, var(--c, #64748b));
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -571,7 +666,7 @@ app-form-field.is-invalid .form-select:focus {
   padding: 1rem;
   background:
     radial-gradient(1200px 600px at 15% -10%, rgba(22, 163, 74, 0.18), transparent 60%),
-    radial-gradient(900px 500px at 110% 110%, rgba(37, 99, 235, 0.18), transparent 55%),
+    radial-gradient(900px 500px at 110% 110%, rgba(var(--bs-primary-rgb), 0.18), transparent 55%),
     linear-gradient(160deg, #0f1626 0%, #131c2e 100%);
 }
 

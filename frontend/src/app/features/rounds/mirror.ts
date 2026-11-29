@@ -16,12 +16,12 @@ import { Mirror as MirrorView, MirrorParticipant } from '@core/models';
 import { PredictionsService } from '@core/services/predictions.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { Icon } from '@shared/components/icon/icon';
-import { Loading } from '@shared/components/loading/loading';
+import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-mirror',
-  imports: [FormsModule, RouterLink, TranslatePipe, EmptyState, Icon, Loading],
+  imports: [FormsModule, RouterLink, TranslatePipe, EmptyState, Icon, SkeletonList],
   templateUrl: './mirror.html',
 })
 export class Mirror implements OnInit {

@@ -7,7 +7,7 @@
 </div>
 
 @if (loading()) {
-  <app-loading />
+  <app-skeleton-list />
 } @else if (forbidden()) {
   <app-empty-state icon="lock" [message]="'predictionsMirror.notAllowed' | translate" />
 } @else if (blocked()) {

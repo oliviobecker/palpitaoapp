@@ -6,7 +6,7 @@
 </div>
 
 @if (loading()) {
-  <app-loading />
+  <app-skeleton-list />
 } @else if (error()) {
   <app-error-state (retry)="load()" />
 } @else if (!scored()) {
@@ -40,7 +40,7 @@
               <app-competition-badge [competition]="m.competition" />
               <app-multiplier-badge [multiplier]="m.multiplier" />
               @if (m.isClassic) {
-                <span class="badge text-bg-primary">{{ 'predictions.classic' | translate }}</span>
+                <span class="badge badge-accent">{{ 'predictions.classic' | translate }}</span>
               }
               @if (m.isManualMultiplier) {
                 <span class="badge text-bg-secondary">{{
@@ -48,7 +48,7 @@
                 }}</span>
               }
             </div>
-            <span class="badge text-bg-dark">{{ m.homeScore }} - {{ m.awayScore }}</span>
+            <span class="badge score-chip">{{ m.homeScore }} - {{ m.awayScore }}</span>
           </div>
           <div class="fw-semibold mb-1">
             {{ m.homeTeamName }} <span class="text-muted">×</span> {{ m.awayTeamName }}
@@ -72,7 +72,7 @@
                 <span class="badge text-bg-success ms-1">+{{ s.finalPoints }}</span>
               </span>
             } @else {
-              <span class="badge text-bg-light border">0</span>
+              <span class="badge badge-soft">0</span>
             }
           </div>
         </div>

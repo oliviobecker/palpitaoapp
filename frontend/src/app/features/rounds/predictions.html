@@ -1,5 +1,5 @@
 @if (loading()) {
-  <app-loading />
+  <app-skeleton-list />
 } @else if (error()) {
   <app-error-state (retry)="load()" />
 } @else if (round(); as r) {
@@ -12,10 +12,10 @@
     </div>
     @if (editable()) {
       <span
-        class="badge border"
-        [class.text-bg-light]="!deadlineUrgent()"
+        class="badge"
+        [class.badge-soft]="!deadlineUrgent()"
         [class.text-bg-danger]="deadlineUrgent()"
-        >{{ 'predictions.closesIn' | translate }} <app-countdown [target]="deadline()"
+        >{{ 'predictions.closesIn' | translate }} <app-countdown bare [target]="deadline()"
       /></span>
     }
   </app-page-header>
@@ -68,18 +68,18 @@
   <form>
     <div class="vstack gap-2">
       @for (m of matches(); track m.id; let i = $index) {
-        <div class="card" [class.border-primary]="classic(m)" [class.border-warning]="leagueOne(m)">
+        <div class="card">
           <div class="card-body" [formGroup]="group(i)">
             <!-- Header: competition | phase | multiplier | time -->
             <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
               <app-competition-badge [competition]="m.competition" />
               <app-match-status-badge [status]="m.status" />
               @if (m.phase !== 'Regular') {
-                <span class="badge text-bg-light border">{{ 'phase.' + m.phase | translate }}</span>
+                <span class="badge badge-soft">{{ 'phase.' + m.phase | translate }}</span>
               }
               <app-multiplier-badge [multiplier]="multiplier(m)" />
               @if (classic(m)) {
-                <span class="badge text-bg-primary">{{ 'predictions.classic' | translate }}</span>
+                <span class="badge badge-accent">{{ 'predictions.classic' | translate }}</span>
               }
               <small class="text-muted ms-auto">{{
                 m.startsAt | localDate: 'EEE, dd/MM HH:mm'

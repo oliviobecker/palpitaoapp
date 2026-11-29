@@ -234,7 +234,7 @@
   padding: 0.3rem 0.25rem;
   border-radius: 12px;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -245,7 +245,7 @@
 }
 
 .app-bottomnav__link.is-active {
-  color: var(--brand);
+  color: var(--brand-ink);
   background: rgba(22, 163, 74, 0.1);
 }
 

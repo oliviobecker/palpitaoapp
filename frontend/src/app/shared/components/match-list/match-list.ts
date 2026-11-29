@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { RoundMatch, ScoringConfig } from '@core/models';
-import { computeMultiplier, isClassic, isLeagueOne } from '@shared/utils/match.util';
+import { computeMultiplier, isClassic } from '@shared/utils/match.util';
 import { CompetitionBadge } from '../competition-badge/competition-badge';
 import { Icon } from '../icon/icon';
 import { MatchStatusBadge } from '../match-status-badge/match-status-badge';
@@ -28,14 +28,14 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
   template: `
     <div class="vstack gap-2">
       @for (m of matches(); track m.id) {
-        <div class="card" [class.border-primary]="classic(m)" [class.border-warning]="leagueOne(m)">
+        <div class="card">
           <div class="card-body py-2 px-3">
             <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
               <app-competition-badge [competition]="m.competition" />
               <app-match-status-badge [status]="m.status" />
               <app-multiplier-badge [multiplier]="multiplier(m)" />
               @if (classic(m)) {
-                <span class="badge text-bg-primary">{{ 'predictions.classic' | translate }}</span>
+                <span class="badge badge-accent">{{ 'predictions.classic' | translate }}</span>
               }
               <small class="text-muted ms-auto">{{ m.startsAt | localDate: 'dd/MM HH:mm' }}</small>
             </div>
@@ -44,7 +44,7 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
                 >{{ m.homeTeamName }} <span class="text-muted">×</span> {{ m.awayTeamName }}</span
               >
               @if (hasScore(m)) {
-                <span class="badge text-bg-dark" style="flex: none"
+                <span class="badge score-chip" style="flex: none"
                   >{{ m.homeScore }} - {{ m.awayScore }}</span
                 >
               }
@@ -75,7 +75,6 @@ export class MatchList {
 
   protected readonly multiplier = (m: RoundMatch) => computeMultiplier(m, this.config());
   protected readonly classic = (m: RoundMatch) => isClassic(m, this.config());
-  protected readonly leagueOne = isLeagueOne;
   protected readonly hasScore = (m: RoundMatch) =>
     typeof m.homeScore === 'number' && typeof m.awayScore === 'number';
 }

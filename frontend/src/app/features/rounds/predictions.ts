@@ -26,7 +26,7 @@ import { CompetitionBadge } from '@shared/components/competition-badge/competiti
 import { Countdown } from '@shared/components/countdown/countdown';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
-import { Loading } from '@shared/components/loading/loading';
+import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 import { MatchStatusBadge } from '@shared/components/match-status-badge/match-status-badge';
 import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-badge';
 import { PageHeader } from '@shared/components/page-header/page-header';
@@ -36,7 +36,7 @@ import {
   predictionDeadline,
   predictionDeadlineIso,
 } from '@shared/utils/deadline.util';
-import { computeMultiplier, isClassic, isLeagueOne, phaseLabel } from '@shared/utils/match.util';
+import { computeMultiplier, isClassic, phaseLabel } from '@shared/utils/match.util';
 import { teamAbbr } from '@shared/utils/team-name.util';
 import { avatarColor } from '@shared/utils/avatar.util';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
@@ -53,7 +53,7 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
     Countdown,
     ErrorState,
     Icon,
-    Loading,
+    SkeletonList,
     MatchStatusBadge,
     MultiplierBadge,
     PageHeader,
@@ -75,7 +75,6 @@ export class Predictions implements OnInit, OnDestroy, HasUnsavedChanges {
   // Multiplier/classic mirror the backend rules, using the season's config when loaded.
   protected readonly multiplier = (m: RoundMatch) => computeMultiplier(m, this.scoringConfig());
   protected readonly classic = (m: RoundMatch) => isClassic(m, this.scoringConfig());
-  protected readonly leagueOne = isLeagueOne;
   protected readonly phaseLabel = phaseLabel;
 
   protected readonly loading = signal(true);

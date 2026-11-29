@@ -81,7 +81,7 @@
         decides absences, and only for whoever sent nothing in every part.
       -->
       @if (r.week && r.week.parts.length > 1) {
-        <div class="alert alert-light border py-2 mb-3 small">
+        <div class="alert surface-note py-2 mb-3 small">
           <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
             <app-icon name="link" [size]="15" />
             <span class="fw-semibold">{{
@@ -89,9 +89,9 @@
             }}</span>
             @for (p of r.week.parts; track p.id) {
               <a
-                class="badge rounded-pill border text-decoration-none"
+                class="badge rounded-pill text-decoration-none"
                 [class.text-bg-primary]="p.id === r.id"
-                [class.text-bg-light]="p.id !== r.id"
+                [class.badge-soft]="p.id !== r.id"
                 [routerLink]="['/admin/rounds', p.id]"
                 >{{ p.number | roundLabel: p.part }} · {{ 'status.' + p.status | translate }}</a
               >
@@ -135,7 +135,7 @@
                       'roundDetail.willBeAbsent' | translate
                     }}</span>
                   } @else if (p.absentInPart) {
-                    <span class="badge text-bg-light border">{{
+                    <span class="badge badge-soft">{{
                       'roundDetail.absentInPartOnly' | translate
                     }}</span>
                   } @else {

@@ -21,7 +21,7 @@ import { CompetitionBadge } from '@shared/components/competition-badge/competiti
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
-import { Loading } from '@shared/components/loading/loading';
+import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-badge';
 
 @Component({
@@ -34,7 +34,7 @@ import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-
     EmptyState,
     ErrorState,
     Icon,
-    Loading,
+    SkeletonList,
     MultiplierBadge,
   ],
   templateUrl: './results.html',
