@@ -11,20 +11,31 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { forkJoin, of, switchMap } from 'rxjs';
+import { catchError, forkJoin, of, switchMap } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { RoundStatus } from '@core/models/enums';
-import { MyPredictions, Prediction, Round, RoundMatch, RoundSummary, Standing } from '@core/models';
+import {
+  MyPredictions,
+  Prediction,
+  Round,
+  RoundMatch,
+  RoundResults,
+  RoundSummary,
+  Standing,
+  TemporaryStandings,
+} from '@core/models';
 import { GroupContextService } from '@core/services/group-context.service';
 import { PredictionsService } from '@core/services/predictions.service';
 import { RoundsService } from '@core/services/rounds.service';
 import { SeasonsService } from '@core/services/seasons.service';
 import { StandingsService } from '@core/services/standings.service';
 import { CompetitionBadge } from '@shared/components/competition-badge/competition-badge';
+import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
 import { Skeleton } from '@shared/components/skeleton/skeleton';
 import { RoundLabelPipe } from '@shared/pipes/round-label.pipe';
+import { compareRounds } from '@shared/utils/round-name.util';
 import { deadlinePassed, predictionDeadlineIso } from '@shared/utils/deadline.util';
 import { avatarColor, initials } from '@shared/utils/avatar.util';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
@@ -37,6 +48,7 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
     LocalDatePipe,
     TranslatePipe,
     CompetitionBadge,
+    EmptyState,
     ErrorState,
     Skeleton,
     Icon,
@@ -59,7 +71,12 @@ export class Dashboard implements OnInit, OnDestroy {
   protected readonly openRound = signal<Round | null>(null);
   /** Other rounds open at the same time — the second list of a week played in parts. */
   protected readonly otherOpenRounds = signal<RoundSummary[]>([]);
-  protected readonly lockedRound = signal<RoundSummary | null>(null);
+  /** The round in play (Locked): predictions closed, matches being played. */
+  protected readonly liveRound = signal<RoundSummary | null>(null);
+  protected readonly live = signal<TemporaryStandings | null>(null);
+  /** The most recent scored round and its results, for "last round: N pts". */
+  protected readonly lastRound = signal<RoundSummary | null>(null);
+  protected readonly lastResults = signal<RoundResults | null>(null);
   protected readonly myPredictions = signal<MyPredictions | null>(null);
   protected readonly standings = signal<Standing[]>([]);
   protected readonly seasonName = signal<string | null>(null);
@@ -69,6 +86,25 @@ export class Dashboard implements OnInit, OnDestroy {
     () => this.standings().find((s) => s.userId === this.currentUserId()) ?? null,
   );
   protected readonly topStandings = computed(() => this.standings().slice(0, 4));
+  /** Points behind the leader; 0 when leading (or level with the leader). */
+  protected readonly leaderGap = computed(() => {
+    const me = this.myStanding();
+    const leader = this.standings()[0];
+    return me && leader ? Math.max(0, leader.totalPoints - me.totalPoints) : null;
+  });
+
+  protected readonly myLive = computed(
+    () => this.live()?.standings.find((s) => s.userId === this.currentUserId()) ?? null,
+  );
+  protected readonly liveTotal = computed(() => {
+    const l = this.live();
+    return l ? l.computedMatches + l.remainingMatches : 0;
+  });
+  protected readonly lastPoints = computed(
+    () =>
+      this.lastResults()?.participants.find((p) => p.userId === this.currentUserId())
+        ?.finalPoints ?? null,
+  );
 
   protected readonly matchCount = computed(() => this.openRound()?.matches.length ?? 0);
   protected readonly predictionsDone = computed(
@@ -151,7 +187,11 @@ export class Dashboard implements OnInit, OnDestroy {
         switchMap((list) => {
           const [open, ...others] = list.filter((r) => r.status === RoundStatus.Published);
           this.otherOpenRounds.set(others);
-          this.lockedRound.set(list.find((r) => r.status === RoundStatus.Locked) ?? null);
+          const newestFirst = [...list].sort((a, b) => compareRounds(b, a));
+          const locked = newestFirst.find((r) => r.status === RoundStatus.Locked) ?? null;
+          const scored = newestFirst.find((r) => r.status === RoundStatus.Scored) ?? null;
+          this.liveRound.set(locked);
+          this.lastRound.set(scored);
 
           // Standings belong to the group's active season (certame); deriving it
           // from rounds[0] picked the wrong certame when a group had more than one.
@@ -162,6 +202,13 @@ export class Dashboard implements OnInit, OnDestroy {
                 mine: open ? this.predictionsApi.getMine(open.id) : of(null),
                 standings: season ? this.standingsApi.getStandings(season.id) : of([]),
                 season: of(season),
+                // Extras: the dashboard still works without them.
+                live: locked
+                  ? this.roundsApi.getTemporaryStandings(locked.id).pipe(catchError(() => of(null)))
+                  : of(null),
+                last: scored
+                  ? this.roundsApi.getResults(scored.id).pipe(catchError(() => of(null)))
+                  : of(null),
               }),
             ),
           );
@@ -169,7 +216,9 @@ export class Dashboard implements OnInit, OnDestroy {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: ({ detail, mine, standings, season }) => {
+        next: ({ detail, mine, standings, season, live, last }) => {
+          this.live.set(live);
+          this.lastResults.set(last);
           this.openRound.set(detail);
           this.myPredictions.set(mine);
           this.standings.set(standings);

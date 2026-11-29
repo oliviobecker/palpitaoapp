@@ -16,13 +16,15 @@ import { Mirror as MirrorView, MirrorParticipant } from '@core/models';
 import { PredictionsService } from '@core/services/predictions.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { Icon } from '@shared/components/icon/icon';
-import { Loading } from '@shared/components/loading/loading';
+import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-mirror',
-  imports: [FormsModule, RouterLink, TranslatePipe, EmptyState, Icon, Loading],
+  imports: [FormsModule, RouterLink, TranslatePipe, EmptyState, Icon, SkeletonList],
   templateUrl: './mirror.html',
+  // A reading column on desktop instead of a full-width row per match.
+  styles: ':host { display: block; max-width: 720px; margin-inline: auto; }',
 })
 export class Mirror implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -43,7 +45,7 @@ export class Mirror implements OnInit {
   protected readonly matchLabels = computed(() => {
     const map = new Map<string, string>();
     for (const m of this.mirror()?.matches ?? []) {
-      map.set(m.roundMatchId, `${m.homeTeamName} x ${m.awayTeamName}`);
+      map.set(m.roundMatchId, `${m.homeTeamName} × ${m.awayTeamName}`);
     }
     return map;
   });

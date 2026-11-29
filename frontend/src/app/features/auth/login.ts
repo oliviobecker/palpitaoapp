@@ -10,11 +10,12 @@ import { httpErrorMessage } from '@core/notifications/http-error';
 import { GroupContextService } from '@core/services/group-context.service';
 import { GroupsService } from '@core/services/groups.service';
 import { FormField } from '@shared/components/form-field/form-field';
+import { Icon } from '@shared/components/icon/icon';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FormField],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FormField, Icon],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -28,6 +29,7 @@ export class Login {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly submitting = signal(false);
+  protected readonly showPassword = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected readonly form = this.fb.nonNullable.group({

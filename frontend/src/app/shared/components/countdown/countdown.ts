@@ -1,6 +1,7 @@
 import {
   Component,
   ChangeDetectionStrategy,
+  booleanAttribute,
   OnDestroy,
   OnInit,
   computed,
@@ -18,10 +19,10 @@ import { Icon } from '../icon/icon';
   template: `
     @if (target()) {
       <span
-        class="badge"
         role="timer"
-        [class.text-bg-danger]="urgent()"
-        [class.text-bg-secondary]="!urgent()"
+        [class.badge]="!bare()"
+        [class.text-bg-danger]="!bare() && urgent()"
+        [class.text-bg-secondary]="!bare() && !urgent()"
         [attr.aria-label]="ariaLabel()"
       >
         <span aria-hidden="true"><app-icon name="timer" [size]="12" /> {{ label() }}</span>
@@ -31,6 +32,8 @@ import { Icon } from '../icon/icon';
 })
 export class Countdown implements OnInit, OnDestroy {
   readonly target = input<string | Date | null>(null);
+  /** Plain text + icon, for when the host already draws the pill around it. */
+  readonly bare = input(false, { transform: booleanAttribute });
 
   private readonly translate = inject(TranslateService);
   private readonly now = signal(Date.now());

@@ -107,7 +107,7 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
       @if (logs().length > visibleCount()) {
         <button class="btn btn-outline-secondary w-100 mt-3" (click)="showMore()">
           {{ 'adminAudit.loadMore' | translate }}
-          <span class="badge text-bg-light ms-1">{{ logs().length - visibleCount() }}</span>
+          <span class="badge badge-soft ms-1">{{ logs().length - visibleCount() }}</span>
         </button>
       }
     }

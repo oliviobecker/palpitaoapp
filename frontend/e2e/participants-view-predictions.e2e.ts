@@ -106,7 +106,7 @@ test.describe("Participants view others' predictions", () => {
     await page.goto('/rounds');
 
     await expect(page.getByText('Round 5')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'View predictions' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Group predictions' })).toHaveCount(0);
   });
 
   test('shows the button when enabled and opens the mirror', async ({ page }) => {
@@ -117,7 +117,7 @@ test.describe("Participants view others' predictions", () => {
     ]);
 
     await page.goto('/rounds');
-    await page.getByRole('link', { name: 'View predictions' }).click();
+    await page.getByRole('link', { name: 'Group predictions' }).click();
 
     await expect(page.getByRole('heading', { name: "Participants' predictions" })).toBeVisible();
     // Names appear as <strong> inside each participant card.
@@ -141,7 +141,7 @@ test.describe("Participants view others' predictions", () => {
 
     await page.goto('/rounds');
     // The button shows even though the round is still open (not locked).
-    await page.getByRole('link', { name: 'View predictions' }).click();
+    await page.getByRole('link', { name: 'Group predictions' }).click();
 
     await expect(page.getByRole('heading', { name: "Participants' predictions" })).toBeVisible();
     await expect(page.getByRole('strong').filter({ hasText: 'Maria Souza' })).toBeVisible();
@@ -156,7 +156,7 @@ test.describe("Participants view others' predictions", () => {
     await page.goto('/rounds');
 
     await expect(page.getByText('Round 5')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'View predictions' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Group predictions' })).toHaveCount(0);
   });
 
   test('shows a friendly message when the API forbids access (403)', async ({ page }) => {

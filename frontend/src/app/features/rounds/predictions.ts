@@ -26,7 +26,7 @@ import { CompetitionBadge } from '@shared/components/competition-badge/competiti
 import { Countdown } from '@shared/components/countdown/countdown';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
-import { Loading } from '@shared/components/loading/loading';
+import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 import { MatchStatusBadge } from '@shared/components/match-status-badge/match-status-badge';
 import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-badge';
 import { PageHeader } from '@shared/components/page-header/page-header';
@@ -36,9 +36,8 @@ import {
   predictionDeadline,
   predictionDeadlineIso,
 } from '@shared/utils/deadline.util';
-import { computeMultiplier, isClassic, isLeagueOne, phaseLabel } from '@shared/utils/match.util';
-import { teamAbbr } from '@shared/utils/team-name.util';
-import { avatarColor } from '@shared/utils/avatar.util';
+import { computeMultiplier, isClassic, phaseLabel } from '@shared/utils/match.util';
+import { shortTeamName } from '@shared/utils/team-name.util';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
 
 @Component({
@@ -53,7 +52,7 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
     Countdown,
     ErrorState,
     Icon,
-    Loading,
+    SkeletonList,
     MatchStatusBadge,
     MultiplierBadge,
     PageHeader,
@@ -75,7 +74,6 @@ export class Predictions implements OnInit, OnDestroy, HasUnsavedChanges {
   // Multiplier/classic mirror the backend rules, using the season's config when loaded.
   protected readonly multiplier = (m: RoundMatch) => computeMultiplier(m, this.scoringConfig());
   protected readonly classic = (m: RoundMatch) => isClassic(m, this.scoringConfig());
-  protected readonly leagueOne = isLeagueOne;
   protected readonly phaseLabel = phaseLabel;
 
   protected readonly loading = signal(true);
@@ -148,8 +146,7 @@ export class Predictions implements OnInit, OnDestroy, HasUnsavedChanges {
   private isEdit = false;
   protected roundId = '';
 
-  protected readonly abbr = teamAbbr;
-  protected readonly teamColor = avatarColor;
+  protected readonly short = shortTeamName;
 
   protected readonly form = this.fb.array<FormGroup>([]);
 
@@ -255,6 +252,29 @@ export class Predictions implements OnInit, OnDestroy, HasUnsavedChanges {
 
   group(i: number): FormGroup {
     return this.form.at(i) as FormGroup;
+  }
+
+  /**
+   * Keeps a score box to digits and, once a single digit is typed, moves on to the next box
+   * (home → away → next match), so a round is filled without touching the screen. Two digits
+   * ("10") stay put: the second keystroke lands in the same box.
+   */
+  onScoreInput(event: Event, i: number, side: 'home' | 'away'): void {
+    const el = event.target as HTMLInputElement;
+    const digits = el.value.replace(/D/g, '').slice(0, 2);
+    if (digits !== el.value) {
+      el.value = digits;
+      this.group(i).controls[side].setValue(digits === '' ? null : digits, { emitEvent: false });
+    }
+    this.onInput();
+    if (digits.length === 1) {
+      const boxes = Array.from(
+        el.closest('form')?.querySelectorAll<HTMLInputElement>('.score-box') ?? [],
+      );
+      const next = boxes[boxes.indexOf(el) + 1];
+      next?.focus();
+      next?.select();
+    }
   }
 
   onInput(): void {

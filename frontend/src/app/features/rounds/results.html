@@ -6,7 +6,7 @@
 </div>
 
 @if (loading()) {
-  <app-loading />
+  <app-skeleton-list />
 } @else if (error()) {
   <app-error-state (retry)="load()" />
 } @else if (!scored()) {
@@ -17,65 +17,113 @@
     </a>
   </div>
 } @else {
-  <!-- Round total -->
-  <div class="card mb-3 text-center">
-    <div class="card-body py-3">
-      <div class="text-muted small">{{ 'results.roundTotal' | translate }}</div>
-      <div class="h3 fw-bold mb-0">{{ me()?.finalPoints ?? 0 }}</div>
+  <!-- Summary: what a participant wants to know first, before any per-match arithmetic. -->
+  <div class="card mb-3">
+    <div class="card-body py-3 d-flex align-items-center gap-3 flex-wrap">
+      <div>
+        <div class="text-muted small">{{ 'results.roundTotal' | translate }}</div>
+        <div class="h2 fw-bold mb-0">{{ me()?.finalPoints ?? 0 }}</div>
+      </div>
+      @if (summary(); as sm) {
+        <div class="vstack gap-1 small ms-sm-auto">
+          @if (sm.position) {
+            <span
+              ><app-icon name="trophy" [size]="14" />
+              {{
+                'results.positionInRound' | translate: { position: sm.position, total: sm.total }
+              }}</span
+            >
+          }
+          <span
+            ><app-icon name="check" [size]="14" />
+            {{ 'results.hits' | translate: { hits: sm.hits, matches: sm.matches } }}</span
+          >
+          <span
+            ><app-icon name="target" [size]="14" />
+            {{ 'results.exact' | translate: { count: sm.exact } }}</span
+          >
+        </div>
+      }
       @if (me()?.wasAbsent) {
-        <span class="badge text-bg-secondary mt-1">{{ 'results.absent' | translate }}</span>
+        <span class="badge text-bg-secondary">{{ 'results.absent' | translate }}</span>
       }
       @if (me()?.flavioRuleApplied) {
-        <span class="badge text-bg-warning mt-1">{{ 'results.flavioApplied' | translate }}</span>
+        <span class="badge text-bg-warning">{{ 'results.flavioApplied' | translate }}</span>
       }
     </div>
   </div>
 
   <div class="vstack gap-2">
     @for (m of matches(); track m.roundMatchId) {
-      <div class="card">
+      @let o = outcome(m.roundMatchId);
+      <div class="card result-card result-card--{{ o }}">
         <div class="card-body py-2 px-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div class="d-flex align-items-center gap-1 flex-wrap">
-              <app-competition-badge [competition]="m.competition" />
-              <app-multiplier-badge [multiplier]="m.multiplier" />
-              @if (m.isClassic) {
-                <span class="badge text-bg-primary">{{ 'predictions.classic' | translate }}</span>
-              }
-              @if (m.isManualMultiplier) {
-                <span class="badge text-bg-secondary">{{
-                  'results.manualMultiplier' | translate
-                }}</span>
-              }
+          <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
+            <app-competition-badge [competition]="m.competition" />
+            <app-multiplier-badge [multiplier]="m.multiplier" />
+            @if (m.isClassic) {
+              <span class="badge badge-accent">{{ 'predictions.classic' | translate }}</span>
+            }
+            @if (m.isManualMultiplier) {
+              <span class="badge badge-soft">{{ 'results.manualMultiplier' | translate }}</span>
+            }
+            @if (phaseLabel(m.phase); as ph) {
+              <span class="badge badge-soft">{{ ph }}</span>
+            }
+          </div>
+          <div class="d-flex align-items-start gap-2">
+            <span class="result-icon" aria-hidden="true">
+              <app-icon [name]="o === 'miss' ? 'x' : 'check'" [size]="16" />
+            </span>
+            <div class="flex-grow-1" style="min-width: 0">
+              <div class="fw-semibold">
+                {{ m.homeTeamName }} <span class="text-muted">×</span> {{ m.awayTeamName }}
+              </div>
+              <div class="small text-muted">
+                {{ 'results.score' | translate }}
+                <strong class="text-body text-nowrap">{{ m.homeScore }} × {{ m.awayScore }}</strong>
+                · {{ 'results.yourPrediction' | translate }}
+                <strong class="text-body text-nowrap">{{ prediction(m.roundMatchId) }}</strong>
+              </div>
             </div>
-            <span class="badge text-bg-dark">{{ m.homeScore }} - {{ m.awayScore }}</span>
-          </div>
-          <div class="fw-semibold mb-1">
-            {{ m.homeTeamName }} <span class="text-muted">x</span> {{ m.awayTeamName }}
-          </div>
-          @if (phaseLabel(m.phase); as ph) {
-            <div class="small text-muted mb-1">{{ ph }}</div>
-          }
-
-          <div class="d-flex justify-content-between align-items-center small text-muted">
-            <span
-              >{{ 'results.yourPrediction' | translate }}:
-              <strong class="text-body">{{ prediction(m.roundMatchId) }}</strong></span
-            >
-            @if (score(m.roundMatchId); as s) {
-              <span class="text-end">
-                @if (categoryKey(s.scoreCategory); as ck) {
-                  <span class="text-body">{{ ck | translate }}</span>
-                }
-                <span class="ms-1">{{ s.basePoints }} × {{ s.multiplier }} =</span>
-                <span class="badge text-bg-success ms-1">+{{ s.finalPoints }}</span>
-              </span>
+            <!-- A scored miss is a row worth 0: it reads as a miss, not as a green "+0". -->
+            @if (earned(m.roundMatchId); as s) {
+              <div class="text-end flex-none">
+                <span class="badge text-bg-success">+{{ s.finalPoints }}</span>
+                <div class="small text-muted text-nowrap">
+                  @if (categoryKey(s.scoreCategory); as ck) {
+                    {{ ck | translate }}
+                  }
+                  @if (s.multiplier > 1) {
+                    · {{ s.basePoints }} × {{ s.multiplier }}
+                  }
+                </div>
+              </div>
             } @else {
-              <span class="badge text-bg-light border">0</span>
+              <span class="badge badge-soft flex-none">0</span>
             }
           </div>
         </div>
       </div>
     }
   </div>
+
+  @if (basePoints(); as bp) {
+    <details class="mt-4">
+      <summary class="small text-muted">{{ 'publicStandings.howItWorks' | translate }}</summary>
+      <div class="small mt-2">
+        <div class="row g-1">
+          <div class="col-6">{{ 'category.ColumnOnly' | translate }}: {{ bp.columnOnly }}</div>
+          <div class="col-6">{{ 'category.Traditional' | translate }}: {{ bp.traditional }}</div>
+          <div class="col-6">{{ 'category.Medium' | translate }}: {{ bp.medium }}</div>
+          <div class="col-6">{{ 'category.Uncommon' | translate }}: {{ bp.uncommon }}</div>
+          <div class="col-6">
+            {{ 'category.ExtraUncommon' | translate }}: {{ bp.extraUncommon }}
+          </div>
+          <div class="col-6">{{ 'publicStandings.missed' | translate }}: 0</div>
+        </div>
+        <div class="text-muted mt-2">{{ 'publicStandings.multiplierNote' | translate }}</div>
+      </div>
+    </details>
+  }
 }

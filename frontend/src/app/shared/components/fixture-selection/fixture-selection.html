@@ -6,7 +6,7 @@
       'fixtures.selectedCount' | translate: { count: selected().size }
     }}</span>
     @if (source) {
-      <span class="badge text-bg-light">{{ source }}</span>
+      <span class="badge badge-soft">{{ source }}</span>
     }
   </div>
 
@@ -78,7 +78,7 @@
                   <span class="badge text-bg-danger">{{ 'fixtures.classic' | translate }}</span>
                 }
                 @if (f.isAlreadyAddedToRound) {
-                  <span class="badge text-bg-light">{{ 'fixtures.alreadyAdded' | translate }}</span>
+                  <span class="badge badge-soft">{{ 'fixtures.alreadyAdded' | translate }}</span>
                 }
               </div>
               <div class="small text-muted">{{ f.startsAt | localDate: 'dd/MM/yyyy HH:mm' }}</div>

@@ -2,6 +2,11 @@
   display: block;
 }
 
+.greeting {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 /* ===== Season pill ======================================================== */
 .season-pill {
   display: flex;
@@ -14,7 +19,7 @@
   box-shadow: var(--shadow-sm);
 }
 .season-pill__label {
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -31,7 +36,7 @@
   overflow: hidden;
   padding: 1.5rem;
   border-radius: var(--radius-lg);
-  background: linear-gradient(140deg, #18b057 0%, #0f7a39 100%);
+  background: linear-gradient(140deg, #15803d 0%, #0b5f2c 100%);
   color: #fff;
   box-shadow: 0 14px 34px rgba(15, 122, 57, 0.32);
 }
@@ -56,6 +61,8 @@
   font-weight: 600;
 }
 .hero-title {
+  // The global heading rule paints headings with --ink, which is dark in the light theme.
+  color: #fff;
   font-size: 1.5rem;
   font-weight: 800;
   margin: 0.75rem 0 1rem;
@@ -81,7 +88,7 @@
 }
 .cd-label {
   margin-top: 0.25rem;
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   opacity: 0.85;
@@ -159,7 +166,7 @@
   border-radius: 10px;
 }
 .rank-row--me {
-  background: rgba(37, 99, 235, 0.08);
+  background: rgba(var(--bs-primary-rgb), 0.08);
 }
 .rank-pos {
   width: 1.25rem;

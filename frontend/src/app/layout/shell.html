@@ -33,35 +33,7 @@
     </ul>
 
     <div class="app-navbar__right">
-      <button
-        type="button"
-        class="app-theme"
-        (click)="theme.toggle()"
-        [title]="'theme.toggle' | translate"
-        [attr.aria-label]="'theme.toggle' | translate"
-      >
-        <app-icon [name]="theme.current() === 'dark' ? 'sun' : 'moon'" [size]="16" />
-      </button>
-
-      <div class="app-lang" role="group" aria-label="Language">
-        <button
-          type="button"
-          class="app-lang__btn"
-          [class.is-active]="language.current() === 'pt-BR'"
-          (click)="setLanguage('pt-BR')"
-        >
-          PT
-        </button>
-        <button
-          type="button"
-          class="app-lang__btn"
-          [class.is-active]="language.current() === 'en-US'"
-          (click)="setLanguage('en-US')"
-        >
-          EN
-        </button>
-      </div>
-
+      <!-- Kept in the bar, not the menu: acting as super admin must stay in plain sight. -->
       @if (auth.isAdmin()) {
         <span
           class="badge text-bg-warning d-none d-sm-inline-flex align-items-center"
@@ -70,11 +42,10 @@
           {{ 'superAdmin.badge' | translate }}
         </span>
       }
-
       @if (group.groupName(); as groupName) {
         <button
           type="button"
-          class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex align-items-center gap-1"
+          class="app-chip d-none d-sm-inline-flex"
           (click)="switchGroup()"
           [title]="'group.switch' | translate"
           [attr.aria-label]="'group.switchTo' | translate: { name: groupName }"
@@ -84,22 +55,73 @@
         </button>
       }
 
-      <div class="app-user d-none d-sm-flex">
-        <span class="app-user__avatar">{{ initials() }}</span>
-        <span class="app-user__name">{{ auth.currentUser()?.name }}</span>
+      <!-- Account menu: everything personal (group, language, theme, sign-out) in one place,
+           so the bar keeps the brand and the avatar on a phone. -->
+      <div class="dropdown">
+        <button
+          type="button"
+          class="app-avatar-btn"
+          data-bs-toggle="dropdown"
+          data-bs-auto-close="outside"
+          aria-expanded="false"
+          [attr.aria-label]="'nav.account' | translate"
+        >
+          {{ initials() }}
+        </button>
+        <div class="dropdown-menu dropdown-menu-end app-account-menu">
+          <div class="px-3 pt-2 pb-2">
+            <div class="fw-semibold text-truncate">{{ auth.currentUser()?.name }}</div>
+            <div class="small text-muted text-truncate">{{ auth.currentUser()?.email }}</div>
+          </div>
+          @if (group.groupName(); as groupName) {
+            <div class="dropdown-divider"></div>
+            <div class="px-3 small text-muted">{{ 'group.current' | translate }}</div>
+            <div class="px-3 fw-semibold text-truncate">{{ groupName }}</div>
+            <button type="button" class="dropdown-item" (click)="switchGroup()">
+              <app-icon name="arrow-left-right" [size]="16" /> {{ 'group.switch' | translate }}
+            </button>
+          }
+          <div class="dropdown-divider"></div>
+          <div class="px-3 py-1 d-flex align-items-center justify-content-between gap-2">
+            <span class="small"
+              ><app-icon name="languages" [size]="16" /> {{ 'nav.language' | translate }}</span
+            >
+            <div class="app-lang" role="group" [attr.aria-label]="'nav.language' | translate">
+              <button
+                type="button"
+                class="app-lang__btn"
+                [class.is-active]="language.current() === 'pt-BR'"
+                (click)="setLanguage('pt-BR')"
+              >
+                PT
+              </button>
+              <button
+                type="button"
+                class="app-lang__btn"
+                [class.is-active]="language.current() === 'en-US'"
+                (click)="setLanguage('en-US')"
+              >
+                EN
+              </button>
+            </div>
+          </div>
+          <button type="button" class="dropdown-item" (click)="theme.toggle()">
+            <app-icon [name]="theme.current() === 'dark' ? 'sun' : 'moon'" [size]="16" />
+            {{ (theme.current() === 'dark' ? 'theme.light' : 'theme.dark') | translate }}
+          </button>
+          <div class="dropdown-divider"></div>
+          <button type="button" class="dropdown-item text-danger" (click)="logout()">
+            <app-icon name="log-out" [size]="16" /> {{ 'nav.logout' | translate }}
+          </button>
+        </div>
       </div>
-
-      <button class="app-logout" (click)="logout()" [attr.aria-label]="'nav.logout' | translate">
-        <app-icon name="log-out" [size]="16" />
-        <span class="d-none d-md-inline">{{ 'nav.logout' | translate }}</span>
-      </button>
     </div>
   </div>
 </nav>
 
 <!-- Global loading bar -->
 @if (loading.isLoading()) {
-  <div class="progress rounded-0" style="height: 3px">
+  <div class="progress rounded-0 app-loadbar">
     <div
       class="progress-bar progress-bar-striped progress-bar-animated w-100"
       role="progressbar"

@@ -38,7 +38,7 @@
                 {{ 'ocr.queue.done' | translate: { rows: item.rows, review: item.needsReview } }}
               </span>
               @if (item.ignored) {
-                <span class="badge text-bg-light" [title]="'ocr.queue.ignoredHint' | translate">
+                <span class="badge badge-soft" [title]="'ocr.queue.ignoredHint' | translate">
                   {{ 'ocr.queue.ignored' | translate: { count: item.ignored } }}
                 </span>
               }

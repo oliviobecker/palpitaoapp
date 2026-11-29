@@ -15,12 +15,7 @@ export class MultiplierBadge {
 
   readonly cls = computed(() => {
     const m = this.multiplier();
-    if (m >= 3) {
-      return 'text-bg-danger';
-    }
-    if (m === 2) {
-      return 'text-bg-warning';
-    }
-    return 'text-bg-secondary';
+    // Amber is the multiplier colour; red is reserved for live/eliminated/destructive.
+    return m >= 3 ? 'badge-mult badge-mult--high' : 'badge-mult';
   });
 }

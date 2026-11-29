@@ -81,7 +81,7 @@
         decides absences, and only for whoever sent nothing in every part.
       -->
       @if (r.week && r.week.parts.length > 1) {
-        <div class="alert alert-light border py-2 mb-3 small">
+        <div class="alert surface-note py-2 mb-3 small">
           <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
             <app-icon name="link" [size]="15" />
             <span class="fw-semibold">{{
@@ -89,9 +89,9 @@
             }}</span>
             @for (p of r.week.parts; track p.id) {
               <a
-                class="badge rounded-pill border text-decoration-none"
+                class="badge rounded-pill text-decoration-none"
                 [class.text-bg-primary]="p.id === r.id"
-                [class.text-bg-light]="p.id !== r.id"
+                [class.badge-soft]="p.id !== r.id"
                 [routerLink]="['/admin/rounds', p.id]"
                 >{{ p.number | roundLabel: p.part }} · {{ 'status.' + p.status | translate }}</a
               >
@@ -135,7 +135,7 @@
                       'roundDetail.willBeAbsent' | translate
                     }}</span>
                   } @else if (p.absentInPart) {
-                    <span class="badge text-bg-light border">{{
+                    <span class="badge badge-soft">{{
                       'roundDetail.absentInPartOnly' | translate
                     }}</span>
                   } @else {
@@ -259,15 +259,6 @@
         />
       }
 
-      <!-- Cancel: secondary, destructive -->
-      @if (r.status !== RoundStatus.Scored && r.status !== RoundStatus.Cancelled) {
-        <div class="d-grid mt-3">
-          <button class="btn btn-outline-danger" (click)="cancel(r)">
-            {{ 'roundDetail.cancelRound' | translate }}
-          </button>
-        </div>
-      }
-
       <!-- Undo of a cancellation: back to the status it was cancelled from -->
       @if (r.status === RoundStatus.Cancelled && r.restoreStatus) {
         <div class="d-grid gap-2 mt-3">
@@ -280,20 +271,6 @@
                 | translate: { status: ('status.' + r.restoreStatus | translate) }
             }}
           </p>
-        </div>
-      }
-
-      <!-- Delete: Draft or Cancelled only, for good -->
-      @if (r.week?.delete?.allowed) {
-        <div class="d-grid mt-3">
-          <button class="btn btn-outline-danger" (click)="deleteRound(r)" [disabled]="deleting()">
-            @if (deleting()) {
-              <span class="spinner-border spinner-border-sm me-2"></span>
-            } @else {
-              <app-icon name="trash-2" [size]="16" />
-            }
-            {{ 'roundDetail.deleteRound' | translate }}
-          </button>
         </div>
       }
     </div>
@@ -464,7 +441,48 @@
     [replyTemplate]="groupMessage()?.template ?? ''"
   />
 
-  <!-- Matches -->
-  <h2 class="h6 fw-bold mb-2">{{ 'roundDetail.games' | translate }} ({{ r.matches.length }})</h2>
-  <app-match-list [matches]="r.matches" [config]="scoringConfig()" />
+  <!-- Matches: folded once results take over (the editor above already lists them). -->
+  <details
+    class="card mb-3 tools-card"
+    [open]="r.status !== RoundStatus.Locked && r.status !== RoundStatus.Scored"
+  >
+    <summary class="card-body py-2 px-3 fw-semibold d-flex align-items-center gap-2">
+      <app-icon name="goal" [size]="16" />
+      {{ 'roundDetail.games' | translate }} ({{ r.matches.length }})
+    </summary>
+    <div class="card-body pt-0">
+      <app-match-list [matches]="r.matches" [config]="scoringConfig()" />
+    </div>
+  </details>
+
+  <!-- Danger zone: the irreversible-ish actions, away from the everyday flow. -->
+  @if (
+    (r.status !== RoundStatus.Scored && r.status !== RoundStatus.Cancelled) ||
+    r.week?.delete?.allowed
+  ) {
+    <section class="card border-danger-subtle mb-3" aria-labelledby="danger-zone-title">
+      <div class="card-body">
+        <h2 id="danger-zone-title" class="h6 fw-bold text-danger mb-2">
+          <app-icon name="triangle-alert" [size]="16" /> {{ 'roundDetail.dangerZone' | translate }}
+        </h2>
+        <div class="d-flex flex-wrap gap-2">
+          @if (r.status !== RoundStatus.Scored && r.status !== RoundStatus.Cancelled) {
+            <button class="btn btn-outline-danger" (click)="cancel(r)">
+              {{ 'roundDetail.cancelRound' | translate }}
+            </button>
+          }
+          @if (r.week?.delete?.allowed) {
+            <button class="btn btn-outline-danger" (click)="deleteRound(r)" [disabled]="deleting()">
+              @if (deleting()) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+              } @else {
+                <app-icon name="trash-2" [size]="16" />
+              }
+              {{ 'roundDetail.deleteRound' | translate }}
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+  }
 }

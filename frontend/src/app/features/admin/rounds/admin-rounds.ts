@@ -98,8 +98,10 @@ const STATUS_ORDER: RoundStatus[] = [
                 }
               </div>
               <small class="text-muted"
-                ><app-icon name="clock" [size]="13" /> {{ r.matchCount }}
-                {{ 'adminRounds.games' | translate }}</small
+                >{{ r.matchCount }}
+                {{
+                  (r.matchCount === 1 ? 'adminRounds.game' : 'adminRounds.games') | translate
+                }}</small
               >
             </div>
             <span class="round-pill">{{ 'status.' + r.status | translate }}</span>
