@@ -52,10 +52,17 @@ available (draft/published rounds).
 ### Message for the group (copyable)
 
 Once the round has matches, the **round detail** screen shows a **"Message for the group"** card
-with a ready WhatsApp-style text — title, round number, **deadline (one minute before the first
-kickoff)** and the
-matches grouped by competition with their multipliers/phases — plus a **Copy** button that works
-even on mobile (Clipboard API with fallback). Just copy and paste it into the group.
+with a ready WhatsApp-style text in two halves. On top, the **notice** the group only reads: the
+**deadline (one minute before the first kickoff)**, the Flávio Rule line when it applies and the
+`×2/×3` legend when a match carries a multiplier. Below it, the **reply template** each participant
+sends back: the group title, a `______, Rodada N` blank for their name, and the matches grouped by
+competition with their multipliers/phases, the competitions back to back with no blank line between
+them. The split exists so the reply — title down to the last match — fits **one screenshot** for
+the OCR import.
+
+**Copy** takes the whole message; **Copy reply template only** takes the template alone, for an
+admin who sends the notice and the template as two messages so participants copy the second one
+without deleting anything. Both work even on mobile (Clipboard API with fallback).
 
 **Closing message.** Once the round is scored, the same card offers the **closing** text: final
 scores, points earned in the round and the overall rank. When the season's public standings link is

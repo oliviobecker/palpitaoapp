@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Competition, MatchPhase, RoundStatus } from '@core/models/enums';
 import { Round, RoundMatch } from '@core/models';
-import { buildRoundMessage } from './round-message.util';
+import { buildRoundMessage, buildRoundMessageParts } from './round-message.util';
 
 function match(partial: Partial<RoundMatch>): RoundMatch {
   return {
@@ -95,7 +95,7 @@ describe('buildRoundMessage', () => {
     // The header is the group/season name passed in (an example group, not the product),
     // in WhatsApp bold like every heading of the message.
     expect(msg).toContain('*Palpitão England 2025/2026*');
-    expect(msg).toContain('*Nome*, Rodada 41');
+    expect(msg).toContain('______, Rodada 41');
     expect(msg).toMatch(/Palpites até \d{1,2}h\d{2} de \p{L}+ \(\d{2}\/\d{2}\/\d{4}\):/u);
 
     expect(msg).toContain('*Premier League*');
@@ -222,24 +222,97 @@ describe('buildRoundMessage', () => {
     expect(noFlavio).not.toContain('para palpitar');
   });
 
-  it('keeps the name placeholder instead of the round title', () => {
+  it('keeps the name blank instead of the round title', () => {
     // The second line is where the participant writes their own name, so the round's
     // title must not take it over — it still shows in the rounds list and dashboard.
     const msg = buildRoundMessage(round([match({})], { title: 'Primeira Rodada' }));
 
-    expect(msg).toContain('*Nome*, Rodada 41');
+    expect(msg).toContain('______, Rodada 41');
     expect(msg).not.toContain('Primeira Rodada');
   });
 
   it('shows a placeholder when the round has no matches', () => {
     const msg = buildRoundMessage(round([]));
-    expect(msg).toContain('*Nome*, Rodada 41');
+    expect(msg).toContain('______, Rodada 41');
     expect(msg).toContain('Sem jogos cadastrados ainda.');
     expect(msg).not.toContain('Palpites até');
   });
 
   it('prints a part of a round played in parts with a dot, which OCR never reads as a score', () => {
     const msg = buildRoundMessage(round([match({})], { number: 10, part: 2 }));
-    expect(msg).toContain('*Nome*, Rodada 10.2');
+    expect(msg).toContain('______, Rodada 10.2');
+  });
+
+  const flavio24 = {
+    applies: true,
+    leaderNames: ['Ezau'],
+    deadlineUtc: '2026-05-22T23:59:00Z',
+    windowHours: 24,
+  };
+
+  const mixed = () =>
+    round(
+      [
+        match({ id: '1', homeTeamName: 'Arsenal', awayTeamName: 'Manchester City' }),
+        match({
+          id: '2',
+          competition: Competition.Championship,
+          homeTeamName: 'Derby',
+          awayTeamName: 'Watford',
+        }),
+        match({
+          id: '3',
+          competition: Competition.LeagueOne,
+          homeTeamName: 'Stevenage',
+          awayTeamName: 'Blackpool',
+        }),
+      ],
+      { number: 16, flavio: flavio24 },
+    );
+
+  it('puts the notice on top and the reply template below it', () => {
+    const msg = buildRoundMessage(mixed(), 'Palpitão England 2026/2027');
+
+    // Everything the group only reads comes first, so the reply is one block from the title down.
+    const order = [
+      'Palpites até',
+      '*REGRA FLÁVIO:*',
+      'Regras:',
+      '*Palpitão England 2026/2027*',
+      '______, Rodada 16',
+      '*Premier League*',
+    ].map((s) => msg.indexOf(s));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    // The template ends with the last match: nothing trails it into the screenshot.
+    expect(msg.endsWith('Stevenage x Blackpool (×2)')).toBe(true);
+  });
+
+  it('prints the competitions back to back, with no blank line between them', () => {
+    const msg = buildRoundMessage(mixed());
+    expect(msg).toContain('Arsenal x Man City (×2)\n*Championship*\nDerby x Watford\n*League One*');
+    // Only the one after the name line separates the header from the fixtures.
+    expect(msg).toContain('______, Rodada 16\n\n*Premier League*');
+  });
+
+  it('splits off the reply template, which carries none of the notice', () => {
+    const { notice, template } = buildRoundMessageParts(mixed(), 'Palpitão England 2026/2027');
+
+    expect(template.startsWith('*Palpitão England 2026/2027*\n______, Rodada 16\n')).toBe(true);
+    expect(template).not.toContain('Palpites até');
+    expect(template).not.toContain('REGRA FLÁVIO');
+    expect(template).not.toContain('Regras:');
+    expect(notice).toContain('Palpites até');
+    expect(notice).toContain('*REGRA FLÁVIO:* @Ezau tem até 24 horas para palpitar');
+    expect(notice).toContain('Regras:');
+    expect(buildRoundMessage(mixed(), 'Palpitão England 2026/2027')).toBe(
+      `${notice}\n\n${template}`,
+    );
+  });
+
+  it('has no notice when the round has no matches', () => {
+    const { notice, template } = buildRoundMessageParts(round([]), 'Palpitão');
+    expect(notice).toBe('');
+    expect(template).toBe('*Palpitão*\n______, Rodada 41\n\nSem jogos cadastrados ainda.');
   });
 });

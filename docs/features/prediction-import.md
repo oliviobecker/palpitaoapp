@@ -186,9 +186,13 @@ characters, and no word of the round message itself (`Palpitão`, `Rodada`, `Reg
 `Nome: fixtures` still labels the fixtures on its line, but only when what follows the colon really
 holds a fixture: the message's own `REGRA FLÁVIO: @Diego tem até 24 horas` line used to name the
 participant of every row below it, and a `(×2)` tag OCR read as `(:2)` used to turn the Luton line
-into a name. Initials are accepted in a round header (`CN Rodada 9`, `TB Rodada 8`), and the `Nome`
-placeholder the message prints is dropped when it is left in (`Nome, Decastro, Rodada 9` →
-`Decastro`; an untouched `Nome, Rodada 5` names nobody).
+into a name. Initials are accepted in a round header (`CN Rodada 9`, `TB Rodada 8`). The message
+now prints a `______` blank for the name: `_` is an emphasis marker the parser strips anyway, so an
+unfilled `______, Rodada 16` names nobody and `Ezau______, Rodada 16` reads `Ezau`. The `Nome`
+placeholder older messages printed is still dropped when it is left in (`Nome, Decastro, Rodada 9` →
+`Decastro`; an untouched `Nome, Rodada 5` names nobody). The notice lines that now sit above the
+round header (deadline, Flávio Rule, `Regras:`) never name the participant: the header below them
+announces the name and overrides anything name-shaped above it.
 
 A score whose zeros OCR returned as the letter `O` on **both** sides is accepted when it stands
 alone as its own token (`Norwich O x O West Brom`), while `Arsenal x Leeds` — where the same letters

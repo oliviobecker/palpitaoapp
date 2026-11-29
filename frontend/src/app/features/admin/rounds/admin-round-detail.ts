@@ -39,7 +39,7 @@ import { RoundResultsEditor } from '@shared/components/round-results-editor/roun
 import { RoundStatusBadge } from '@shared/components/round-status-badge/round-status-badge';
 import { Skeleton } from '@shared/components/skeleton/skeleton';
 import { RoundLabelPipe } from '@shared/pipes/round-label.pipe';
-import { buildRoundMessage } from '@shared/utils/round-message.util';
+import { buildRoundMessage, buildRoundMessageParts } from '@shared/utils/round-message.util';
 import { buildClosingMessage } from '@shared/utils/closing-message.util';
 import { publicStandingsUrl } from '@shared/utils/public-link.util';
 import { roundLabel } from '@shared/utils/round-name.util';
@@ -481,9 +481,21 @@ export class AdminRoundDetail implements OnInit {
       });
   }
 
-  message(round: Round): string {
-    return buildRoundMessage(round, this.group.groupName() ?? '', this.scoringConfig());
-  }
+  /**
+   * The copy-ready group message, whole and as the reply template alone (title to last match),
+   * which the admin can send apart so participants copy it without deleting the notice.
+   */
+  protected readonly groupMessage = computed(() => {
+    const round = this.round();
+    if (!round || round.matches.length === 0) {
+      return null;
+    }
+    const groupTitle = this.group.groupName() ?? '';
+    return {
+      full: buildRoundMessage(round, groupTitle, this.scoringConfig()),
+      template: buildRoundMessageParts(round, groupTitle, this.scoringConfig()).template,
+    };
+  });
 
   /**
    * Absent in this round alone — what the present/absent override flips, since the override

@@ -115,11 +115,43 @@ public class OcrScreenshotRegressionTests
     [InlineData("Nome, Decastro, Rodada 9.", "Decastro")]
     [InlineData("Nome, Thiago Rodada 8", "Thiago")]
     [InlineData("*Nome*, Rodada 5", null)]
+    // The blank the current message prints: left unfilled it names nobody, and a name written
+    // beside it rather than over it still reads.
+    [InlineData("______, Rodada 16", null)]
+    [InlineData("Ezau______, Rodada 16", "Ezau")]
+    [InlineData("______ Ezau, Rodada 16", "Ezau")]
     [InlineData("PALPITAO ENGLAND — RODADA 9", null)]
     public void The_round_header_names_the_participant(string header, string? expected)
     {
         var parsed = Assert.Single(OcrTextParser.Parse($"{header}\nArsenal 2x1 Chelsea"));
         Assert.Equal(expected, parsed.ParticipantName);
+    }
+
+    [Fact]
+    public void The_notice_above_the_template_does_not_take_the_participant()
+    {
+        // The round message as it is sent now: the notice on top, then the reply with the
+        // competitions back to back. Every fixture belongs to the name in the round header.
+        const string text = """
+            Palpites até 14h59 de sexta-feira (27/11/2026):
+            *REGRA FLÁVIO:* @Ezau tem até 24 horas para palpitar
+            Regras: ×2/×3 = multiplicador do jogo (clássicos, League One, mata-mata).
+            *Palpitão England 2026/2027*
+            Murilo, Rodada 16
+            *Premier League*
+            Arsenal 2x1 Chelsea
+            Everton 0x2 Liverpool
+            *Championship*
+            Derby 1x1 Watford
+            *League One*
+            Stevenage 2x0 Blackpool (×2)
+            """;
+
+        var parsed = OcrTextParser.Parse(text);
+
+        Assert.Equal(4, parsed.Count);
+        Assert.All(parsed, p => Assert.Equal("Murilo", p.ParticipantName));
+        Assert.All(parsed, p => Assert.True(p.ParticipantAnnounced));
     }
 
     [Theory]

@@ -460,7 +460,8 @@
   <!-- Copy-ready closing + group messages -->
   <app-admin-round-messages
     [closingMessage]="closing()"
-    [groupMessage]="r.matches.length > 0 ? message(r) : ''"
+    [groupMessage]="groupMessage()?.full ?? ''"
+    [replyTemplate]="groupMessage()?.template ?? ''"
   />
 
   <!-- Matches -->

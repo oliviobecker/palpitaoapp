@@ -610,6 +610,8 @@
     "updated": "Rodada atualizada!",
     "groupMessage": "Mensagem para o grupo",
     "copy": "Copiar",
+    "copyTemplate": "Copiar só o modelo",
+    "copyTemplateHint": "O modelo vai do título ao último jogo: mande em uma mensagem separada para cada um copiar, preencher e responder num print só.",
     "copied": "Mensagem copiada!",
     "copyFailed": "Não foi possível copiar. Selecione o texto e copie manualmente."
   },
