@@ -37,7 +37,18 @@ import { Podium } from '@shared/components/podium/podium';
     SkeletonList,
   ],
   templateUrl: './standings.html',
-  styles: '.standing-pos { width: 1.6rem; flex: none; } .flex-none { flex: none; }',
+  styles: `
+    .flex-none {
+      flex: none;
+    }
+    /* The table sits flush in the bordered surface: no second line under the last row. */
+    .standings-table > :not(caption) > * > * {
+      padding-inline: 1rem;
+    }
+    .standings-table > tbody > tr:last-child > * {
+      border-bottom-width: 0;
+    }
+  `,
 })
 export class Standings implements OnInit {
   private readonly seasonsApi = inject(SeasonsService);

@@ -8,7 +8,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { forkJoin, of } from 'rxjs';
@@ -37,7 +36,6 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-rounds',
   imports: [
-    NgTemplateOutlet,
     RouterLink,
     LocalDatePipe,
     TranslatePipe,
@@ -51,15 +49,38 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
   ],
   templateUrl: './rounds.html',
   styles: `
-    .round-row {
+    /* A row that is a link (stretched over it) with a second link beside it. */
+    .round-line {
+      position: relative;
+    }
+    .round-line:hover {
+      background: var(--surface-2);
+    }
+    .round-line__link {
+      display: block;
       color: inherit;
       text-decoration: none;
     }
-    .round-row:hover {
-      background: var(--surface-2);
+    .round-line__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 0.75rem;
+      font-size: var(--fs-sm);
+      color: var(--muted);
     }
-    .round-sublink--row {
-      margin: -0.25rem 1rem 0.75rem;
+    .round-line__sub {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding-block: 0.2rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .round-line__sub:hover {
+      text-decoration: underline;
     }
     .flex-none {
       flex: none;
@@ -145,6 +166,16 @@ export class Rounds implements OnInit {
       .filter((r) => r.status !== RoundStatus.Draft && r.status !== RoundStatus.Cancelled)
       .sort((a, b) => compareRounds(b, a)),
   );
+
+  /** Rounds still taking predictions: each gets the featured card. */
+  protected openRounds(): RoundSummary[] {
+    return this.visible().filter((r) => this.phaseOf(r) === 'open');
+  }
+
+  /** Rounds in progress or finished: the rows of the list. */
+  protected otherRounds(): RoundSummary[] {
+    return this.visible().filter((r) => this.phaseOf(r) !== 'open');
+  }
 
   ngOnInit(): void {
     this.load();

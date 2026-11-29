@@ -23,8 +23,8 @@ import {
 import { ScoringConfigService } from '@core/services/scoring-config.service';
 import { RoundsService } from '@core/services/rounds.service';
 import { PredictionsService } from '@core/services/predictions.service';
-import { phaseLabel } from '@shared/utils/match.util';
-import { CompetitionBadge } from '@shared/components/competition-badge/competition-badge';
+import { competitionLabel, phaseLabel } from '@shared/utils/match.util';
+import { roundLabel } from '@shared/utils/round-name.util';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
@@ -38,7 +38,6 @@ import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-
   imports: [
     TranslatePipe,
     RouterLink,
-    CompetitionBadge,
     EmptyState,
     ErrorState,
     Icon,
@@ -54,19 +53,7 @@ import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-
       max-width: 720px;
       margin-inline: auto;
     }
-    /* Outcome at a glance: a side stripe and an icon, before any number is read. */
-    .result-card {
-      border-left: 4px solid var(--oc);
-    }
-    .result-card--exact {
-      --oc: var(--success-fill);
-    }
-    .result-card--column {
-      --oc: var(--amber-ink);
-    }
-    .result-card--miss {
-      --oc: var(--border-strong);
-    }
+    /* Outcome at a glance: an icon in a small circle, before any number is read. */
     .result-icon {
       display: inline-flex;
       align-items: center;
@@ -76,12 +63,24 @@ import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-
       height: 1.6rem;
       margin-top: 0.1rem;
       border-radius: 50%;
-      color: #fff;
-      background: var(--oc);
-    }
-    .result-card--miss .result-icon {
       color: var(--muted);
       background: var(--surface-2);
+    }
+    .result-icon--exact {
+      color: var(--bs-link-color);
+      background: var(--accent-soft);
+    }
+    .result-icon--column {
+      color: var(--amber-ink);
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .result-pts {
+      font-size: var(--fs-lg);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .result-pts--zero {
+      color: var(--muted);
     }
     .flex-none {
       flex: none;
@@ -109,6 +108,9 @@ export class Results implements OnInit {
   );
   protected readonly matches = computed<RoundResultMatch[]>(() => this.results()?.matches ?? []);
   protected readonly phaseLabel = phaseLabel;
+  protected readonly competitionLabel = competitionLabel;
+  /** "12" or "10.2": known once the round itself arrives (it follows the results). */
+  protected readonly roundNo = signal('');
   /** The season's base points, for the "how it's scored" note (hidden when unavailable). */
   protected readonly basePoints = signal<ScoringBasePoints | null>(null);
 
@@ -182,12 +184,15 @@ export class Results implements OnInit {
     return category && category !== ScoreCategory.None ? 'category.' + category : '';
   }
 
-  /** Best-effort: RoundResults carries no season, so go through the round. */
+  /** Best-effort: RoundResults carries neither the season nor the round number. */
   private loadBasePoints(): void {
     this.roundsApi
       .getById(this.roundId())
       .pipe(
-        switchMap((round) => this.scoringApi.get(round.seasonId)),
+        switchMap((round) => {
+          this.roundNo.set(roundLabel(round.number, round.part));
+          return this.scoringApi.get(round.seasonId);
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({ next: (cfg) => this.basePoints.set(cfg?.basePoints ?? null), error: () => {} });

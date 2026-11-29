@@ -29,7 +29,7 @@ import { PredictionsService } from '@core/services/predictions.service';
 import { RoundsService } from '@core/services/rounds.service';
 import { SeasonsService } from '@core/services/seasons.service';
 import { StandingsService } from '@core/services/standings.service';
-import { CompetitionBadge } from '@shared/components/competition-badge/competition-badge';
+import { Countdown } from '@shared/components/countdown/countdown';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
@@ -38,6 +38,7 @@ import { RoundLabelPipe } from '@shared/pipes/round-label.pipe';
 import { compareRounds } from '@shared/utils/round-name.util';
 import { deadlinePassed, predictionDeadlineIso } from '@shared/utils/deadline.util';
 import { avatarColor, initials } from '@shared/utils/avatar.util';
+import { competitionLabel } from '@shared/utils/match.util';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
 
 @Component({
@@ -47,7 +48,7 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
     RouterLink,
     LocalDatePipe,
     TranslatePipe,
-    CompetitionBadge,
+    Countdown,
     EmptyState,
     ErrorState,
     Skeleton,
@@ -127,19 +128,6 @@ export class Dashboard implements OnInit, OnDestroy {
   // --- Live countdown -------------------------------------------------------
   private readonly now = signal(Date.now());
   private timer?: ReturnType<typeof setInterval>;
-  protected readonly countdown = computed(() => {
-    const d = this.deadline();
-    const ms = d ? new Date(d).getTime() - this.now() : 0;
-    const total = Math.max(0, Math.floor(ms / 1000));
-    const pad = (n: number) => `${n}`.padStart(2, '0');
-    return {
-      days: pad(Math.floor(total / 86400)),
-      hours: pad(Math.floor((total % 86400) / 3600)),
-      mins: pad(Math.floor((total % 3600) / 60)),
-      secs: pad(total % 60),
-    };
-  });
-
   /**
    * Whether the open round's mirror is already readable: live when the season allows
    * it, otherwise (admins only) once predictions close — the lock is manual, so the
@@ -165,6 +153,16 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   protected readonly initials = initials;
+  protected readonly competitionLabel = competitionLabel;
+
+  /** First name only: the greeting is a hello, not a label. */
+  protected readonly firstName = computed(
+    () => this.auth.currentUser()?.name?.trim().split(/s+/)[0] ?? '',
+  );
+  /** "Group · Season" under the greeting; either part may be missing. */
+  protected readonly contextLine = computed(() =>
+    [this.group.groupName(), this.seasonName()].filter(Boolean).join(' · '),
+  );
   protected readonly avatarColor = avatarColor;
 
   ngOnInit(): void {

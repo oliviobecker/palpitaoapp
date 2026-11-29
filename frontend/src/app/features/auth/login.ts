@@ -12,11 +12,20 @@ import { GroupContextService } from '@core/services/group-context.service';
 import { GroupsService } from '@core/services/groups.service';
 import { FormField } from '@shared/components/form-field/form-field';
 import { Icon } from '@shared/components/icon/icon';
+import { LanguageSwitcher } from '@shared/components/language-switcher/language-switcher';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FormField, Icon, BrandMark],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslatePipe,
+    FormField,
+    Icon,
+    BrandMark,
+    LanguageSwitcher,
+  ],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

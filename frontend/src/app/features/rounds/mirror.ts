@@ -15,6 +15,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Mirror as MirrorView, MirrorParticipant } from '@core/models';
 import { PredictionsService } from '@core/services/predictions.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
@@ -22,7 +23,7 @@ import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-mirror',
-  imports: [FormsModule, TranslatePipe, EmptyState, Icon, PageHeader, SkeletonList],
+  imports: [FormsModule, TranslatePipe, EmptyState, ErrorState, Icon, PageHeader, SkeletonList],
   templateUrl: './mirror.html',
   // A reading column on desktop instead of a full-width row per match.
   styles: ':host { display: block; max-width: 720px; margin-inline: auto; }',
@@ -33,6 +34,9 @@ export class Mirror implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly loading = signal(true);
+  /** The request itself failed (network, 5xx, unknown round): retryable. */
+  protected readonly error = signal(false);
+  /** True when the API answered 422: the mirror is not released yet (before the lock). */
   protected readonly blocked = signal(false);
   /** True when the API refused access (403) — group has the feature disabled. */
   protected readonly forbidden = signal(false);
@@ -57,10 +61,20 @@ export class Mirror implements OnInit {
     return filter ? all.filter((p) => p.userId === filter) : all;
   });
 
+  private roundId = '';
+
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id') ?? '';
+    this.roundId = this.route.snapshot.paramMap.get('id') ?? '';
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(false);
+    this.forbidden.set(false);
+    this.blocked.set(false);
     this.predictionsApi
-      .getMirror(id)
+      .getMirror(this.roundId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (m) => {
@@ -68,12 +82,15 @@ export class Mirror implements OnInit {
           this.loading.set(false);
         },
         error: (err: HttpErrorResponse) => {
-          // 403 = group disabled the feature for participants; otherwise it's the
-          // pre-lock "mirror not released yet" case.
+          // 403 = group disabled the feature for participants; 422 = the business rule
+          // "mirror not released yet" (before the lock). Anything else (network, 5xx, 404)
+          // is a real failure: say so and offer a retry instead of "available after lock".
           if (err.status === 403) {
             this.forbidden.set(true);
-          } else {
+          } else if (err.status === 422) {
             this.blocked.set(true);
+          } else {
+            this.error.set(true);
           }
           this.loading.set(false);
         },

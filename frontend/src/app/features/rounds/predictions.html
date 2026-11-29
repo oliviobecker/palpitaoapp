@@ -17,31 +17,33 @@
     }
   </app-page-header>
 
-  @if (adminOnly()) {
-    <div class="alert alert-info py-2" role="alert">
-      {{ 'predictionSubmission.adminOnlyNotice' | translate }}
-    </div>
-  }
-
-  @if (blockedMessage()) {
-    <div class="alert alert-warning py-2">{{ blockedMessage() | translate }}</div>
-  }
-
-  @if (flavioActive()) {
-    <div class="alert alert-warning py-2 small" role="alert">
-      {{ 'flavioRule.worldCupNotice' | translate }}
-    </div>
-  }
-
-  @if (isWorldCup()) {
-    <div class="alert alert-info py-2 small" role="alert">
-      {{ 'predictionNotice.worldCupSignedPrints' | translate }}
-    </div>
-  }
-
-  @if (draftRestored()) {
-    <div class="alert alert-info py-2 small" role="status">
-      <app-icon name="pencil" [size]="14" /> {{ 'predictions.draftRestored' | translate }}
+  <!-- Every notice that applies, in one quiet block instead of a stack of alerts. -->
+  @if (hasNotices()) {
+    <div class="surface-note notice-list">
+      @if (adminOnly()) {
+        <div class="notice-list__row" role="alert">
+          <app-icon name="shield" [size]="16" />
+          <span>{{ 'predictionSubmission.adminOnlyNotice' | translate }}</span>
+        </div>
+      }
+      @if (blockedMessage()) {
+        <div class="notice-list__row notice-list__row--warn">
+          <app-icon name="lock" [size]="16" />
+          <span>{{ blockedMessage() | translate }}</span>
+        </div>
+      }
+      @if (flavioActive()) {
+        <div class="notice-list__row notice-list__row--warn" role="alert">
+          <app-icon name="triangle-alert" [size]="16" />
+          <span>{{ 'flavioRule.worldCupNotice' | translate }}</span>
+        </div>
+      }
+      @if (isWorldCup()) {
+        <div class="notice-list__row" role="alert">
+          <app-icon name="image" [size]="16" />
+          <span>{{ 'predictionNotice.worldCupSignedPrints' | translate }}</span>
+        </div>
+      }
     </div>
   }
 
@@ -63,70 +65,77 @@
   }
 
   <form>
-    <div class="vstack gap-2">
-      @for (m of matches(); track m.id; let i = $index) {
-        <div class="card">
-          <div class="card-body" [formGroup]="group(i)">
-            <!-- Header: competition | phase | multiplier | time -->
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-              <app-competition-badge [competition]="m.competition" />
-              <app-match-status-badge [status]="m.status" />
-              @if (m.phase !== 'Regular') {
-                <span class="badge badge-soft">{{ 'phase.' + m.phase | translate }}</span>
-              }
-              <app-multiplier-badge [multiplier]="multiplier(m)" />
-              @if (classic(m)) {
-                <span class="badge badge-accent">{{ 'predictions.classic' | translate }}</span>
-              }
-              <small class="text-muted ms-auto">{{
-                m.startsAt | localDate: 'EEE, dd/MM HH:mm'
-              }}</small>
-            </div>
+    <div class="vstack gap-3">
+      <!-- One surface per calendar day; the rows inside are split by hairlines. -->
+      @for (g of days(); track g.day) {
+        <section>
+          <h2 class="section-label day-label">{{ g.startsAt | localDate: 'EEE, dd/MM' }}</h2>
+          <div class="list-card">
+            @for (e of g.entries; track e.match.id) {
+              @let m = e.match;
+              @let i = e.index;
+              <div class="list-row match-row" [formGroup]="group(i)">
+                <!-- Meta: time and competition as plain text; badges only for what changes the points. -->
+                <div class="match-meta">
+                  <span class="text-muted">
+                    {{ m.startsAt | localDate: 'HH:mm' }} · {{ competitionLabel(m.competition) }}
+                    @if (m.phase !== 'Regular') {
+                      · {{ 'phase.' + m.phase | translate }}
+                    }
+                  </span>
+                  <app-match-status-badge [status]="m.status" />
+                  <app-multiplier-badge [multiplier]="multiplier(m)" />
+                  @if (classic(m)) {
+                    <span class="badge badge-mult">{{ 'predictions.classic' | translate }}</span>
+                  }
+                </div>
 
-            <!-- Score row, read like a TV scoreline: names hug the score boxes. -->
-            <div class="score-row">
-              <span class="team-name text-end">
-                <span class="d-sm-none">{{ short(m.homeTeamName) }}</span>
-                <span class="d-none d-sm-inline">{{ m.homeTeamName }}</span>
-              </span>
-              <input
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                maxlength="2"
-                autocomplete="off"
-                enterkeyhint="next"
-                class="form-control score-box"
-                formControlName="home"
-                [attr.aria-label]="'predictions.scoreFor' | translate: { team: m.homeTeamName }"
-                [class.is-invalid]="
-                  group(i).controls['home'].touched && group(i).controls['home'].invalid
-                "
-                (input)="onScoreInput($event, i, 'home')"
-              />
-              <span class="text-muted" aria-hidden="true">×</span>
-              <input
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                maxlength="2"
-                autocomplete="off"
-                enterkeyhint="next"
-                class="form-control score-box"
-                formControlName="away"
-                [attr.aria-label]="'predictions.scoreFor' | translate: { team: m.awayTeamName }"
-                [class.is-invalid]="
-                  group(i).controls['away'].touched && group(i).controls['away'].invalid
-                "
-                (input)="onScoreInput($event, i, 'away')"
-              />
-              <span class="team-name text-start">
-                <span class="d-sm-none">{{ short(m.awayTeamName) }}</span>
-                <span class="d-none d-sm-inline">{{ m.awayTeamName }}</span>
-              </span>
-            </div>
+                <!-- Score row, read like a TV scoreline: names hug the score boxes. -->
+                <div class="score-row">
+                  <span class="team-name text-end">
+                    <span class="d-sm-none">{{ short(m.homeTeamName) }}</span>
+                    <span class="d-none d-sm-inline">{{ m.homeTeamName }}</span>
+                  </span>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    maxlength="2"
+                    autocomplete="off"
+                    enterkeyhint="next"
+                    class="form-control score-box"
+                    formControlName="home"
+                    [attr.aria-label]="'predictions.scoreFor' | translate: { team: m.homeTeamName }"
+                    [class.is-invalid]="
+                      group(i).controls['home'].touched && group(i).controls['home'].invalid
+                    "
+                    (input)="onScoreInput($event, i, 'home')"
+                  />
+                  <span class="text-muted" aria-hidden="true">×</span>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    maxlength="2"
+                    autocomplete="off"
+                    enterkeyhint="next"
+                    class="form-control score-box"
+                    formControlName="away"
+                    [attr.aria-label]="'predictions.scoreFor' | translate: { team: m.awayTeamName }"
+                    [class.is-invalid]="
+                      group(i).controls['away'].touched && group(i).controls['away'].invalid
+                    "
+                    (input)="onScoreInput($event, i, 'away')"
+                  />
+                  <span class="team-name text-start">
+                    <span class="d-sm-none">{{ short(m.awayTeamName) }}</span>
+                    <span class="d-none d-sm-inline">{{ m.awayTeamName }}</span>
+                  </span>
+                </div>
+              </div>
+            }
           </div>
-        </div>
+        </section>
       }
     </div>
   </form>

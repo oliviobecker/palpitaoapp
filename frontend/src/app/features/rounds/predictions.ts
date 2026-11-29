@@ -22,7 +22,6 @@ import { ToastService } from '@core/notifications/toast.service';
 import { PredictionsService } from '@core/services/predictions.service';
 import { RoundsService } from '@core/services/rounds.service';
 import { ScoringConfigService } from '@core/services/scoring-config.service';
-import { CompetitionBadge } from '@shared/components/competition-badge/competition-badge';
 import { Countdown } from '@shared/components/countdown/countdown';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
@@ -36,9 +35,15 @@ import {
   predictionDeadline,
   predictionDeadlineIso,
 } from '@shared/utils/deadline.util';
-import { computeMultiplier, isClassic, phaseLabel } from '@shared/utils/match.util';
+import {
+  competitionLabel,
+  computeMultiplier,
+  isClassic,
+  phaseLabel,
+} from '@shared/utils/match.util';
 import { shortTeamName } from '@shared/utils/team-name.util';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
+import { groupMatchesByDay } from './predictions.util';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,7 +53,6 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
     RouterLink,
     LocalDatePipe,
     TranslatePipe,
-    CompetitionBadge,
     Countdown,
     ErrorState,
     Icon,
@@ -75,10 +79,13 @@ export class Predictions implements OnInit, OnDestroy, HasUnsavedChanges {
   protected readonly multiplier = (m: RoundMatch) => computeMultiplier(m, this.scoringConfig());
   protected readonly classic = (m: RoundMatch) => isClassic(m, this.scoringConfig());
   protected readonly phaseLabel = phaseLabel;
+  protected readonly competitionLabel = competitionLabel;
 
   protected readonly loading = signal(true);
   protected readonly round = signal<Round | null>(null);
   protected readonly matches = signal<RoundMatch[]>([]);
+  /** The matches under one header per local calendar day; each entry keeps its form index. */
+  protected readonly days = computed(() => groupMatchesByDay(this.matches()));
   protected readonly scoringConfig = signal<ScoringConfig | null>(null);
 
   /** Admin-only submission mode (from the round's season): participants can't submit. */
@@ -110,8 +117,6 @@ export class Predictions implements OnInit, OnDestroy, HasUnsavedChanges {
   protected readonly justSaved = signal(false);
   /** Edits made since the last server submit (drives the unsaved-changes guard). */
   private readonly dirty = signal(false);
-  /** True when an unsaved local draft was restored on load. */
-  protected readonly draftRestored = signal(false);
   /** Count of fully-filled (valid) match rows, for the status bar. */
   protected readonly filled = signal(0);
   protected readonly remaining = computed(() => Math.max(0, this.matches().length - this.filled()));
@@ -168,6 +173,11 @@ export class Predictions implements OnInit, OnDestroy, HasUnsavedChanges {
         return this.editable() ? '' : 'predictions.blockedDeadline';
     }
   });
+
+  /** Whether the notice block has anything to show. */
+  protected readonly hasNotices = computed(
+    () => this.adminOnly() || !!this.blockedMessage() || this.flavioActive() || this.isWorldCup(),
+  );
 
   ngOnInit(): void {
     this.roundId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -236,8 +246,8 @@ export class Predictions implements OnInit, OnDestroy, HasUnsavedChanges {
             if (draft) {
               this.applyDraft(draft);
               this.saved.set(false);
-              this.draftRestored.set(true);
               this.dirty.set(true);
+              this.toast.info(this.translate.instant('predictions.draftRestored'));
             }
           }
           this.recountFilled();
@@ -261,7 +271,7 @@ export class Predictions implements OnInit, OnDestroy, HasUnsavedChanges {
    */
   onScoreInput(event: Event, i: number, side: 'home' | 'away'): void {
     const el = event.target as HTMLInputElement;
-    const digits = el.value.replace(/D/g, '').slice(0, 2);
+    const digits = el.value.replace(/\D/g, '').slice(0, 2);
     if (digits !== el.value) {
       el.value = digits;
       this.group(i).controls[side].setValue(digits === '' ? null : digits, { emitEvent: false });
@@ -315,7 +325,6 @@ export class Predictions implements OnInit, OnDestroy, HasUnsavedChanges {
         this.saved.set(true);
         this.justSaved.set(true);
         this.dirty.set(false);
-        this.draftRestored.set(false);
         this.clearDraft();
         this.toast.success(this.translate.instant('predictions.savedToast'));
       },
