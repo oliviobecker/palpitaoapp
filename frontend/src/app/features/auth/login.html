@@ -36,13 +36,26 @@
         [control]="form.controls.password"
         [errors]="{ default: 'login.passwordRequired' | translate }"
       >
-        <input
-          id="password"
-          type="password"
-          class="form-control form-control-lg"
-          formControlName="password"
-          autocomplete="current-password"
-        />
+        <div class="password-field">
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            class="form-control form-control-lg"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="showPassword.set(!showPassword())"
+            [attr.aria-label]="
+              (showPassword() ? 'login.hidePassword' : 'login.showPassword') | translate
+            "
+            [attr.aria-pressed]="showPassword()"
+          >
+            <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+          </button>
+        </div>
       </app-form-field>
 
       <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="submitting()">

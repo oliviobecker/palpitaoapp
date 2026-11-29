@@ -17,13 +17,14 @@ import { httpErrorMessage } from '@core/notifications/http-error';
 import { AuthService } from '@core/auth/auth.service';
 import { GroupsService } from '@core/services/groups.service';
 import { FormField } from '@shared/components/form-field/form-field';
+import { Icon } from '@shared/components/icon/icon';
 import { passwordsMatch, strongPassword } from '@shared/validators/password.validators';
 import { LanguageSwitcher } from '@shared/components/language-switcher/language-switcher';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-register',
-  imports: [LanguageSwitcher, ReactiveFormsModule, RouterLink, TranslatePipe, FormField],
+  imports: [LanguageSwitcher, ReactiveFormsModule, RouterLink, TranslatePipe, FormField, Icon],
   templateUrl: './register.html',
 })
 export class Register implements OnInit {
@@ -34,6 +35,7 @@ export class Register implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly submitting = signal(false);
+  protected readonly showPassword = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly success = signal<string | null>(null);
   protected readonly groups = signal<PublicGroup[]>([]);

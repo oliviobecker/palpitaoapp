@@ -33,7 +33,8 @@ test.describe('Language switching', () => {
     // Default English.
     await expect(page.getByText('Register predictions')).toBeVisible();
 
-    // Switch to Portuguese.
+    // Switch to Portuguese (the language lives in the account menu).
+    await page.getByRole('button', { name: 'Account' }).click();
     await page.getByRole('button', { name: 'PT', exact: true }).click();
     await expect(page.getByText('Registrar palpites')).toBeVisible();
     await expect(page.getByText('Register predictions')).toHaveCount(0);
@@ -61,6 +62,7 @@ test.describe('Language switching', () => {
 
     await page.goto('/admin/rounds/r1/manual-predictions');
     await expect(page.getByText('Registrar palpites')).toBeVisible();
+    await page.getByRole('button', { name: 'Conta' }).click();
     await expect(page.locator('button.is-active', { hasText: 'PT' })).toBeVisible();
   });
 
@@ -102,6 +104,7 @@ test.describe('Language switching', () => {
     await page.goto('/rounds/r1/predictions');
     await expect(page.getByText(`${en}, ${day.date}`).first()).toBeVisible();
 
+    await page.getByRole('button', { name: 'Account' }).click();
     await page.getByRole('button', { name: 'PT', exact: true }).click();
     await expect(page.getByText(`${pt}, ${day.date}`).first()).toBeVisible();
     await expect(page.getByText(`${en}, ${day.date}`)).toHaveCount(0);

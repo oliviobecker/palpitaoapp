@@ -32,7 +32,7 @@ interface AdminTab {
   selector: 'app-admin-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, Icon],
   template: `
-    <nav class="admin-subnav d-none d-md-flex mb-3" aria-label="Admin">
+    <nav class="admin-subnav mb-3" aria-label="Admin">
       @for (t of tabs; track t.link) {
         <a
           class="admin-subnav__link"
@@ -54,9 +54,24 @@ interface AdminTab {
   styles: [
     `
       .admin-subnav {
+        display: flex;
         flex-wrap: wrap;
         gap: 0.4rem;
         padding-bottom: 0.25rem;
+      }
+      /* Phones: one scrollable strip of chips instead of a hidden menu. */
+      @media (max-width: 767.98px) {
+        .admin-subnav {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scrollbar-width: none;
+          margin-inline: -0.75rem;
+          padding-inline: 0.75rem;
+        }
+        .admin-subnav__link {
+          flex: none;
+          white-space: nowrap;
+        }
       }
       .admin-subnav__link {
         display: inline-flex;
@@ -80,8 +95,8 @@ interface AdminTab {
         color: var(--ink);
       }
       .admin-subnav__link.is-active {
-        background: #161d2c;
-        border-color: #161d2c;
+        background: var(--navbar-bg);
+        border-color: var(--navbar-bg);
         color: #fff;
       }
       .admin-subnav__badge {

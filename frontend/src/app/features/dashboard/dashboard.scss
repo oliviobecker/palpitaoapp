@@ -2,6 +2,11 @@
   display: block;
 }
 
+.greeting {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 /* ===== Season pill ======================================================== */
 .season-pill {
   display: flex;

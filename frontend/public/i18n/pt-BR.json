@@ -62,6 +62,8 @@
     "standings": "Classificação",
     "admin": "Admin",
     "logout": "Sair",
+    "account": "Conta",
+    "language": "Idioma",
     "back": "Voltar"
   },
   "errors": {
@@ -102,6 +104,8 @@
     "title": "Entrar",
     "email": "E-mail",
     "password": "Senha",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
     "emailInvalid": "Informe um e-mail válido.",
     "passwordRequired": "A senha é obrigatória.",
     "submit": "Entrar",
@@ -976,7 +980,9 @@
     "selectGroupHint": "Como administrador da plataforma, você pode entrar em qualquer grupo abaixo."
   },
   "theme": {
-    "toggle": "Alternar tema claro/escuro"
+    "toggle": "Alternar tema claro/escuro",
+    "dark": "Tema escuro",
+    "light": "Tema claro"
   },
   "tournamentType": {
     "label": "Tipo do certame",

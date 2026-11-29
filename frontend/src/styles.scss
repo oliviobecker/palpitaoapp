@@ -622,31 +622,17 @@ app-form-field.is-invalid .form-select:focus {
   font-size: 0.8rem;
   color: var(--muted);
 }
+@media (max-width: 767.98px) {
+  .page-trail {
+    display: none;
+  }
+}
 .page-trail a {
   color: var(--muted);
   text-decoration: none;
 }
 .page-trail a:hover {
   color: var(--ink-soft);
-}
-
-// Navbar theme-toggle chip (kept global to keep shell.scss within its style budget).
-.app-theme {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: transparent;
-  color: var(--navbar-ink);
-  border-radius: 999px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-.app-theme:hover {
-  background: rgba(255, 255, 255, 0.1);
 }
 
 // Global loading bar: overlaid on the top edge, so toggling it never shifts the page.
@@ -693,6 +679,32 @@ app-form-field.is-invalid .form-select:focus {
   font-size: 1.6rem;
   background: linear-gradient(150deg, var(--brand) 0%, var(--brand-700) 100%);
   box-shadow: 0 10px 24px rgba(22, 163, 74, 0.4);
+}
+
+// Show/hide password button, overlaid on the right end of the field.
+.password-field {
+  position: relative;
+}
+.password-field .form-control {
+  padding-right: 3rem;
+}
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+}
+.password-toggle:hover {
+  color: var(--ink);
 }
 
 // --- Loading skeletons -----------------------------------------------------

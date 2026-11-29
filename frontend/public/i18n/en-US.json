@@ -62,6 +62,8 @@
     "standings": "Standings",
     "admin": "Admin",
     "logout": "Sign out",
+    "account": "Account",
+    "language": "Language",
     "back": "Back"
   },
   "errors": {
@@ -102,6 +104,8 @@
     "title": "Sign in",
     "email": "E-mail",
     "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "emailInvalid": "Enter a valid e-mail.",
     "passwordRequired": "Password is required.",
     "submit": "Sign in",
@@ -976,7 +980,9 @@
     "selectGroupHint": "As a platform administrator you can enter any group below."
   },
   "theme": {
-    "toggle": "Toggle light/dark theme"
+    "toggle": "Toggle light/dark theme",
+    "dark": "Dark theme",
+    "light": "Light theme"
   },
   "tournamentType": {
     "label": "Tournament type",
