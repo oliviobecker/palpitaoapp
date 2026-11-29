@@ -224,4 +224,67 @@ public class TemporaryStandingsServiceTests
         Assert.Equal(0, Assert.Single(result.Standings, s => s.UserId == present).RoundTemporaryPoints);
         Assert.Equal(new[] { present, absent }, result.Standings.Select(s => s.UserId));
     }
+
+    private static void SeedOfficialTotal(AppDbContext db, Guid user, int totalPoints, int position)
+    {
+        db.Standings.Add(new Standing
+        {
+            Id = Guid.NewGuid(),
+            SeasonId = SeasonId,
+            UserId = user,
+            TotalPoints = totalPoints,
+            Position = position,
+        });
+        db.SaveChanges();
+    }
+
+    /// <summary>
+    /// Leader on 100, Edson one point behind, a newcomer on zero. Edson and the newcomer hit the
+    /// live 1-0, the leader misses it.
+    /// </summary>
+    private static async Task<(RoundDto Round, Guid Leader, Guid Edson, Guid Newcomer)> EdsonOvertakesTheLeader(
+        AppDbContext db)
+    {
+        var leader = CreateParticipant(db, "Líder");
+        var edson = CreateParticipant(db, "Edson");
+        var newcomer = CreateParticipant(db, "Novato");
+        SeedOfficialTotal(db, leader, 100, 1);
+        SeedOfficialTotal(db, edson, 99, 2);
+        var round = await OpenRound(db);
+        await Predict(db, round, leader, 5, 5);
+        await Predict(db, round, edson, 1, 0);
+        await Predict(db, round, newcomer, 1, 0);
+        await GoLive(db, round);
+        return (round, leader, edson, newcomer);
+    }
+
+    [Fact]
+    public async Task Ranks_by_projected_total_not_by_round_points()
+    {
+        using var db = CreateContext();
+        var (round, leader, edson, newcomer) = await EdsonOvertakesTheLeader(db);
+
+        var result = await TestServices.TemporaryStandings(db).GetTemporaryStandingsAsync(round.Id, Ct);
+
+        // The newcomer out-scores the leader in the round, but stays below on the season total.
+        var byId = result.Standings.ToDictionary(s => s.UserId);
+        Assert.True(byId[newcomer].RoundTemporaryPoints > byId[leader].RoundTemporaryPoints);
+        Assert.True(byId[edson].ProjectedTotalPoints > byId[leader].ProjectedTotalPoints);
+        Assert.Equal(new[] { edson, leader, newcomer }, result.Standings.Select(s => s.UserId));
+        Assert.Equal(new[] { 1, 2, 3 }, result.Standings.Select(s => s.Position));
+    }
+
+    [Fact]
+    public async Task Current_position_is_the_official_ranking_of_the_same_roster()
+    {
+        using var db = CreateContext();
+        var (round, leader, edson, newcomer) = await EdsonOvertakesTheLeader(db);
+
+        var result = await TestServices.TemporaryStandings(db).GetTemporaryStandingsAsync(round.Id, Ct);
+
+        var byId = result.Standings.ToDictionary(s => s.UserId);
+        Assert.Equal((2, 1), (byId[edson].CurrentPosition, byId[edson].Position));
+        Assert.Equal((1, 2), (byId[leader].CurrentPosition, byId[leader].Position));
+        Assert.Equal((3, 3), (byId[newcomer].CurrentPosition, byId[newcomer].Position));
+    }
 }

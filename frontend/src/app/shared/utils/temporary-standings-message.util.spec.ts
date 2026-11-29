@@ -85,31 +85,87 @@ describe('buildTemporaryStandingsMessage', () => {
     expect(text).toContain('3. Leonardo: +11 (468)');
   });
 
-  it('keeps the server order even when the projected totals disagree with it', () => {
-    // The server ranks by the points earned in the round, so a veteran sitting on a
-    // big official total can trail someone who scored more this round. Re-sorting
-    // here would silently rewrite the ranking the page shows.
+  it('keeps the server order even when the round points disagree with it', () => {
+    // The server ranks by projected season total, so a veteran on a big official total
+    // leads someone who scored more this round. Re-sorting here would silently rewrite
+    // the ranking the page shows.
     const text = buildTemporaryStandingsMessage(
       standings({
         standings: [
           row({
             position: 1,
-            userId: 'u1',
-            name: 'Novato',
-            roundTemporaryPoints: 15,
-            projectedTotalPoints: 90,
-          }),
-          row({
-            position: 2,
             userId: 'u2',
             name: 'Veterano',
             roundTemporaryPoints: 4,
             projectedTotalPoints: 512,
           }),
+          row({
+            position: 2,
+            userId: 'u1',
+            name: 'Novato',
+            roundTemporaryPoints: 15,
+            projectedTotalPoints: 90,
+          }),
         ],
       }),
     );
-    expect(text).toMatch(/1\. Novato: \+15 \(90\)[\s\S]*2\. Veterano: \+4 \(512\)/);
+    expect(text).toMatch(/1\. Veterano: \+4 \(512\)[\s\S]*2\. Novato: \+15 \(90\)/);
+  });
+
+  it('shows how many places the round moves each participant', () => {
+    // Edson was 5th: his +10 makes him the leader, and the old leader drops to 2nd.
+    const text = buildTemporaryStandingsMessage(
+      standings({
+        standings: [
+          row({
+            position: 1,
+            currentPosition: 5,
+            userId: 'u5',
+            name: 'Edson',
+            roundTemporaryPoints: 10,
+            projectedTotalPoints: 482,
+          }),
+          row({
+            position: 2,
+            currentPosition: 1,
+            userId: 'u1',
+            name: 'Vitor',
+            roundTemporaryPoints: 3,
+            projectedTotalPoints: 480,
+          }),
+          row({
+            position: 3,
+            currentPosition: 3,
+            userId: 'u3',
+            name: 'Leonardo',
+            roundTemporaryPoints: 2,
+            projectedTotalPoints: 470,
+          }),
+        ],
+      }),
+    );
+    expect(text).toContain('1. Edson: +10 (482) ▲4\n');
+    expect(text).toContain('2. Vitor: +3 (480) ▼1\n');
+    // Holding the position adds nothing to the line.
+    expect(text).toContain('3. Leonardo: +2 (470)\n');
+  });
+
+  it('puts the movement before the absence marker', () => {
+    const text = buildTemporaryStandingsMessage(
+      standings({
+        standings: [
+          row({ position: 1, currentPosition: 2, userId: 'u1', name: 'Diego' }),
+          row({
+            position: 2,
+            currentPosition: 1,
+            userId: 'u9',
+            name: 'Caio Nunes',
+            willBeAbsent: true,
+          }),
+        ],
+      }),
+    );
+    expect(text).toContain('2. Caio Nunes: +0 (0) ▼1 — Ausente');
   });
 
   it('explains the parenthesised number and warns the standings are partial', () => {

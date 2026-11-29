@@ -11,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '@core/auth/auth.service';
-import { TemporaryStandings } from '@core/models';
+import { TemporaryStanding, TemporaryStandings } from '@core/models';
 import { ToastService } from '@core/notifications/toast.service';
 import { GroupContextService } from '@core/services/group-context.service';
 import { RoundsService } from '@core/services/rounds.service';
@@ -20,6 +20,7 @@ import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
 import { Loading } from '@shared/components/loading/loading';
 import { copyToClipboard } from '@shared/utils/clipboard.util';
+import { positionMovement } from '@shared/utils/position-movement.util';
 import { buildTemporaryStandingsMessage } from '@shared/utils/temporary-standings-message.util';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
 
@@ -81,14 +82,24 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
                     </div>
                     <div class="small text-muted">
                       {{ 'temporaryStandings.official' | translate }}:
-                      {{ s.currentOfficialTotalPoints }} ·
-                      {{ 'temporaryStandings.projected' | translate }}: {{ s.projectedTotalPoints }}
+                      {{ s.currentOfficialTotalPoints }} · +{{ s.roundTemporaryPoints }}
+                      {{ 'temporaryStandings.roundPoints' | translate }}
                     </div>
                   </div>
+                  @if (movement(s); as m) {
+                    <span class="small fw-semibold text-nowrap" [class]="m.css">
+                      <app-icon [name]="m.icon" [size]="14" /><span aria-hidden="true">{{
+                        m.places
+                      }}</span>
+                      <span class="visually-hidden">{{
+                        m.label | translate: { n: m.places }
+                      }}</span>
+                    </span>
+                  }
                   <div class="text-end">
-                    <div class="fw-bold fs-5 text-primary">+{{ s.roundTemporaryPoints }}</div>
+                    <div class="fw-bold fs-5 text-primary">{{ s.projectedTotalPoints }}</div>
                     <div class="small text-muted">
-                      {{ 'temporaryStandings.points' | translate }}
+                      {{ 'temporaryStandings.projectedTotal' | translate }}
                     </div>
                   </div>
                 </div>
@@ -163,6 +174,25 @@ export class TemporaryStandingsView implements OnInit {
 
   isMe(userId: string): boolean {
     return this.myId() === userId;
+  }
+
+  /** The ▲/▼ badge for a row, or null when the round leaves them where they are. */
+  movement(s: TemporaryStanding): {
+    places: number;
+    icon: string;
+    css: string;
+    label: string;
+  } | null {
+    const n = positionMovement(s);
+    if (n === 0) return null;
+    return n > 0
+      ? { places: n, icon: 'arrow-up', css: 'text-success', label: 'temporaryStandings.movedUp' }
+      : {
+          places: -n,
+          icon: 'arrow-down',
+          css: 'text-danger',
+          label: 'temporaryStandings.movedDown',
+        };
   }
 
   async copy(): Promise<void> {

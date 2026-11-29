@@ -616,8 +616,10 @@
   "temporaryStandings": {
     "title": "Temporary standings",
     "notice": "Temporary standings — points may change until the round is finished.",
-    "points": "Temporary points",
-    "projected": "Projected",
+    "projectedTotal": "Projected total",
+    "roundPoints": "this round",
+    "movedUp": "Up {{n}} in the standings",
+    "movedDown": "Down {{n}} in the standings",
     "official": "Official",
     "computed": "Computed matches",
     "remaining": "Remaining matches",
