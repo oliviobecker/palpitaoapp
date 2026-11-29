@@ -9,31 +9,17 @@
 } @else {
   <div class="vstack gap-2 fade-in-up">
     @for (round of visible(); track round.id) {
-      <div class="card round-accent r--{{ statusKey(round.status) }}">
-        <div class="card-body">
-          <div class="d-flex align-items-center gap-3">
-            <span class="round-tile">
-              <span class="round-tile__label">{{ 'adminRounds.tile' | translate }}</span>
-              <span class="round-tile__num" [class.round-tile__num--part]="!!round.part">{{
-                round.number | roundLabel: round.part
-              }}</span>
-            </span>
-            <div class="round-item__body">
-              <div class="fw-semibold">
-                {{ 'dashboard.round' | translate }} {{ round.number | roundLabel: round.part }}
-                @if (round.title) {
-                  · {{ round.title }}
-                }
-              </div>
-              <small class="text-muted"
-                >{{ round.matchCount }}
-                {{ (round.matchCount === 1 ? 'rounds.game' : 'rounds.games') | translate }}</small
-              >
+      @let phase = phaseOf(round);
+      <div class="card round-accent r--{{ phaseClass(phase) }}">
+        @if (phase === 'open') {
+          <!-- Open: the one round that asks for action gets the only filled button. -->
+          <div class="card-body">
+            <div class="d-flex align-items-center gap-3">
+              <ng-container
+                [ngTemplateOutlet]="head"
+                [ngTemplateOutletContext]="{ $implicit: round, phase }"
+              />
             </div>
-            <span class="round-pill">{{ 'status.' + round.status | translate }}</span>
-          </div>
-
-          @if (round.status === RoundStatus.Published) {
             <div
               class="small mt-3 mb-2"
               [class.text-muted]="!isDeadlineUrgent(round)"
@@ -48,45 +34,66 @@
               <app-countdown [target]="deadlineOf(round)" />
             </div>
             <a class="btn btn-primary w-100" [routerLink]="['/rounds', round.id, 'predictions']">{{
-              'rounds.predict' | translate
+              predictLabel(round)
             }}</a>
             @if (canViewOpenMirror(round)) {
-              <a
-                class="btn btn-outline-primary w-100 mt-2"
-                [routerLink]="['/rounds', round.id, 'mirror']"
-                >{{ 'predictionsMirror.view' | translate }}</a
-              >
+              <a class="round-sublink" [routerLink]="['/rounds', round.id, 'mirror']">
+                <app-icon name="eye" [size]="15" /> {{ 'predictionsMirror.view' | translate }}
+              </a>
             } @else if (canViewOthers(round)) {
               <div class="small text-muted mt-2">
                 {{ 'predictionsMirror.availableAfterLock' | translate }}
               </div>
             }
-          } @else if (round.status === RoundStatus.Locked) {
-            @if (canViewOthers(round)) {
-              <a
-                class="btn btn-outline-primary w-100 mt-3"
-                [routerLink]="['/rounds', round.id, 'mirror']"
-                >{{ 'predictionsMirror.view' | translate }}</a
-              >
-            }
-          } @else if (round.status === RoundStatus.Scored) {
-            <div class="d-flex gap-2 mt-3">
-              @if (canViewOthers(round)) {
-                <a
-                  class="btn btn-outline-secondary flex-fill"
-                  [routerLink]="['/rounds', round.id, 'mirror']"
-                  >{{ 'predictionsMirror.view' | translate }}</a
-                >
-              }
-              <a
-                class="btn btn-primary flex-fill"
-                [routerLink]="['/rounds', round.id, 'results']"
-                >{{ 'rounds.result' | translate }}</a
-              >
-            </div>
+          </div>
+        } @else {
+          <!-- In progress / final: the whole row opens the round; no stacked buttons. -->
+          <a
+            class="card-body d-flex align-items-center gap-3 round-row"
+            [routerLink]="[
+              '/rounds',
+              round.id,
+              phase === 'final' ? 'results' : 'temporary-standings',
+            ]"
+          >
+            <ng-container
+              [ngTemplateOutlet]="head"
+              [ngTemplateOutletContext]="{ $implicit: round, phase }"
+            />
+            <app-icon name="chevron-right" [size]="18" class="text-muted flex-none" />
+          </a>
+          @if (canViewOthers(round)) {
+            <a
+              class="round-sublink round-sublink--row"
+              [routerLink]="['/rounds', round.id, 'mirror']"
+            >
+              <app-icon name="eye" [size]="15" /> {{ 'predictionsMirror.view' | translate }}
+            </a>
           }
-        </div>
+        }
       </div>
     }
   </div>
 }
+
+<ng-template #head let-round let-phase="phase">
+  <span class="round-tile">
+    <span class="round-tile__label">{{ 'adminRounds.tile' | translate }}</span>
+    <span class="round-tile__num" [class.round-tile__num--part]="!!round.part">{{
+      round.number | roundLabel: round.part
+    }}</span>
+  </span>
+  <div class="round-item__body">
+    <div class="fw-semibold">
+      {{ 'dashboard.round' | translate }} {{ round.number | roundLabel: round.part }}
+      @if (round.title) {
+        · {{ round.title }}
+      }
+    </div>
+    <small class="text-muted"
+      >{{ round.matchCount }}
+      {{ (round.matchCount === 1 ? 'rounds.game' : 'rounds.games') | translate }}</small
+    >
+  </div>
+  <span class="round-pill">{{ 'rounds.' + phase + 'Status' | translate }}</span>
+</ng-template>

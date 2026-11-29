@@ -224,7 +224,11 @@
     "predict": "Predict",
     "viewMirror": "View mirror",
     "mirror": "Mirror",
-    "result": "Result"
+    "result": "Result",
+    "openStatus": "Open",
+    "liveStatus": "In progress",
+    "finalStatus": "Final",
+    "continueProgress": "Continue predictions ({{done}}/{{total}})"
   },
   "predictions": {
     "round": "Round",
@@ -419,7 +423,7 @@
   },
   "predictionsMirror": {
     "title": "Participants' predictions",
-    "view": "View predictions",
+    "view": "Group predictions",
     "notAllowed": "You do not have permission to view other participants' predictions.",
     "availableAfterLock": "Other predictions become available after predictions close.",
     "filterByParticipant": "Filter by participant",

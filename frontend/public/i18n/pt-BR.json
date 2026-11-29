@@ -224,7 +224,11 @@
     "predict": "Palpitar",
     "viewMirror": "Ver espelho",
     "mirror": "Espelho",
-    "result": "Resultado"
+    "result": "Resultado",
+    "openStatus": "Aberta",
+    "liveStatus": "Em andamento",
+    "finalStatus": "Finalizada",
+    "continueProgress": "Continuar palpites ({{done}}/{{total}})"
   },
   "predictions": {
     "round": "Rodada",
@@ -419,7 +423,7 @@
   },
   "predictionsMirror": {
     "title": "Palpites dos participantes",
-    "view": "Ver palpites",
+    "view": "Palpites do grupo",
     "notAllowed": "Você não tem permissão para visualizar os palpites dos demais participantes.",
     "availableAfterLock": "Palpites dos demais disponíveis após o encerramento dos palpites.",
     "filterByParticipant": "Filtrar por participante",
