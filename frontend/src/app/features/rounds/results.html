@@ -51,7 +51,7 @@
             <span class="badge text-bg-dark">{{ m.homeScore }} - {{ m.awayScore }}</span>
           </div>
           <div class="fw-semibold mb-1">
-            {{ m.homeTeamName }} <span class="text-muted">x</span> {{ m.awayTeamName }}
+            {{ m.homeTeamName }} <span class="text-muted">×</span> {{ m.awayTeamName }}
           </div>
           @if (phaseLabel(m.phase); as ph) {
             <div class="small text-muted mb-1">{{ ph }}</div>
@@ -62,7 +62,8 @@
               >{{ 'results.yourPrediction' | translate }}:
               <strong class="text-body">{{ prediction(m.roundMatchId) }}</strong></span
             >
-            @if (score(m.roundMatchId); as s) {
+            <!-- A scored miss is a row worth 0: it reads as a miss, not as a green "+0". -->
+            @if (earned(m.roundMatchId); as s) {
               <span class="text-end">
                 @if (categoryKey(s.scoreCategory); as ck) {
                   <span class="text-body">{{ ck | translate }}</span>

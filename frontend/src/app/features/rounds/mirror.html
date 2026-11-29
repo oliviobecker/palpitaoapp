@@ -37,7 +37,7 @@
       >
         <option value="">{{ 'mirror.allGames' | translate }}</option>
         @for (m of data.matches; track m.roundMatchId) {
-          <option [value]="m.roundMatchId">{{ m.homeTeamName }} x {{ m.awayTeamName }}</option>
+          <option [value]="m.roundMatchId">{{ m.homeTeamName }} × {{ m.awayTeamName }}</option>
         }
       </select>
     </div>
@@ -81,7 +81,7 @@
                 @for (pred of visiblePredictions(p); track pred.roundMatchId) {
                   <li class="d-flex justify-content-between border-top py-1">
                     <span class="text-truncate me-2">{{ matchLabel(pred.roundMatchId) }}</span>
-                    <span class="fw-semibold"
+                    <span class="fw-semibold text-nowrap flex-shrink-0"
                       >{{ pred.predictedHomeScore }} - {{ pred.predictedAwayScore }}</span
                     >
                   </li>

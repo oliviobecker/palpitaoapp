@@ -26,8 +26,8 @@
                 }
               </div>
               <small class="text-muted"
-                ><app-icon name="clock" [size]="13" /> {{ round.matchCount }}
-                {{ 'rounds.games' | translate }}</small
+                >{{ round.matchCount }}
+                {{ (round.matchCount === 1 ? 'rounds.game' : 'rounds.games') | translate }}</small
               >
             </div>
             <span class="round-pill">{{ 'status.' + round.status | translate }}</span>

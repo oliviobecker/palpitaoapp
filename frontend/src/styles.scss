@@ -552,6 +552,16 @@ app-form-field.is-invalid .form-select:focus {
   background: rgba(255, 255, 255, 0.1);
 }
 
+// Global loading bar: overlaid on the top edge, so toggling it never shifts the page.
+.app-loadbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1040;
+  height: 3px;
+}
+
 // --- Auth screens (login / register) --------------------------------------
 .auth-wrapper {
   min-height: 100vh;

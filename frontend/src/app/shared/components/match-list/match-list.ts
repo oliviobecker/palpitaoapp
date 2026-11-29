@@ -37,9 +37,6 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
               @if (classic(m)) {
                 <span class="badge text-bg-primary">{{ 'predictions.classic' | translate }}</span>
               }
-              @if (leagueOne(m)) {
-                <span class="badge text-bg-warning">{{ 'predictions.leagueOne' | translate }}</span>
-              }
               <small class="text-muted ms-auto">{{ m.startsAt | localDate: 'dd/MM HH:mm' }}</small>
             </div>
             <div class="d-flex justify-content-between align-items-center gap-2">

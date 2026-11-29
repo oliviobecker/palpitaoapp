@@ -43,7 +43,7 @@ export class Mirror implements OnInit {
   protected readonly matchLabels = computed(() => {
     const map = new Map<string, string>();
     for (const m of this.mirror()?.matches ?? []) {
-      map.set(m.roundMatchId, `${m.homeTeamName} x ${m.awayTeamName}`);
+      map.set(m.roundMatchId, `${m.homeTeamName} × ${m.awayTeamName}`);
     }
     return map;
   });

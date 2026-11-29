@@ -95,6 +95,12 @@ export class Results implements OnInit {
     return this.me()?.matchScores.find((x) => x.roundMatchId === matchId) ?? null;
   }
 
+  /** The score of a match that earned points; a miss (no row, or a row worth 0) is null. */
+  earned(matchId: string): MatchScore | null {
+    const s = this.score(matchId);
+    return s && s.finalPoints > 0 ? s : null;
+  }
+
   categoryKey(category?: ScoreCategory): string {
     return category && category !== ScoreCategory.None ? 'category.' + category : '';
   }

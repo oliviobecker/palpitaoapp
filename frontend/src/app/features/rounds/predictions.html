@@ -81,9 +81,6 @@
               @if (classic(m)) {
                 <span class="badge text-bg-primary">{{ 'predictions.classic' | translate }}</span>
               }
-              @if (leagueOne(m)) {
-                <span class="badge text-bg-warning">{{ 'predictions.leagueOne' | translate }}</span>
-              }
               <small class="text-muted ms-auto">{{
                 m.startsAt | localDate: 'EEE, dd/MM HH:mm'
               }}</small>
@@ -138,7 +135,8 @@
           >
         } @else {
           <span class="text-muted">{{
-            'predictions.remaining' | translate: { count: remaining() }
+            (remaining() === 1 ? 'predictions.remainingOne' : 'predictions.remainingMany')
+              | translate: { count: remaining() }
           }}</span>
         }
         @if (!saved()) {
