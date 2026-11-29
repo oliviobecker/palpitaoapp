@@ -616,8 +616,10 @@
   "temporaryStandings": {
     "title": "Classificação temporária",
     "notice": "Classificação temporária — os pontos podem mudar até o fim da rodada.",
-    "points": "Pontos temporários",
-    "projected": "Projetada",
+    "projectedTotal": "Total projetado",
+    "roundPoints": "na rodada",
+    "movedUp": "Sobe {{n}} na classificação",
+    "movedDown": "Cai {{n}} na classificação",
     "official": "Oficial",
     "computed": "Jogos computados",
     "remaining": "Jogos restantes",

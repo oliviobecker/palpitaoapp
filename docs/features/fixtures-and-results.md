@@ -197,6 +197,15 @@ which marks it `Finished`.
 The temporary scoring uses the **same `ScoringService`** (categories + multipliers, including the
 manual override). `projectedTotalPoints = current official scoring + the round's temporary points`.
 
+The list reads as the **season standings as they would be with the round over now**, not as a round
+ranking: `position` orders by `projectedTotalPoints`, then the official tie-breaks of
+`StandingsService` (fewer absences — counting the one this round is heading for — then name). Each
+row also carries `currentPosition`, the rank on official totals today among the same roster
+(ranked here rather than read off `Standing.Position`, which also counts eliminated members), so
+the screen shows a ▲/▼ badge with the places gained or lost and the group message appends ` ▲4` /
+` ▼2` to the line (`1. Edson: +10 (482) ▲4`). The card's big number is the projected total, with
+the official total and the round's points under the name.
+
 ### Persistence: on-demand calculation (Option A)
 
 The temporary standings are **computed on demand** on the `GET` (there is no snapshot table). The

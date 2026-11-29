@@ -8,9 +8,11 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import {
   provideLucideIcons,
+  LucideArrowDown,
   LucideArrowLeft,
   LucideArrowLeftRight,
   LucideArrowRight,
+  LucideArrowUp,
   LucideBan,
   LucideCalculator,
   LucideCalendarDays,
@@ -115,9 +117,11 @@ export const appConfig: ApplicationConfig = {
     // Lucide icons used across the UI, registered by lower-kebab-case name and
     // rendered through the <app-icon name="..."> wrapper.
     provideLucideIcons(
+      LucideArrowDown,
       LucideArrowLeft,
       LucideArrowLeftRight,
       LucideArrowRight,
+      LucideArrowUp,
       LucideBan,
       LucideCalculator,
       LucideCalendarDays,

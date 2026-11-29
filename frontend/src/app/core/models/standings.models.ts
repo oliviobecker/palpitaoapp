@@ -13,7 +13,13 @@ export interface Standing {
 }
 
 export interface TemporaryStanding {
+  /** Projected position: the season standings as they would read with the round over now. */
   position: number;
+  /**
+   * Position today on the official totals, among the same participants. Unset by an API that
+   * predates it — then no movement is shown.
+   */
+  currentPosition?: number;
   userId: string;
   name: string;
   roundTemporaryPoints: number;

@@ -46,7 +46,15 @@ public class RefreshResultsResponse
 
 public class TemporaryStandingDto
 {
+    /// <summary>Posição projetada: a classificação geral como ficaria com a rodada encerrada agora.</summary>
     public int Position { get; set; }
+
+    /// <summary>
+    /// Posição hoje, pelo total oficial, entre os mesmos participantes desta lista — a
+    /// diferença para <see cref="Position"/> é quanto a rodada faz subir ou cair.
+    /// </summary>
+    public int CurrentPosition { get; set; }
+
     public Guid UserId { get; set; }
     public string Name { get; set; } = string.Empty;
     public int RoundTemporaryPoints { get; set; }

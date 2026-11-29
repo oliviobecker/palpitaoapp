@@ -1,17 +1,19 @@
 import { TemporaryStandings } from '@core/models';
+import { movementMark, positionMovement } from './position-movement.util';
 import { roundLabel } from './round-name.util';
 
 /**
  * Builds the WhatsApp-style "partial standings" message for a round: the group
- * name, the round number, one line per participant with the points earned so far
- * and the projected season total, plus the legend and the "it can still change"
- * caveat. Ready to copy — the `*…*` around the group name is WhatsApp's bold
- * syntax, rendered on paste.
+ * name, the round number, one line per participant with the points earned so far,
+ * the projected season total and how many places the round moves them, plus the
+ * legend and the "it can still change" caveat. Ready to copy — the `*…*` around the
+ * group name is WhatsApp's bold syntax, rendered on paste.
  *
- * The rows keep the server's order, which ranks by the points earned *in this
- * round* (see TemporaryStandingsService) — so the number in parentheses is a
- * projected *total*, never a projected position. The legend says as much; do not
- * re-sort here or the two readings get mixed up.
+ * The rows keep the server's order, which is the season standings as they would
+ * read with the round over (see TemporaryStandingsService): the position is the
+ * projected position, the number in parentheses the projected total, and ▲/▼ the
+ * move from where they stand today. Do not re-sort here — the server applies the
+ * official tie-breaks, which this list does not carry.
  *
  * A participant heading for an absence gets a “— Ausente” marker. The “pode mudar”
  * caveat below already frames it as provisional, so it needs no extra legend.
@@ -39,9 +41,10 @@ export function buildTemporaryStandingsMessage(data: TemporaryStandings, groupTi
   lines.push('');
   for (const s of data.standings) {
     // Portuguese literal like the rest of this file: it is WhatsApp content, not UI copy.
+    const moved = movementMark(positionMovement(s));
     const mark = s.willBeAbsent ? ' — Ausente' : '';
     lines.push(
-      `${s.position}. ${s.name}: +${s.roundTemporaryPoints} (${s.projectedTotalPoints})${mark}`,
+      `${s.position}. ${s.name}: +${s.roundTemporaryPoints} (${s.projectedTotalPoints})${moved}${mark}`,
     );
   }
 

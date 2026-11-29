@@ -101,11 +101,15 @@ public class TemporaryStandingsService : ITemporaryStandingsService
             }
         }
 
-        var officialTotals = await _db.Standings
+        // Total and absence count: the two keys the official ranking sorts on, so the
+        // projection below can rank exactly the way scoring the round will.
+        var official = await _db.Standings
+            .AsNoTracking()
             .Where(s => s.SeasonId == round.SeasonId)
-            .ToDictionaryAsync(s => s.UserId, s => s.TotalPoints, ct);
+            .Select(s => new { s.UserId, s.TotalPoints, s.AbsenceCount })
+            .ToDictionaryAsync(s => s.UserId, ct);
 
-        var rows = new List<TemporaryStandingDto>();
+        var rows = new List<(TemporaryStandingDto Row, int Absences)>();
         foreach (var participant in participants)
         {
             var userPredictions = predictions
@@ -131,26 +135,43 @@ public class TemporaryStandingsService : ITemporaryStandingsService
                 points += basePoints * multiplier;
             }
 
-            var official = officialTotals.TryGetValue(participant.Id, out var total) ? total : 0;
-            rows.Add(new TemporaryStandingDto
+            // Someone without a standing row yet (no scored round) starts from zero.
+            var standing = official.GetValueOrDefault(participant.Id);
+            var officialTotal = standing?.TotalPoints ?? 0;
+            rows.Add((new TemporaryStandingDto
             {
                 UserId = participant.Id,
                 Name = participant.Name,
                 RoundTemporaryPoints = points,
-                CurrentOfficialTotalPoints = official,
-                ProjectedTotalPoints = official + points,
+                CurrentOfficialTotalPoints = officialTotal,
+                ProjectedTotalPoints = officialTotal + points,
                 ComputedMatches = computedMatches,
                 RemainingMatches = remainingMatches,
                 WillBeAbsent = absentees.Contains(participant.Id),
-            });
+            }, standing?.AbsenceCount ?? 0));
         }
 
+        // Where each one stands today. Ranked over this same roster (not read off
+        // Standing.Position, which also counts eliminated members) so that the gap between
+        // the two positions is the real move the round makes.
+        var current = 1;
+        foreach (var (row, _) in rows
+            .OrderByDescending(r => r.Row.CurrentOfficialTotalPoints)
+            .ThenBy(r => r.Absences)
+            .ThenBy(r => r.Row.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            row.CurrentPosition = current++;
+        }
+
+        // The season standings as they would read with the round over: projected total, then
+        // the official tie-breaks (StandingsService), counting the absence this round is
+        // heading for. Ranking by the round's own points instead made a jump to the top
+        // invisible — the leader-to-be could sit fifth.
         var position = 1;
-        foreach (var row in rows
-            .OrderByDescending(r => r.RoundTemporaryPoints)
-            .ThenBy(r => r.WillBeAbsent)
-            .ThenByDescending(r => r.ProjectedTotalPoints)
-            .ThenBy(r => r.Name))
+        foreach (var (row, _) in rows
+            .OrderByDescending(r => r.Row.ProjectedTotalPoints)
+            .ThenBy(r => r.Absences + (r.Row.WillBeAbsent ? 1 : 0))
+            .ThenBy(r => r.Row.Name, StringComparer.OrdinalIgnoreCase))
         {
             row.Position = position++;
             dto.Standings.Add(row);

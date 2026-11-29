@@ -35,8 +35,7 @@ const publishedRound = {
   ],
 };
 
-// Ranked by the points earned in *this* round, so the runner-up sits on the bigger
-// projected total — the group message must keep this order, not the projected one.
+// Ranked by projected season total: João was second, and his +18 takes him past Maria.
 const temporaryStandings = {
   roundId: 'r8',
   roundNumber: 12,
@@ -48,6 +47,7 @@ const temporaryStandings = {
   standings: [
     {
       position: 1,
+      currentPosition: 2,
       userId: 'u1',
       name: 'João Silva',
       roundTemporaryPoints: 18,
@@ -58,11 +58,12 @@ const temporaryStandings = {
     },
     {
       position: 2,
+      currentPosition: 1,
       userId: 'u2',
       name: 'Maria Souza',
       roundTemporaryPoints: 5,
-      currentOfficialTotalPoints: 300,
-      projectedTotalPoints: 305,
+      currentOfficialTotalPoints: 125,
+      projectedTotalPoints: 130,
       computedMatches: 1,
       remainingMatches: 0,
     },
@@ -131,9 +132,13 @@ test.describe('Results refresh + temporary standings', () => {
     ).toBeVisible();
     // Scoped to the list: the copy-ready message below repeats the same names and points.
     const list = page.locator('.vstack');
-    await expect(list.getByText('João Silva')).toBeVisible();
-    await expect(list.getByText('+18')).toBeVisible();
-    await expect(list.getByText('Oficial: 120 · Projetada: 138')).toBeVisible();
+    const leader = list.locator('.card').first();
+    await expect(leader.getByText('João Silva')).toBeVisible();
+    // The big number is the projected total; the round's points sit under the name.
+    await expect(leader.getByText('138', { exact: true })).toBeVisible();
+    await expect(leader.getByText('Oficial: 120 · +18 na rodada')).toBeVisible();
+    await expect(leader.getByText('Sobe 1 na classificação')).toBeAttached();
+    await expect(list.locator('.card').nth(1).getByText('Cai 1 na classificação')).toBeAttached();
   });
 
   test('participant copies the temporary standings as a group message', async ({
@@ -149,8 +154,8 @@ test.describe('Results refresh + temporary standings', () => {
     const pre = page.locator('pre');
     await expect(pre).toContainText('*Palpitão England 2025/2026*');
     await expect(pre).toContainText('Rodada 12 — parcial');
-    await expect(pre).toContainText('1. João Silva: +18 (138)');
-    await expect(pre).toContainText('2. Maria Souza: +5 (305)');
+    await expect(pre).toContainText('1. João Silva: +18 (138) ▲1');
+    await expect(pre).toContainText('2. Maria Souza: +5 (130) ▼1');
     await expect(pre).toContainText('(x) = total projetado no geral');
     await expect(pre).toContainText('1 jogo computado · 0 restantes');
 
@@ -159,7 +164,7 @@ test.describe('Results refresh + temporary standings', () => {
 
     const clip = await page.evaluate(() => navigator.clipboard.readText());
     expect(clip).toContain('Rodada 12 — parcial');
-    // The message keeps the round ranking, not the projected-total one.
-    expect(clip).toMatch(/1\. João Silva: \+18 \(138\)[\s\S]*2\. Maria Souza: \+5 \(305\)/);
+    // The message keeps the server's projected ranking, with each move from today.
+    expect(clip).toMatch(/1\. João Silva: \+18 \(138\) ▲1[\s\S]*2\. Maria Souza: \+5 \(130\) ▼1/);
   });
 });
