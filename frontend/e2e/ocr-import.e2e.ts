@@ -78,7 +78,8 @@ test.describe('Admin OCR import', () => {
     await page.getByRole('button', { name: 'Processar imagem' }).click();
 
     // Extracted text and candidate list render.
-    await expect(page.getByText('Texto extraído')).toBeVisible();
+    // Exact: the (hidden on desktop) toggle "Ver imagem e texto extraído" contains the same words.
+    await expect(page.getByText('Texto extraído', { exact: true })).toBeVisible();
     await expect(page.locator('pre')).toContainText('Arsenal 2 x 1 Chelsea');
     await expect(page.getByText(/Candidatos de palpite/)).toBeVisible();
     await expect(page.getByText('Arsenal 2 x 1 Chelsea · João Silva')).toBeVisible();

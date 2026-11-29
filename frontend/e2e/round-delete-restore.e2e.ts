@@ -92,6 +92,8 @@ test.describe('Deleting and restoring rounds', () => {
 
     await page.goto('/admin/rounds/r9');
 
+    // Cancel, delete and the regrouping moves live behind the header's "…" menu.
+    await page.getByRole('button', { name: 'Mais ações' }).click();
     await page.getByRole('button', { name: 'Excluir rodada' }).click();
 
     const modal = page.locator('.modal');
@@ -139,6 +141,9 @@ test.describe('Deleting and restoring rounds', () => {
     await expect(page.locator('.toast-body')).toHaveText('Rodada restaurada.');
     expect(restored).toBe(true);
     await expect(page.getByRole('button', { name: 'Restaurar rodada' })).toHaveCount(0);
+    // Restored to Locked, the menu is left with the cancel alone.
+    await page.getByRole('button', { name: 'Mais ações' }).click();
+    await expect(page.getByRole('button', { name: 'Cancelar rodada' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Excluir rodada' })).toHaveCount(0);
   });
 
@@ -156,6 +161,8 @@ test.describe('Deleting and restoring rounds', () => {
 
     await page.goto('/admin/rounds/r1');
 
+    // Cancel, delete and the regrouping moves live behind the header's "…" menu.
+    await page.getByRole('button', { name: 'Mais ações' }).click();
     await expect(page.getByRole('button', { name: 'Cancelar rodada' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Excluir rodada' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Restaurar rodada' })).toHaveCount(0);

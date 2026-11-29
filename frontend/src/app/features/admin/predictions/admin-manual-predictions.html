@@ -1,7 +1,9 @@
 <app-page-header [title]="'manual.title' | translate" [crumbs]="crumbs()" />
 
 @if (loading()) {
-  <app-loading />
+  <app-skeleton-list [count]="4" />
+} @else if (error()) {
+  <app-error-state (retry)="load()" />
 } @else if (round(); as r) {
   <app-admin-entry-notice [round]="r" />
   <div class="card mb-3">

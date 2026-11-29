@@ -1,21 +1,115 @@
+@let round = store.round();
 <app-page-header
-  [title]="'roundDetail.title' | translate"
+  [title]="
+    ('dashboard.round' | translate) +
+    (round
+      ? ' ' + (round.number | roundLabel: round.part) + (round.title ? ' · ' + round.title : '')
+      : '')
+  "
   [crumbs]="[{ label: 'nav.rounds', link: '/admin/rounds' }]"
 >
-  @if (round(); as r) {
-    @if (r.allowParticipantsToSubmitPredictions === false) {
-      <span class="badge text-bg-secondary align-self-center">{{
-        'predictionSubmission.adminOnlyBadge' | translate
-      }}</span>
-    } @else {
-      <span class="badge text-bg-success align-self-center">{{
-        'predictionSubmission.participantAppBadge' | translate
-      }}</span>
-    }
+  @if (round; as r) {
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <app-round-status-badge [status]="r.status" />
+      @if (r.allowParticipantsToSubmitPredictions === false) {
+        <span class="badge text-bg-secondary">{{
+          'predictionSubmission.adminOnlyBadge' | translate
+        }}</span>
+      } @else {
+        <span class="badge text-bg-success">{{
+          'predictionSubmission.participantAppBadge' | translate
+        }}</span>
+      }
+
+      <!-- The rare, heavy actions: regrouping the week, cancelling, deleting. -->
+      @if (store.hasMoreActions()) {
+        <div class="dropdown">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            [attr.aria-label]="'roundDetail.moreActions' | translate"
+          >
+            <app-icon name="ellipsis" [size]="18" />
+          </button>
+          <div class="dropdown-menu dropdown-menu-end round-menu">
+            <!-- Two lists in the same week: play them as one round in parts (10.1 + 10.2). -->
+            @if (r.week?.joinPrevious?.allowed) {
+              <button
+                type="button"
+                class="dropdown-item"
+                (click)="store.joinPreviousWeek(r)"
+                [disabled]="store.regrouping()"
+              >
+                <app-icon name="link" [size]="16" class="mt-1" />
+                <span>
+                  <span class="d-block">{{ 'roundDetail.joinPrevious' | translate }}</span>
+                  <span class="d-block small text-muted">
+                    {{ 'roundDetail.joinPreviousSub' | translate: { target: store.joinTarget(r) } }}
+                  </span>
+                </span>
+              </button>
+            }
+            @if (r.week?.leave?.allowed) {
+              <button
+                type="button"
+                class="dropdown-item"
+                (click)="store.leaveWeek(r)"
+                [disabled]="store.regrouping()"
+              >
+                <app-icon name="unlink" [size]="16" class="mt-1" />
+                <span>
+                  <span class="d-block">{{ 'roundDetail.leaveWeek' | translate }}</span>
+                  <span class="d-block small text-muted">
+                    {{ 'roundDetail.leaveWeekSub' | translate: { target: store.leaveTarget(r) } }}
+                  </span>
+                </span>
+              </button>
+            }
+            @if (r.status !== RoundStatus.Scored && r.status !== RoundStatus.Cancelled) {
+              <button type="button" class="dropdown-item text-danger" (click)="store.cancel(r)">
+                <app-icon name="ban" [size]="16" class="mt-1" />
+                {{ 'roundDetail.cancelRound' | translate }}
+              </button>
+            }
+            @if (r.week?.delete?.allowed) {
+              <button
+                type="button"
+                class="dropdown-item text-danger"
+                (click)="store.deleteRound(r)"
+                [disabled]="store.deleting()"
+              >
+                <app-icon name="trash-2" [size]="16" class="mt-1" />
+                {{ 'roundDetail.deleteRound' | translate }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
   }
 </app-page-header>
 
-@if (loading()) {
+<!-- Header and tabs stay put while an action reloads the round: only the tab body swaps. -->
+@if (round) {
+  <nav class="tab-strip mb-3" [attr.aria-label]="'roundDetail.tabsLabel' | translate">
+    @for (key of tabs; track key) {
+      <a
+        class="tab-strip__tab"
+        [routerLink]="[]"
+        [queryParams]="{ tab: tabParam(key) }"
+        queryParamsHandling="merge"
+        [replaceUrl]="true"
+        [class.is-active]="tab() === key"
+        [attr.aria-current]="tab() === key ? 'page' : null"
+        >{{ tabLabels[key] | translate }}</a
+      >
+    }
+  </nav>
+}
+
+@if (store.loading()) {
   <div class="card mb-3" role="status" aria-busy="true">
     <div class="card-body vstack gap-3">
       <app-skeleton width="45%" height="1.4rem" />
@@ -23,464 +117,26 @@
       <app-skeleton height="3rem" radius="var(--radius)" />
     </div>
   </div>
-} @else if (round(); as r) {
-  <div class="card mb-3">
-    <div class="card-body">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h2 class="h5 fw-bold mb-0">
-          {{ 'dashboard.round' | translate }} {{ r.number | roundLabel: r.part }}
-          @if (r.title) {
-            · {{ r.title }}
-          }
-        </h2>
-        <app-round-status-badge [status]="r.status" />
-      </div>
-
-      <!-- Edit metadata -->
-      @if (r.status === RoundStatus.Draft || r.status === RoundStatus.Published) {
-        <form [formGroup]="form" (ngSubmit)="saveMeta()" class="row g-2 align-items-end mb-2">
-          <div class="col-12 col-sm-4">
-            <label for="rd-number" class="form-label small mb-0">{{
-              'roundDetail.number' | translate
-            }}</label>
-            <input
-              id="rd-number"
-              type="number"
-              min="1"
-              class="form-control"
-              formControlName="number"
-            />
-          </div>
-          <div class="col-12 col-sm-5">
-            <label for="rd-title" class="form-label small mb-0">{{
-              'roundDetail.name' | translate
-            }}</label>
-            <input id="rd-title" class="form-control" formControlName="title" />
-          </div>
-          <div class="col-12 col-sm-3">
-            <button class="btn btn-outline-secondary w-100" [disabled]="form.invalid">
-              {{ 'roundDetail.save' | translate }}
-            </button>
-          </div>
-          @if (r.part) {
-            <p class="col-12 text-muted small mb-0">
-              {{ 'roundDetail.partNumberHint' | translate }}
-            </p>
-          }
-        </form>
-      }
-
-      <!-- Round lifecycle + the single guided next step for the current state -->
-      <div class="section-label mt-3 mb-2">{{ 'roundDetail.lifecycle' | translate }}</div>
-      <app-round-stepper [status]="r.status" class="d-block mb-3" />
-
-      <!--
-        A week with two lists is one round played in parts ("10.1" + "10.2"): only its last part
-        decides absences, and only for whoever sent nothing in every part.
-      -->
-      @if (r.week && r.week.parts.length > 1) {
-        <div class="alert surface-note py-2 mb-3 small">
-          <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-            <app-icon name="link" [size]="15" />
-            <span class="fw-semibold">{{
-              'roundDetail.weekTitle' | translate: { round: r.number }
-            }}</span>
-            @for (p of r.week.parts; track p.id) {
-              <a
-                class="badge rounded-pill text-decoration-none"
-                [class.text-bg-primary]="p.id === r.id"
-                [class.badge-soft]="p.id !== r.id"
-                [routerLink]="['/admin/rounds', p.id]"
-                >{{ p.number | roundLabel: p.part }} · {{ 'status.' + p.status | translate }}</a
-              >
-            }
-          </div>
-          <div class="text-muted">
-            {{
-              (r.week.decidesAbsences ? 'roundDetail.weekDecides' : 'roundDetail.weekPending')
-                | translate: { last: lastPartLabel(r) }
-            }}
-          </div>
-        </div>
-      }
-
-      <!--
-        Who is missing predictions and, separately, who scoring would actually zero. The two
-        stopped being the same question when an absence became "sent nothing": a participant
-        on 10 of 11 is incomplete but present, and used to be punished as a no-show.
-      -->
-      @if (coverage(); as cov) {
-        <div
-          class="alert py-2 mb-3"
-          [class.alert-success]="cov.missing.length === 0"
-          [class.alert-info]="cov.missing.length > 0"
-        >
-          <div class="d-flex align-items-center gap-2">
-            <app-icon name="users" [size]="16" />
-            {{
-              'roundDetail.coverage'
-                | translate: { complete: cov.completeParticipants, total: cov.totalParticipants }
-            }}
-          </div>
-          @if (cov.missing.length > 0) {
-            <ul class="list-unstyled small mb-0 mt-2 vstack gap-2">
-              @for (p of cov.missing; track p.userId) {
-                <li class="d-flex align-items-center gap-2 flex-wrap">
-                  <span class="fw-semibold">{{ p.name }}</span>
-                  <span class="text-muted">({{ p.predictedCount }}/{{ cov.matchCount }})</span>
-                  @if (p.willBeAbsent) {
-                    <span class="badge text-bg-warning">{{
-                      'roundDetail.willBeAbsent' | translate
-                    }}</span>
-                  } @else if (p.absentInPart) {
-                    <span class="badge badge-soft">{{
-                      'roundDetail.absentInPartOnly' | translate
-                    }}</span>
-                  } @else {
-                    <span class="badge text-bg-secondary">{{
-                      'roundDetail.incompleteButPresent' | translate
-                    }}</span>
-                  }
-                  @if (p.hasOverride) {
-                    <span class="badge text-bg-info">{{
-                      'roundDetail.overrideByAdmin' | translate
-                    }}</span>
-                  }
-                  <button
-                    class="btn btn-sm btn-outline-secondary ms-auto"
-                    type="button"
-                    (click)="toggleAbsence(r, p)"
-                  >
-                    {{
-                      (absentHere(p) ? 'roundDetail.markPresent' : 'roundDetail.markAbsent')
-                        | translate
-                    }}
-                  </button>
-                </li>
-              }
-            </ul>
-          }
-        </div>
-      }
-
-      @if (r.status === RoundStatus.Draft) {
-        <div class="d-grid gap-2">
-          @if (r.matches.length === 0) {
-            <div class="alert alert-warning py-2 mb-0">
-              {{ 'roundDetail.needMatchesToPublish' | translate }}
-              <a [routerLink]="['/admin/rounds', r.id, 'matches']">{{
-                'roundDetail.manageGames' | translate
-              }}</a>
-            </div>
-          }
-          <button
-            class="btn btn-success btn-lg"
-            (click)="publish(r)"
-            [disabled]="r.matches.length === 0"
-          >
-            {{ 'roundDetail.publish' | translate }}
-          </button>
-        </div>
-      }
-
-      @if (r.status === RoundStatus.Published) {
-        <div class="d-grid gap-2">
-          <button class="btn btn-warning btn-lg" (click)="lock(r)">
-            <app-icon name="lock" [size]="18" /> {{ 'roundDetail.lock' | translate }}
-          </button>
-          <p class="text-muted small mb-0">{{ 'roundDetail.lockHint' | translate }}</p>
-        </div>
-      }
-
-      @if (r.status === RoundStatus.Locked || r.status === RoundStatus.Scored) {
-        <div class="section-label mt-1 mb-2">{{ 'adminResults.title' | translate }}</div>
-        <app-round-results-editor [matches]="matches()" (saved)="load()" />
-
-        <div class="d-grid gap-2 mt-3">
-          @if (r.status === RoundStatus.Locked && !resultsComplete()) {
-            <div class="alert alert-info py-2 mb-0">
-              {{
-                'roundDetail.resultsMissing'
-                  | translate: { count: missingResults(), total: r.matches.length }
-              }}
-            </div>
-          }
-          @if (finalizeBlockedByPart()) {
-            <div class="alert alert-warning py-2 mb-0">
-              {{ 'roundDetail.finalizeBlockedByPart' | translate }}
-            </div>
-          }
-          <button
-            class="btn btn-primary btn-lg"
-            (click)="score(r)"
-            [disabled]="
-              finalizing() ||
-              (r.status === RoundStatus.Locked && !resultsComplete()) ||
-              finalizeBlockedByPart()
-            "
-          >
-            @if (finalizing()) {
-              <span class="spinner-border spinner-border-sm me-2"></span>
-            }
-            {{
-              (r.status === RoundStatus.Scored ? 'roundDetail.recalculate' : 'roundDetail.finalize')
-                | translate
-            }}
-          </button>
-          @if (r.status === RoundStatus.Scored) {
-            <a class="btn btn-outline-secondary" [routerLink]="['/admin/rounds', r.id, 'audit']">
-              <app-icon name="list" [size]="16" /> {{ 'audit.scoringTitle' | translate }}
-            </a>
-            <button class="btn btn-outline-warning" (click)="reopen(r)">
-              <app-icon name="undo-2" [size]="16" /> {{ 'roundDetail.reopen' | translate }}
-            </button>
-          }
-          @if (r.status === RoundStatus.Locked) {
-            <button class="btn btn-outline-warning" (click)="unlock(r)">
-              <app-icon name="lock-open" [size]="16" /> {{ 'roundDetail.unlock' | translate }}
-            </button>
-            <p class="text-muted small mb-0">{{ 'roundDetail.unlockHint' | translate }}</p>
-          }
-        </div>
-      }
-
-      @if (
-        r.status === RoundStatus.Published ||
-        r.status === RoundStatus.Locked ||
-        r.status === RoundStatus.Scored
-      ) {
-        <app-admin-flavio-overrides
-          [round]="r"
-          [disabled]="finalizing()"
-          (busyChange)="finalizing.set($event)"
-          (saved)="load()"
-        />
-      }
-
-      <!-- Undo of a cancellation: back to the status it was cancelled from -->
-      @if (r.status === RoundStatus.Cancelled && r.restoreStatus) {
-        <div class="d-grid gap-2 mt-3">
-          <button class="btn btn-outline-primary" (click)="restore(r)">
-            <app-icon name="undo-2" [size]="16" /> {{ 'roundDetail.restoreRound' | translate }}
-          </button>
-          <p class="text-muted small mb-0">
-            {{
-              'roundDetail.restoreHint'
-                | translate: { status: ('status.' + r.restoreStatus | translate) }
-            }}
-          </p>
-        </div>
-      }
-    </div>
-  </div>
-
-  <!-- Management tools: secondary, grouped and collapsible so the primary flow leads -->
-  <details class="card mb-3 tools-card" open>
-    <summary class="card-body py-2 px-3 fw-semibold d-flex align-items-center gap-2">
-      <app-icon name="settings" [size]="16" />
-      {{ 'roundDetail.manage' | translate }}
-    </summary>
-    <div class="card-body pt-0">
-      <div class="row g-2">
-        <div class="col-12 col-md-6">
-          <a class="action-card h-100" [routerLink]="['/admin/rounds', r.id, 'matches']">
-            <span class="icon-tile icon-tile--blue"><app-icon name="goal" [size]="20" /></span>
-            <div class="action-card__title">{{ 'roundDetail.manageGames' | translate }}</div>
-            <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
-          </a>
-        </div>
-        <div class="col-12 col-md-6">
-          <a class="action-card h-100" [routerLink]="['/admin/rounds', r.id, 'manual-predictions']">
-            <span class="icon-tile icon-tile--violet"><app-icon name="pencil" [size]="20" /></span>
-            <div class="action-card__title">
-              {{ 'roundDetail.registerPredictions' | translate }}
-            </div>
-            <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
-          </a>
-        </div>
-        <div class="col-12 col-md-6">
-          <a class="action-card h-100" [routerLink]="['/admin/rounds', r.id, 'import-predictions']">
-            <span class="icon-tile icon-tile--amber"><app-icon name="image" [size]="20" /></span>
-            <div class="action-card__title">{{ 'roundDetail.importImage' | translate }}</div>
-            <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
-          </a>
-        </div>
-        <div class="col-12 col-md-6">
-          <a class="action-card h-100" [routerLink]="['/admin/rounds', r.id, 'import-history']">
-            <span class="icon-tile icon-tile--teal"><app-icon name="eye" [size]="20" /></span>
-            <div class="action-card__title">{{ 'roundDetail.importHistory' | translate }}</div>
-            <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
-          </a>
-        </div>
-        <div class="col-12 col-md-6">
-          <a class="action-card h-100" [routerLink]="['/admin/rounds', r.id, 'scout']">
-            <span class="icon-tile icon-tile--teal"><app-icon name="search" [size]="20" /></span>
-            <div class="action-card__title">{{ 'scout.title' | translate }}</div>
-            <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
-          </a>
-        </div>
-
-        <!-- Two lists in the same week: play them as one round in parts (10.1 + 10.2). -->
-        @if (r.week?.joinPrevious?.allowed) {
-          <div class="col-12 col-md-6">
-            <button
-              type="button"
-              class="action-card h-100 w-100 text-start"
-              (click)="joinPreviousWeek(r)"
-              [disabled]="regrouping()"
-            >
-              <span class="icon-tile icon-tile--violet"><app-icon name="link" [size]="20" /></span>
-              <div>
-                <div class="action-card__title">{{ 'roundDetail.joinPrevious' | translate }}</div>
-                <div class="action-card__sub">
-                  {{ 'roundDetail.joinPreviousSub' | translate: { target: joinTarget(r) } }}
-                </div>
-              </div>
-              <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
-            </button>
-          </div>
-        }
-        @if (r.week?.leave?.allowed) {
-          <div class="col-12 col-md-6">
-            <button
-              type="button"
-              class="action-card h-100 w-100 text-start"
-              (click)="leaveWeek(r)"
-              [disabled]="regrouping()"
-            >
-              <span class="icon-tile icon-tile--violet"
-                ><app-icon name="unlink" [size]="20"
-              /></span>
-              <div>
-                <div class="action-card__title">{{ 'roundDetail.leaveWeek' | translate }}</div>
-                <div class="action-card__sub">
-                  {{ 'roundDetail.leaveWeekSub' | translate: { target: leaveTarget(r) } }}
-                </div>
-              </div>
-              <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
-            </button>
-          </div>
-        }
-
-        @if (r.status === RoundStatus.Published || r.status === RoundStatus.Locked) {
-          <div class="col-12 col-md-6">
-            <button
-              type="button"
-              class="action-card h-100 w-100 text-start"
-              (click)="refreshResults(r)"
-              [disabled]="refreshing()"
-            >
-              <span class="icon-tile icon-tile--blue">
-                @if (refreshing()) {
-                  <span class="spinner-border spinner-border-sm"></span>
-                } @else {
-                  <app-icon name="refresh-cw" [size]="20" />
-                }
-              </span>
-              <div class="action-card__title">{{ 'results.refresh' | translate }}</div>
-              <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
-            </button>
-          </div>
-          <div class="col-12 col-md-6">
-            <a class="action-card h-100" [routerLink]="['/rounds', r.id, 'temporary-standings']">
-              <span class="icon-tile icon-tile--green"
-                ><app-icon name="chart-column" [size]="20"
-              /></span>
-              <div class="action-card__title">
-                {{ 'temporaryStandings.title' | translate }}
-              </div>
-              <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
-            </a>
-          </div>
-        }
-      </div>
-    </div>
-  </details>
-
-  <!-- Results refresh summary -->
-  @if (refreshSummary(); as rs) {
-    <div class="card mb-3 border-info">
-      <div class="card-body py-2">
-        <div class="d-flex flex-wrap gap-3 small">
-          <span
-            ><app-icon name="circle-check" [size]="14" /> {{ 'results.finished' | translate }}:
-            <b>{{ rs.finishedMatches }}</b></span
-          >
-          <span
-            ><app-icon name="play" [size]="14" /> {{ 'results.inProgress' | translate }}:
-            <b>{{ rs.inProgressMatches }}</b></span
-          >
-          <span
-            ><app-icon name="hourglass" [size]="14" /> {{ 'results.notStarted' | translate }}:
-            <b>{{ rs.notStartedMatches }}</b></span
-          >
-          <span
-            ><app-icon name="refresh-cw" [size]="14" /> {{ 'results.updated' | translate }}:
-            <b>{{ rs.updatedMatches }}</b></span
-          >
-          @if (rs.unmatchedMatches > 0) {
-            <span class="text-warning-emphasis"
-              ><app-icon name="triangle-alert" [size]="14" /> {{ 'results.unmatched' | translate }}:
-              <b>{{ rs.unmatchedMatches }}</b></span
-            >
-          }
-        </div>
-        @if (rs.unmatchedMatches > 0) {
-          <p class="small text-muted mb-0 mt-1">{{ 'results.unmatchedHint' | translate }}</p>
-        }
-      </div>
-    </div>
-  }
-
-  <!-- Copy-ready closing + group messages -->
-  <app-admin-round-messages
-    [closingMessage]="closing()"
-    [groupMessage]="groupMessage()?.full ?? ''"
-    [replyTemplate]="groupMessage()?.template ?? ''"
-  />
-
-  <!-- Matches: folded once results take over (the editor above already lists them). -->
-  <details
-    class="card mb-3 tools-card"
-    [open]="r.status !== RoundStatus.Locked && r.status !== RoundStatus.Scored"
-  >
-    <summary class="card-body py-2 px-3 fw-semibold d-flex align-items-center gap-2">
-      <app-icon name="goal" [size]="16" />
-      {{ 'roundDetail.games' | translate }} ({{ r.matches.length }})
-    </summary>
-    <div class="card-body pt-0">
-      <app-match-list [matches]="r.matches" [config]="scoringConfig()" />
-    </div>
-  </details>
-
-  <!-- Danger zone: the irreversible-ish actions, away from the everyday flow. -->
-  @if (
-    (r.status !== RoundStatus.Scored && r.status !== RoundStatus.Cancelled) ||
-    r.week?.delete?.allowed
-  ) {
-    <section class="card border-danger-subtle mb-3" aria-labelledby="danger-zone-title">
-      <div class="card-body">
-        <h2 id="danger-zone-title" class="h6 fw-bold text-danger mb-2">
-          <app-icon name="triangle-alert" [size]="16" /> {{ 'roundDetail.dangerZone' | translate }}
-        </h2>
-        <div class="d-flex flex-wrap gap-2">
-          @if (r.status !== RoundStatus.Scored && r.status !== RoundStatus.Cancelled) {
-            <button class="btn btn-outline-danger" (click)="cancel(r)">
-              {{ 'roundDetail.cancelRound' | translate }}
-            </button>
-          }
-          @if (r.week?.delete?.allowed) {
-            <button class="btn btn-outline-danger" (click)="deleteRound(r)" [disabled]="deleting()">
-              @if (deleting()) {
-                <span class="spinner-border spinner-border-sm me-2"></span>
-              } @else {
-                <app-icon name="trash-2" [size]="16" />
-              }
-              {{ 'roundDetail.deleteRound' | translate }}
-            </button>
-          }
-        </div>
-      </div>
-    </section>
+} @else if (store.loadError()) {
+  <app-error-state (retry)="store.load()" />
+} @else if (round) {
+  @switch (tab()) {
+    @case ('matches') {
+      <app-admin-round-matches-tab />
+    }
+    @case ('predictions') {
+      <app-admin-round-predictions-tab />
+    }
+    @case ('messages') {
+      <!-- Copy-ready closing + group messages -->
+      <app-admin-round-messages
+        [closingMessage]="store.closing()"
+        [groupMessage]="store.groupMessage()?.full ?? ''"
+        [replyTemplate]="store.groupMessage()?.template ?? ''"
+      />
+    }
+    @default {
+      <app-admin-round-summary />
+    }
   }
 }

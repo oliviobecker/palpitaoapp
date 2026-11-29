@@ -3,11 +3,13 @@ import {
   Component,
   ChangeDetectionStrategy,
   DestroyRef,
+  ElementRef,
   OnInit,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -118,7 +120,9 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
   protected readonly error = signal(false);
   protected readonly saving = signal(false);
   protected readonly round = signal<Round | null>(null);
-  protected readonly crumbs = computed(() => adminRoundCrumbs(this.roundId, this.round()));
+  protected readonly crumbs = computed(() =>
+    adminRoundCrumbs(this.roundId, this.round(), 'matches'),
+  );
   protected readonly teams = signal<Team[]>([]);
   /**
    * The season's ruleset, so the multiplier badges match a customised season. Best-effort:
@@ -126,6 +130,12 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
    */
   protected readonly scoringConfig = signal<ScoringConfig | null>(null);
   protected readonly editingId = signal<string | null>(null);
+  /**
+   * Which form card is open above the list — none by default, so the page opens on the games.
+   * An editable round with no game yet is the exception: it opens on the import, its next step.
+   */
+  protected readonly panel = signal<'add' | 'import' | null>(null);
+  private readonly formCard = viewChild<ElementRef<HTMLElement>>('formCard');
   protected roundId = '';
 
   protected readonly editable = computed(() => {
@@ -247,7 +257,10 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
           this.searchForm.patchValue({ startDate: start, endDate: end });
           this.loading.set(false);
           if (this.editableStatus(round)) {
+            this.panel.set(round.matches.length === 0 ? 'import' : null);
             this.preSearch();
+          } else {
+            this.panel.set(null);
           }
         },
         error: () => {
@@ -331,6 +344,7 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
             }),
           );
           this.importing.set(false);
+          this.panel.set(null);
           this.searched.set(false);
           this.fixtures.set([]);
           this.reload();
@@ -339,7 +353,26 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
       });
   }
 
+  protected openAdd(): void {
+    this.resetForm();
+    this.panel.set('add');
+  }
+
+  /** Leaving the add form for the import drops what was typed, so the guard has nothing to keep. */
+  protected openImport(): void {
+    this.resetForm();
+    this.panel.set('import');
+  }
+
+  protected closePanel(): void {
+    this.resetForm();
+    this.panel.set(null);
+  }
+
   edit(m: RoundMatch): void {
+    this.panel.set('add');
+    // The card sits above the list: bring it back when the edit started from a game far down.
+    setTimeout(() => this.formCard()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
     this.editingId.set(m.id);
     this.form.setValue({
       competition: m.competition,
@@ -411,7 +444,7 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
       next: () => {
         this.toast.success(this.translate.instant('adminMatches.saved'));
         this.saving.set(false);
-        this.resetForm();
+        this.closePanel();
         this.reload();
       },
       error: () => this.saving.set(false),

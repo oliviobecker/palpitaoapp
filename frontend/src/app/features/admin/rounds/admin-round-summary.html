@@ -1,0 +1,218 @@
+@if (store.round(); as r) {
+  <div class="card mb-3">
+    <div class="card-body vstack gap-3">
+      <!-- Round lifecycle: where it is and what comes next -->
+      <div>
+        <div class="section-label mb-2">{{ 'roundDetail.lifecycle' | translate }}</div>
+        <app-round-stepper [status]="r.status" class="d-block" />
+      </div>
+
+      <!--
+        A week with two lists is one round played in parts ("10.1" + "10.2"): only its last part
+        decides absences, and only for whoever sent nothing in every part.
+      -->
+      @if (r.week && r.week.parts.length > 1) {
+        <div class="alert surface-note py-2 mb-0 small">
+          <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+            <app-icon name="link" [size]="15" />
+            <span class="fw-semibold">{{
+              'roundDetail.weekTitle' | translate: { round: r.number }
+            }}</span>
+            @for (p of r.week.parts; track p.id) {
+              <a
+                class="badge rounded-pill text-decoration-none"
+                [class.text-bg-primary]="p.id === r.id"
+                [class.badge-soft]="p.id !== r.id"
+                [routerLink]="['/admin/rounds', p.id]"
+                queryParamsHandling="preserve"
+                >{{ p.number | roundLabel: p.part }} · {{ 'status.' + p.status | translate }}</a
+              >
+            }
+          </div>
+          <div class="text-muted">
+            {{
+              (r.week.decidesAbsences ? 'roundDetail.weekDecides' : 'roundDetail.weekPending')
+                | translate: { last: store.lastPartLabel(r) }
+            }}
+          </div>
+        </div>
+      }
+
+      <!-- Coverage at a glance; who is missing (and the absence toggles) live in Palpites. -->
+      @if (store.coverage(); as cov) {
+        <div class="d-flex align-items-center gap-2 flex-wrap small">
+          <app-icon name="users" [size]="16" />
+          <span>{{
+            'roundDetail.coverage'
+              | translate: { complete: cov.completeParticipants, total: cov.totalParticipants }
+          }}</span>
+          @if (cov.missing.length > 0) {
+            <a
+              [routerLink]="[]"
+              [queryParams]="{ tab: 'predictions' }"
+              queryParamsHandling="merge"
+              [replaceUrl]="true"
+              >{{ 'roundDetail.seeMissing' | translate }}</a
+            >
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- The single guided next step for the current status, with its undo beside it. -->
+  @if (r.status !== RoundStatus.Cancelled) {
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="section-label mb-2">{{ 'roundDetail.nextStep' | translate }}</div>
+
+        @if (r.status === RoundStatus.Draft) {
+          <div class="d-grid gap-2">
+            @if (r.matches.length === 0) {
+              <div class="alert alert-warning py-2 mb-0">
+                {{ 'roundDetail.needMatchesToPublish' | translate }}
+                <a [routerLink]="['/admin/rounds', r.id, 'matches']">{{
+                  'roundDetail.manageGames' | translate
+                }}</a>
+              </div>
+            }
+            <button
+              class="btn btn-success btn-lg"
+              (click)="store.publish(r)"
+              [disabled]="r.matches.length === 0"
+            >
+              {{ 'roundDetail.publish' | translate }}
+            </button>
+          </div>
+        }
+
+        @if (r.status === RoundStatus.Published) {
+          <div class="d-grid gap-2">
+            <button class="btn btn-warning btn-lg" (click)="store.lock(r)">
+              <app-icon name="lock" [size]="18" /> {{ 'roundDetail.lock' | translate }}
+            </button>
+            <p class="text-muted small mb-0">{{ 'roundDetail.lockHint' | translate }}</p>
+          </div>
+        }
+
+        @if (r.status === RoundStatus.Locked || r.status === RoundStatus.Scored) {
+          <div class="d-grid gap-2">
+            @if (r.status === RoundStatus.Locked && !store.resultsComplete()) {
+              <div class="alert alert-info py-2 mb-0">
+                {{
+                  'roundDetail.resultsMissing'
+                    | translate: { count: store.missingResults(), total: r.matches.length }
+                }}
+                <a
+                  class="alert-link"
+                  [routerLink]="[]"
+                  [queryParams]="{ tab: 'matches' }"
+                  queryParamsHandling="merge"
+                  [replaceUrl]="true"
+                  >{{ 'roundDetail.enterResults' | translate }}</a
+                >
+              </div>
+            }
+            @if (store.finalizeBlockedByPart()) {
+              <div class="alert alert-warning py-2 mb-0">
+                {{ 'roundDetail.finalizeBlockedByPart' | translate }}
+              </div>
+            }
+            <button
+              class="btn btn-primary btn-lg"
+              (click)="store.score(r)"
+              [disabled]="
+                store.finalizing() ||
+                (r.status === RoundStatus.Locked && !store.resultsComplete()) ||
+                store.finalizeBlockedByPart()
+              "
+            >
+              @if (store.finalizing()) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+              }
+              {{
+                (r.status === RoundStatus.Scored
+                  ? 'roundDetail.recalculate'
+                  : 'roundDetail.finalize'
+                ) | translate
+              }}
+            </button>
+            @if (r.status === RoundStatus.Scored) {
+              <a class="btn btn-outline-secondary" [routerLink]="['/admin/rounds', r.id, 'audit']">
+                <app-icon name="list" [size]="16" /> {{ 'audit.scoringTitle' | translate }}
+              </a>
+              <button class="btn btn-outline-secondary" (click)="store.reopen(r)">
+                <app-icon name="undo-2" [size]="16" /> {{ 'roundDetail.reopen' | translate }}
+              </button>
+            }
+            @if (r.status === RoundStatus.Locked) {
+              <button class="btn btn-outline-secondary" (click)="store.unlock(r)">
+                <app-icon name="lock-open" [size]="16" /> {{ 'roundDetail.unlock' | translate }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Undo of a cancellation: back to the status it was cancelled from -->
+  @if (r.status === RoundStatus.Cancelled && r.restoreStatus) {
+    <div class="card mb-3">
+      <div class="card-body d-grid gap-2">
+        <button class="btn btn-outline-primary" (click)="store.restore(r)">
+          <app-icon name="undo-2" [size]="16" /> {{ 'roundDetail.restoreRound' | translate }}
+        </button>
+        <p class="text-muted small mb-0">
+          {{
+            'roundDetail.restoreHint'
+              | translate: { status: ('status.' + r.restoreStatus | translate) }
+          }}
+        </p>
+      </div>
+    </div>
+  }
+
+  <!-- Number and name: editable until the round is locked -->
+  @if (r.status === RoundStatus.Draft || r.status === RoundStatus.Published) {
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="section-label mb-2">{{ 'roundDetail.meta' | translate }}</div>
+        <form
+          [formGroup]="store.form"
+          (ngSubmit)="store.saveMeta()"
+          class="row g-2 align-items-end"
+        >
+          <div class="col-12 col-sm-4">
+            <label for="rd-number" class="form-label small mb-0">{{
+              'roundDetail.number' | translate
+            }}</label>
+            <input
+              id="rd-number"
+              type="number"
+              min="1"
+              class="form-control"
+              formControlName="number"
+            />
+          </div>
+          <div class="col-12 col-sm-5">
+            <label for="rd-title" class="form-label small mb-0">{{
+              'roundDetail.name' | translate
+            }}</label>
+            <input id="rd-title" class="form-control" formControlName="title" />
+          </div>
+          <div class="col-12 col-sm-3">
+            <button class="btn btn-outline-secondary w-100" [disabled]="store.form.invalid">
+              {{ 'roundDetail.save' | translate }}
+            </button>
+          </div>
+          @if (r.part) {
+            <p class="col-12 text-muted small mb-0">
+              {{ 'roundDetail.partNumberHint' | translate }}
+            </p>
+          }
+        </form>
+      </div>
+    </div>
+  }
+}

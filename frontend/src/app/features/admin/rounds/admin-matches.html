@@ -1,4 +1,19 @@
-<app-page-header [title]="'adminMatches.title' | translate" [crumbs]="crumbs()" />
+<app-page-header [title]="'adminMatches.title' | translate" [crumbs]="crumbs()">
+  @if (!loading() && !error() && editable()) {
+    <div class="d-flex gap-2 flex-wrap">
+      @if (panel() !== 'add') {
+        <button type="button" class="btn btn-primary" (click)="openAdd()">
+          <app-icon name="plus" [size]="16" /> {{ 'adminMatches.addGame' | translate }}
+        </button>
+      }
+      @if (panel() !== 'import') {
+        <button type="button" class="btn btn-outline-secondary" (click)="openImport()">
+          <app-icon name="calendar-days" [size]="16" /> {{ 'fixtures.importTitle' | translate }}
+        </button>
+      }
+    </div>
+  }
+</app-page-header>
 
 @if (loading()) {
   <app-loading />
@@ -7,16 +22,13 @@
 } @else if (round(); as r) {
   @if (!editable()) {
     <div class="alert alert-warning py-2">{{ 'adminMatches.notEditable' | translate }}</div>
-  } @else {
+  } @else if (panel() === 'add') {
     <!-- Add / edit a match -->
-    <div class="card mb-3">
+    <div class="card mb-3" #formCard>
       <div class="card-body p-4">
-        <div class="d-flex align-items-center gap-2 mb-3">
-          <span class="icon-tile icon-tile--blue"><app-icon name="plus" [size]="20" /></span>
-          <h2 class="h6 fw-bold mb-0">
-            {{ (editingId() ? 'adminMatches.editGame' : 'adminMatches.addGame') | translate }}
-          </h2>
-        </div>
+        <h2 class="h6 fw-bold mb-3">
+          {{ (editingId() ? 'adminMatches.editGame' : 'adminMatches.addGame') | translate }}
+        </h2>
         <form [formGroup]="form" (ngSubmit)="save()" class="vstack gap-3">
           <app-form-field [label]="'adminMatches.competition' | translate" forId="m-competition">
             <div class="input-group input-group-lg">
@@ -150,24 +162,22 @@
               <app-icon name="plus" [size]="16" />
               {{ (editingId() ? 'adminMatches.save' : 'adminMatches.addGame') | translate }}
             </button>
-            @if (editingId()) {
-              <button type="button" class="btn btn-outline-secondary btn-lg" (click)="resetForm()">
-                {{ 'common.cancel' | translate }}
-              </button>
-            }
+            <button type="button" class="btn btn-outline-secondary btn-lg" (click)="closePanel()">
+              {{ 'common.cancel' | translate }}
+            </button>
           </div>
         </form>
       </div>
     </div>
-
+  } @else if (panel() === 'import') {
     <!-- Import fixtures from the external source into this existing round -->
     <div class="card mb-3">
       <div class="card-body p-4">
-        <div class="d-flex align-items-center gap-2 mb-3">
-          <span class="icon-tile icon-tile--amber"
-            ><app-icon name="calendar-days" [size]="20"
-          /></span>
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
           <h2 class="h6 fw-bold mb-0">{{ 'fixtures.importTitle' | translate }}</h2>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="closePanel()">
+            {{ 'common.cancel' | translate }}
+          </button>
         </div>
         <form [formGroup]="searchForm" class="vstack gap-3">
           <div class="row g-3">

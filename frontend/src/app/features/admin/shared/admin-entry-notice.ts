@@ -9,7 +9,8 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
 /**
  * Heads the manual-entry and OCR-import screens: why entry is closed (the round was finalized,
  * is still a draft or was cancelled), or — while it is open — that a Flávio leader entered now
- * counts as late. Both link back to the round, where Reopen and the exemption panel live.
+ * counts as late. Both link back to the round: Reopen is on its summary, the exemption panel on
+ * its predictions tab.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,9 +36,12 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
               | translate
                 : { leaders: f.leaders, deadline: (f.deadlineUtc | localDate: 'dd/MM HH:mm') }
           }}
-          <a class="alert-link" [routerLink]="['/admin/rounds', round().id]">{{
-            'adminEntry.openRound' | translate
-          }}</a>
+          <a
+            class="alert-link"
+            [routerLink]="['/admin/rounds', round().id]"
+            [queryParams]="{ tab: 'predictions' }"
+            >{{ 'adminEntry.openRound' | translate }}</a
+          >
         </div>
       </div>
     }

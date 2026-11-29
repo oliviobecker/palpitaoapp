@@ -126,7 +126,7 @@ test.describe('Round group message', () => {
       ...panelMocks,
     ]);
 
-    await page.goto('/admin/rounds/r7');
+    await page.goto('/admin/rounds/r7?tab=messages');
 
     await expect(page.getByText('Mensagem para o grupo')).toBeVisible();
     const pre = page.locator('pre');
@@ -162,7 +162,7 @@ test.describe('Round group message', () => {
       ...panelMocks,
     ]);
 
-    await page.goto('/admin/rounds/r7');
+    await page.goto('/admin/rounds/r7?tab=messages');
 
     await page.getByRole('button', { name: 'Copiar só o modelo' }).click();
     await expect(page.locator('.toast-body')).toHaveText('Mensagem copiada!');

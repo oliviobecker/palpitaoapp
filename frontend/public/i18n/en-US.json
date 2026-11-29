@@ -99,7 +99,8 @@
     "empty": "Nothing here yet.",
     "you": "You",
     "optional": "(optional)",
-    "close": "Close"
+    "close": "Close",
+    "moreActions": "More actions"
   },
   "login": {
     "title": "Sign in",
@@ -459,6 +460,7 @@
     "publicStandingsHelp": "Creates a read-only link that works without signing in, addressed by a key.",
     "publicStandingsWarning": "While published, anyone holding the link can see the standings and the predictions of rounds that have already closed — even if the mirror is restricted to admins.",
     "publicLink": "Public link",
+    "sectionPredictions": "Predictions",
     "copyLink": "Copy link",
     "previewLink": "Preview",
     "linkCopied": "Link copied!",
@@ -472,7 +474,6 @@
     "empty": "No rounds registered.",
     "games": "matches",
     "game": "match",
-    "tile": "RND",
     "all": "All",
     "filter": {
       "Draft": "Drafts",
@@ -534,7 +535,6 @@
     "number": "Number",
     "name": "Name",
     "save": "Save",
-    "manage": "Manage",
     "lifecycle": "Round lifecycle",
     "needMatchesToPublish": "Add at least one match before publishing.",
     "lockHint": "Locking closes prediction entry. After that, enter the results and calculate the score.",
@@ -589,7 +589,6 @@
     "confirmReopen": "This reopens the round back to Locked so you can fix results. Scores stay until you calculate again. Continue?",
     "reopened": "Round reopened.",
     "unlock": "Unlock round",
-    "unlockHint": "Unlocking steps the round back to Published and reopens prediction entry and match editing.",
     "confirmUnlock": "This steps the round back to Published, reopening prediction entry and match editing. If the deadline (one minute before the first kickoff) has passed, only the admin can still enter predictions, with a justification. Continue?",
     "unlocked": "Round unlocked.",
     "published": "Round published!",
@@ -602,7 +601,6 @@
     "restorePartRecalc": "Another part of this round is already scored: restoring this one recalculates the season.",
     "restored": "Round restored.",
     "deleteRound": "Delete round",
-    "dangerZone": "Danger zone",
     "confirmDelete": "Round {{round}} will be deleted for good, with its matches, predictions and imported images. This cannot be undone.",
     "deleteRenumbers": "{{count}} round(s) change number or part to close the gap; links and messages already sent to the group keep the old numbers.",
     "deleteRecalc": "The season will be recalculated along with it and the standings may change.",
@@ -613,7 +611,17 @@
     "copyTemplate": "Copy reply template only",
     "copyTemplateHint": "The template runs from the title to the last match: send it as a separate message so everyone can copy it, fill it in and reply in a single screenshot.",
     "copied": "Message copied!",
-    "copyFailed": "Could not copy. Select the text and copy manually."
+    "copyFailed": "Could not copy. Select the text and copy manually.",
+    "tabSummary": "Summary",
+    "tabPredictions": "Predictions",
+    "tabMessages": "Messages",
+    "tabsLabel": "Round sections",
+    "moreActions": "More actions",
+    "nextStep": "Next step",
+    "enterResults": "Enter results",
+    "seeMissing": "See who is missing",
+    "meta": "Number and name",
+    "noMessages": "Add matches to the round to generate the group message."
   },
   "temporaryStandings": {
     "title": "Temporary standings",
@@ -826,6 +834,7 @@
     "process": "Process image",
     "preview": "Preview",
     "extractedText": "Extracted text",
+    "viewSource": "View image and extracted text",
     "candidates": "Prediction candidates",
     "needsReview": "Review",
     "participant": "Participant",

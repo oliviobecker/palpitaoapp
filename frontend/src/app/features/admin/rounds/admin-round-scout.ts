@@ -15,9 +15,10 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { RoundScout } from '@core/models';
 import { ToastService } from '@core/notifications/toast.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
-import { Loading } from '@shared/components/loading/loading';
 import { PageHeader } from '@shared/components/page-header/page-header';
+import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 import { copyToClipboard } from '@shared/utils/clipboard.util';
 import { buildMatchScoutMessage } from '@shared/utils/scout-message.util';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
@@ -26,12 +27,23 @@ import { adminRoundCrumbs } from '../shared/admin-crumbs.util';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin-round-scout',
-  imports: [FormsModule, LocalDatePipe, TranslatePipe, EmptyState, Icon, Loading, PageHeader],
+  imports: [
+    FormsModule,
+    LocalDatePipe,
+    TranslatePipe,
+    EmptyState,
+    ErrorState,
+    Icon,
+    PageHeader,
+    SkeletonList,
+  ],
   template: `
     <app-page-header [title]="'scout.title' | translate" [crumbs]="crumbs()" />
 
     @if (loading()) {
-      <app-loading />
+      <app-skeleton-list [count]="2" />
+    } @else if (error()) {
+      <app-error-state (retry)="load()" />
     } @else if (scout(); as s) {
       <p class="text-muted small">{{ 'scout.hint' | translate }}</p>
 
@@ -81,10 +93,15 @@ export class AdminRoundScout implements OnInit {
 
   private readonly roundId = signal('');
   protected readonly loading = signal(true);
+  protected readonly error = signal(false);
   protected readonly scout = signal<RoundScout | null>(null);
   protected readonly crumbs = computed(() => {
     const s = this.scout();
-    return adminRoundCrumbs(this.roundId(), s && { number: s.roundNumber, part: s.roundPart });
+    return adminRoundCrumbs(
+      this.roundId(),
+      s && { number: s.roundNumber, part: s.roundPart },
+      'predictions',
+    );
   });
   protected readonly selectedMatchId = signal('');
 
@@ -101,8 +118,14 @@ export class AdminRoundScout implements OnInit {
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
     this.roundId.set(id);
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(false);
     this.scoutApi
-      .getRoundScout(id)
+      .getRoundScout(this.roundId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (s) => {
@@ -110,7 +133,10 @@ export class AdminRoundScout implements OnInit {
           this.selectedMatchId.set(s.matches[0]?.roundMatchId ?? '');
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.error.set(true);
+          this.loading.set(false);
+        },
       });
   }
 

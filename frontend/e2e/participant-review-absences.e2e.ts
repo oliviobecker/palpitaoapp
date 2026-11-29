@@ -66,11 +66,11 @@ function reviewRounds() {
   ];
 }
 
-function openReview(page: Page) {
-  return page
-    .locator('.card', { hasText: 'João Paulo' })
-    .getByRole('button', { name: /^Revisar ausências$/ })
-    .click();
+/** Everything but "Editar" sits in the row's "…" menu, so it has to be opened first. */
+async function openReview(page: Page) {
+  const row = page.locator('.card', { hasText: 'João Paulo' });
+  await row.getByRole('button', { name: 'Mais ações' }).click();
+  await row.getByRole('button', { name: /^Revisar ausências$/ }).click();
 }
 
 test.describe('Reviewing a participant’s absences in closed rounds', () => {

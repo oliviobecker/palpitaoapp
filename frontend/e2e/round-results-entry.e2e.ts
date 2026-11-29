@@ -48,7 +48,7 @@ test.describe('Results entry on the round detail', () => {
       },
     ]);
 
-    await page.goto('/admin/rounds/r1');
+    await page.goto('/admin/rounds/r1?tab=matches');
     const editor = page.locator('app-round-results-editor');
 
     // The live match is marked as such; its score is shown, not yet anybody's result.

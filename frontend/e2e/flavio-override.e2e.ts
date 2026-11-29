@@ -72,7 +72,7 @@ for (const language of ['pt-BR', 'en-US'] as const) {
         },
       },
     ]);
-    await page.goto('/admin/rounds/r1');
+    await page.goto('/admin/rounds/r1?tab=predictions');
     const panel = page.locator('app-admin-flavio-overrides');
     await expect(panel).toContainText('Cabaça');
     await expect(panel).toContainText('01/09/2026 12:00:00 UTC');
@@ -150,7 +150,7 @@ test('validation, cancellation and failed recalculation preserve the visible res
       },
     },
   ]);
-  await page.goto('/admin/rounds/r1');
+  await page.goto('/admin/rounds/r1?tab=predictions');
   const panel = page.locator('app-admin-flavio-overrides');
   const button = panel.getByRole('button', { name: 'Dispensar regra com justificativa' });
   const modal = page.locator('.modal');
@@ -203,7 +203,7 @@ test('published round saves without a season recalculation confirmation', async 
       },
     },
   ]);
-  await page.goto('/admin/rounds/r1');
+  await page.goto('/admin/rounds/r1?tab=predictions');
   await page.locator('app-admin-flavio-overrides').getByRole('button').click();
   const modal = page.locator('.modal');
   await expect(modal).toContainText('quando a rodada for pontuada');

@@ -2,18 +2,24 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ToastService } from '@core/notifications/toast.service';
 import { copyToClipboard } from '@shared/utils/clipboard.util';
+import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { Icon } from '@shared/components/icon/icon';
 
 /**
  * Presentational copy-ready message cards for a round: the post-finalize closing
  * message and the group announcement (whole, or just the reply template). Each is shown
- * only when its text is present.
+ * only when its text is present; with neither (a round still without matches) an empty state
+ * says what is missing.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin-round-messages',
-  imports: [TranslatePipe, Icon],
+  imports: [TranslatePipe, EmptyState, Icon],
   template: `
+    @if (!closingMessage() && !groupMessage()) {
+      <app-empty-state icon="mail" [message]="'roundDetail.noMessages' | translate" />
+    }
+
     @if (closingMessage()) {
       <div class="card mb-3 border-success">
         <div class="card-body">

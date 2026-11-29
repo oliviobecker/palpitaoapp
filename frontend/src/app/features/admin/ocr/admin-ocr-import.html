@@ -113,30 +113,6 @@
   />
 } @else if (batch(); as b) {
   <div class="row g-3">
-    <!-- Image + raw text, side by side with the candidates on desktop -->
-    <div class="col-12 col-lg-5">
-      <div class="ocr-sticky vstack gap-3">
-        @if (previewUrl(); as url) {
-          <div class="card">
-            <div class="card-body">
-              <h2 class="h6 fw-bold mb-2">{{ 'ocr.preview' | translate }}</h2>
-              <button type="button" class="ocr-preview-btn" (click)="openPreview()">
-                <img [src]="url" class="ocr-preview" [alt]="'ocr.preview' | translate" />
-              </button>
-            </div>
-          </div>
-        }
-        <div class="card">
-          <div class="card-body">
-            <h2 class="h6 fw-bold mb-2">{{ 'ocr.extractedText' | translate }}</h2>
-            <pre class="small text-body-secondary mb-0" style="white-space: pre-wrap">{{
-              b.extractedText
-            }}</pre>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Candidates -->
     <div class="col-12 col-lg-7">
       <button type="button" class="btn btn-link btn-sm px-0 mb-1" (click)="backToList()">
@@ -324,6 +300,34 @@
           {{ 'ocr.cancel' | translate }}
         </button>
       </div>
+    </div>
+
+    <!-- Image + raw text: after the candidates and collapsed on a phone, the sticky left
+         column from 992px up (where it opens by itself and the toggle goes away) -->
+    <div class="col-12 col-lg-5 order-lg-first">
+      <details class="ocr-source ocr-sticky" [open]="wideScreen">
+        <summary class="ocr-source__summary">{{ 'ocr.viewSource' | translate }}</summary>
+        <div class="vstack gap-3">
+          @if (previewUrl(); as url) {
+            <div class="card">
+              <div class="card-body">
+                <h2 class="h6 fw-bold mb-2">{{ 'ocr.preview' | translate }}</h2>
+                <button type="button" class="ocr-preview-btn" (click)="openPreview()">
+                  <img [src]="url" class="ocr-preview" [alt]="'ocr.preview' | translate" />
+                </button>
+              </div>
+            </div>
+          }
+          <div class="card">
+            <div class="card-body">
+              <h2 class="h6 fw-bold mb-2">{{ 'ocr.extractedText' | translate }}</h2>
+              <pre class="small text-body-secondary mb-0" style="white-space: pre-wrap">{{
+                b.extractedText
+              }}</pre>
+            </div>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 }
