@@ -108,7 +108,7 @@ test.describe('Results refresh + temporary standings', () => {
       },
     ]);
 
-    await page.goto('/admin/rounds/r8');
+    await page.goto('/admin/rounds/r8?tab=matches');
 
     await page.getByRole('button', { name: /Atualizar resultados/ }).click();
 

@@ -32,6 +32,8 @@ test.describe('Season FA Cup toggle', () => {
     ]);
 
     await page.goto('/admin/seasons');
+    // The form is closed until asked for: the page opens on the list.
+    await page.getByRole('button', { name: 'Nova temporada' }).click();
 
     const toggle = page.locator('#faCup');
     await expect(toggle).toBeVisible();
@@ -55,6 +57,7 @@ test.describe('Season FA Cup toggle', () => {
     ]);
 
     await page.goto('/admin/seasons');
+    await page.getByRole('button', { name: 'Nova temporada' }).click();
     await expect(page.locator('#faCup')).toBeVisible();
 
     // The World Cup certame never runs the FA Cup, so the option does not apply.

@@ -1,0 +1,85 @@
+@if (store.round(); as r) {
+  @if (r.status === RoundStatus.Locked || r.status === RoundStatus.Scored) {
+    <div class="section-label mb-2">{{ 'adminResults.title' | translate }}</div>
+    <div class="mb-3">
+      <app-round-results-editor [matches]="store.matches()" (saved)="store.load()" />
+    </div>
+  }
+
+  <div class="list-card mb-3">
+    <a class="list-row" [routerLink]="['/admin/rounds', r.id, 'matches']">
+      <app-icon name="goal" [size]="18" class="text-muted" />
+      <span class="flex-grow-1 fw-semibold">{{ 'roundDetail.manageGames' | translate }}</span>
+      <app-icon name="chevron-right" [size]="16" class="text-muted" />
+    </a>
+    @if (r.status === RoundStatus.Published || r.status === RoundStatus.Locked) {
+      <button
+        type="button"
+        class="list-row row-button"
+        (click)="store.refreshResults(r)"
+        [disabled]="store.refreshing()"
+      >
+        @if (store.refreshing()) {
+          <span class="spinner-border spinner-border-sm text-muted"></span>
+        } @else {
+          <app-icon name="refresh-cw" [size]="18" class="text-muted" />
+        }
+        <span class="flex-grow-1 fw-semibold">{{ 'results.refresh' | translate }}</span>
+      </button>
+      <a class="list-row" [routerLink]="['/rounds', r.id, 'temporary-standings']">
+        <app-icon name="chart-column" [size]="18" class="text-muted" />
+        <span class="flex-grow-1 fw-semibold">{{ 'temporaryStandings.title' | translate }}</span>
+        <app-icon name="chevron-right" [size]="16" class="text-muted" />
+      </a>
+    }
+  </div>
+
+  <!-- Results refresh summary -->
+  @if (store.refreshSummary(); as rs) {
+    <div class="card mb-3 border-info">
+      <div class="card-body py-2">
+        <div class="d-flex flex-wrap gap-3 small">
+          <span
+            ><app-icon name="circle-check" [size]="14" /> {{ 'results.finished' | translate }}:
+            <b>{{ rs.finishedMatches }}</b></span
+          >
+          <span
+            ><app-icon name="play" [size]="14" /> {{ 'results.inProgress' | translate }}:
+            <b>{{ rs.inProgressMatches }}</b></span
+          >
+          <span
+            ><app-icon name="hourglass" [size]="14" /> {{ 'results.notStarted' | translate }}:
+            <b>{{ rs.notStartedMatches }}</b></span
+          >
+          <span
+            ><app-icon name="refresh-cw" [size]="14" /> {{ 'results.updated' | translate }}:
+            <b>{{ rs.updatedMatches }}</b></span
+          >
+          @if (rs.unmatchedMatches > 0) {
+            <span class="text-warning-emphasis"
+              ><app-icon name="triangle-alert" [size]="14" /> {{ 'results.unmatched' | translate }}:
+              <b>{{ rs.unmatchedMatches }}</b></span
+            >
+          }
+        </div>
+        @if (rs.unmatchedMatches > 0) {
+          <p class="small text-muted mb-0 mt-1">{{ 'results.unmatchedHint' | translate }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Matches: folded once results take over (the editor above already lists them). -->
+  <details
+    class="card mb-3 tools-card"
+    [open]="r.status !== RoundStatus.Locked && r.status !== RoundStatus.Scored"
+  >
+    <summary class="card-body py-2 px-3 fw-semibold d-flex align-items-center gap-2">
+      <app-icon name="goal" [size]="16" />
+      {{ 'roundDetail.games' | translate }} ({{ r.matches.length }})
+    </summary>
+    <div class="card-body pt-0">
+      <app-match-list [matches]="r.matches" [config]="store.scoringConfig()" />
+    </div>
+  </details>
+}

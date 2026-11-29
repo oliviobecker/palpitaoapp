@@ -27,7 +27,7 @@
   } @else {
     <div class="vstack gap-2 mb-4 todo-list">
       @for (todo of todos(); track todo.link + todo.text) {
-        <a class="action-card" [routerLink]="todo.link">
+        <a class="action-card" [routerLink]="todo.link" [queryParams]="todo.queryParams">
           <span class="icon-tile {{ todo.tile }}"><app-icon [name]="todo.icon" [size]="20" /></span>
           <div class="action-card__title">
             {{

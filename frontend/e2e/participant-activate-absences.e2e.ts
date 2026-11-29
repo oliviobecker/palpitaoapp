@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import { installApi, path, seedAuth } from './support';
 
 interface ActivateBody {
@@ -46,6 +46,13 @@ function candidates() {
   ];
 }
 
+/** Everything but "Editar" sits in the row's "…" menu, so it has to be opened first. */
+async function activate(page: Page) {
+  const row = page.locator('.card', { hasText: 'João Paulo' });
+  await row.getByRole('button', { name: 'Mais ações' }).click();
+  await row.getByRole('button', { name: /^Ativar$/ }).click();
+}
+
 test.describe('Activating a participant records the absences they missed', () => {
   test('pre-ticks the locked round, leaves the scored one out, and posts the choice', async ({
     page,
@@ -79,10 +86,7 @@ test.describe('Activating a participant records the absences they missed', () =>
     await page.goto('/admin/participants');
     await expect(page.getByText('joao@x.com')).toBeVisible();
 
-    await page
-      .locator('.card', { hasText: 'João Paulo' })
-      .getByRole('button', { name: /^Ativar$/ })
-      .click();
+    await activate(page);
 
     const modal = page.locator('.modal');
     await expect(modal).toBeVisible();
@@ -128,10 +132,7 @@ test.describe('Activating a participant records the absences they missed', () =>
     ]);
 
     await page.goto('/admin/participants');
-    await page
-      .locator('.card', { hasText: 'João Paulo' })
-      .getByRole('button', { name: /^Ativar$/ })
-      .click();
+    await activate(page);
 
     const modal = page.locator('.modal');
     await modal.locator('#confirm-dialog-choice-r1').uncheck();
@@ -167,10 +168,7 @@ test.describe('Activating a participant records the absences they missed', () =>
     ]);
 
     await page.goto('/admin/participants');
-    await page
-      .locator('.card', { hasText: 'João Paulo' })
-      .getByRole('button', { name: /^Ativar$/ })
-      .click();
+    await activate(page);
 
     await expect(page.locator('.toast-body')).toHaveText('Participante ativado.');
     await expect(page.locator('.modal')).toHaveCount(0);

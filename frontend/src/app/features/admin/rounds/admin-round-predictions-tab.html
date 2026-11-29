@@ -1,0 +1,83 @@
+@if (store.round(); as r) {
+  <!--
+    Who is missing predictions and, separately, who scoring would actually zero. The two
+    stopped being the same question when an absence became "sent nothing": a participant
+    on 10 of 11 is incomplete but present, and used to be punished as a no-show.
+  -->
+  @if (store.coverage(); as cov) {
+    <div
+      class="alert py-2 mb-3"
+      [class.alert-success]="cov.missing.length === 0"
+      [class.alert-info]="cov.missing.length > 0"
+    >
+      <div class="d-flex align-items-center gap-2">
+        <app-icon name="users" [size]="16" />
+        {{
+          'roundDetail.coverage'
+            | translate: { complete: cov.completeParticipants, total: cov.totalParticipants }
+        }}
+      </div>
+      @if (cov.missing.length > 0) {
+        <ul class="list-unstyled small mb-0 mt-2 vstack gap-2">
+          @for (p of cov.missing; track p.userId) {
+            <li class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="fw-semibold">{{ p.name }}</span>
+              <span class="text-muted">({{ p.predictedCount }}/{{ cov.matchCount }})</span>
+              @if (p.willBeAbsent) {
+                <span class="badge text-bg-warning">{{
+                  'roundDetail.willBeAbsent' | translate
+                }}</span>
+              } @else if (p.absentInPart) {
+                <span class="badge badge-soft">{{
+                  'roundDetail.absentInPartOnly' | translate
+                }}</span>
+              } @else {
+                <span class="badge text-bg-secondary">{{
+                  'roundDetail.incompleteButPresent' | translate
+                }}</span>
+              }
+              @if (p.hasOverride) {
+                <span class="badge text-bg-info">{{
+                  'roundDetail.overrideByAdmin' | translate
+                }}</span>
+              }
+              <button
+                class="btn btn-sm btn-outline-secondary ms-auto"
+                type="button"
+                (click)="store.toggleAbsence(r, p)"
+              >
+                {{
+                  (store.absentHere(p) ? 'roundDetail.markPresent' : 'roundDetail.markAbsent')
+                    | translate
+                }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  <div class="list-card mb-3">
+    @for (link of links; track link.path) {
+      <a class="list-row" [routerLink]="['/admin/rounds', r.id, link.path]">
+        <app-icon [name]="link.icon" [size]="18" class="text-muted" />
+        <span class="flex-grow-1 fw-semibold">{{ link.label | translate }}</span>
+        <app-icon name="chevron-right" [size]="16" class="text-muted" />
+      </a>
+    }
+  </div>
+
+  @if (
+    r.status === RoundStatus.Published ||
+    r.status === RoundStatus.Locked ||
+    r.status === RoundStatus.Scored
+  ) {
+    <app-admin-flavio-overrides
+      [round]="r"
+      [disabled]="store.finalizing()"
+      (busyChange)="store.finalizing.set($event)"
+      (saved)="store.load()"
+    />
+  }
+}

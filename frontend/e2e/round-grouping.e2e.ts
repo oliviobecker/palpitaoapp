@@ -92,6 +92,8 @@ test.describe('Rounds played in parts', () => {
 
     await page.goto('/admin/rounds/r8');
 
+    // Cancel, delete and the regrouping moves live behind the header's "…" menu.
+    await page.getByRole('button', { name: 'Mais ações' }).click();
     const join = page.getByRole('button', { name: /Agrupar com a rodada anterior/ });
     await expect(join).toContainText('vira a Rodada 7.2');
     await join.click();
@@ -104,7 +106,7 @@ test.describe('Rounds played in parts', () => {
 
     await expect(page.locator('.toast-body')).toHaveText('Rodada agrupada.');
     expect(joined).toBe(true);
-    await expect(page.locator('h2', { hasText: 'Rodada 7.2' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Rodada 7\.2/ })).toBeVisible();
     await expect(page.getByText('Rodada 7 em partes:')).toBeVisible();
   });
 
@@ -132,6 +134,8 @@ test.describe('Rounds played in parts', () => {
     await expect(page.getByText('Esta parte decide as ausências da rodada')).toBeVisible();
     await expect(page.locator('a.badge', { hasText: '7.1' })).toBeVisible();
 
+    // Cancel, delete and the regrouping moves live behind the header's "…" menu.
+    await page.getByRole('button', { name: 'Mais ações' }).click();
     const leave = page.getByRole('button', { name: /Desagrupar/ });
     await expect(leave).toContainText('Rodada 8');
     await leave.click();

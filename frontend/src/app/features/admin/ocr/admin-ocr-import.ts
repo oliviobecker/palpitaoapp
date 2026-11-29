@@ -71,7 +71,9 @@ export class AdminOcrImport implements OnInit {
   protected readonly processing = signal(false);
   protected readonly confirming = signal(false);
   protected readonly round = signal<Round | null>(null);
-  protected readonly crumbs = computed(() => adminRoundCrumbs(this.roundId, this.round()));
+  protected readonly crumbs = computed(() =>
+    adminRoundCrumbs(this.roundId, this.round(), 'predictions'),
+  );
   protected readonly participants = signal<Participant[]>([]);
   protected readonly batch = signal<OcrBatch | null>(null);
   /** The screenshots picked and not yet sent — one, or a whole round's worth. */
@@ -86,6 +88,12 @@ export class AdminOcrImport implements OnInit {
   protected readonly saveStates = signal<Record<string, SaveState>>({});
   /** Participant applied to the whole batch (null = the cards disagree, or none is resolved). */
   protected readonly batchParticipant = signal<string | null>(null);
+  /**
+   * From 992px the review shows image and extracted text beside the candidates, so their
+   * <details> starts open; on a phone it starts collapsed, below the candidates.
+   */
+  protected readonly wideScreen =
+    typeof matchMedia === 'function' && matchMedia('(min-width: 992px)').matches;
   protected language = 'por';
   protected roundId = '';
 
@@ -551,10 +559,15 @@ export class AdminOcrImport implements OnInit {
           if (waiting) {
             this.backToList();
           } else {
-            void this.router.navigate(['/admin/rounds', this.roundId]);
+            void this.router.navigate(['/admin/rounds', this.roundId], {
+              queryParams: { tab: 'predictions' },
+            });
           }
         },
-        error: () => void this.router.navigate(['/admin/rounds', this.roundId]),
+        error: () =>
+          void this.router.navigate(['/admin/rounds', this.roundId], {
+            queryParams: { tab: 'predictions' },
+          }),
       });
   }
 

@@ -31,6 +31,8 @@ export interface AdminTodo {
   /** i18n key; `round` / `count` fill its placeholders. */
   text: string;
   link: string;
+  /** Lands the link on a tab of the round page. */
+  queryParams?: Record<string, string>;
   round?: RoundSummary;
   count?: number;
 }
@@ -106,6 +108,8 @@ export class Admin implements OnInit {
         tile: 'icon-tile--amber',
         text: 'adminDash.todoLocked',
         link: `/admin/rounds/${round.id}`,
+        // Results are what a locked round waits for: open it on the tab that takes them.
+        queryParams: { tab: 'matches' },
         round,
       });
     }

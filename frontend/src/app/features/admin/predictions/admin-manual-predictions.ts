@@ -19,9 +19,10 @@ import { AdminParticipantPredictions, Participant, Round, RoundMatch } from '@co
 import { ToastService } from '@core/notifications/toast.service';
 import { RoundsService } from '@core/services/rounds.service';
 import { CompetitionBadge } from '@shared/components/competition-badge/competition-badge';
+import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
-import { Loading } from '@shared/components/loading/loading';
 import { PageHeader } from '@shared/components/page-header/page-header';
+import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 import { adminRoundCrumbs } from '../shared/admin-crumbs.util';
 import { AdminEntryNotice } from '../shared/admin-entry-notice';
 import { adminEntryBlockKey } from '../shared/admin-entry.util';
@@ -42,9 +43,10 @@ import { avatarColor } from '@shared/utils/avatar.util';
     TranslatePipe,
     AdminEntryNotice,
     CompetitionBadge,
+    ErrorState,
     Icon,
-    Loading,
     PageHeader,
+    SkeletonList,
   ],
   templateUrl: './admin-manual-predictions.html',
   styles: [
@@ -94,9 +96,12 @@ export class AdminManualPredictions implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly loading = signal(true);
+  protected readonly error = signal(false);
   protected readonly saving = signal(false);
   protected readonly round = signal<Round | null>(null);
-  protected readonly crumbs = computed(() => adminRoundCrumbs(this.roundId, this.round()));
+  protected readonly crumbs = computed(() =>
+    adminRoundCrumbs(this.roundId, this.round(), 'predictions'),
+  );
   protected readonly matches = signal<RoundMatch[]>([]);
   protected readonly participants = signal<Participant[]>([]);
   protected readonly existing = signal<AdminParticipantPredictions | null>(null);
@@ -128,6 +133,12 @@ export class AdminManualPredictions implements OnInit {
 
   ngOnInit(): void {
     this.roundId = this.route.snapshot.paramMap.get('id') ?? '';
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(false);
     forkJoin({
       round: this.roundsApi.getById(this.roundId),
       participants: this.usersApi.listParticipants(),
@@ -141,6 +152,7 @@ export class AdminManualPredictions implements OnInit {
           this.round.set(round);
           this.matches.set(sorted);
           this.participants.set(participants);
+          this.form.clear();
           for (const _ of sorted) {
             // Empty until typed or loaded: a box nobody filled in must never be saved as 0.
             this.form.push(
@@ -152,7 +164,10 @@ export class AdminManualPredictions implements OnInit {
           }
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.error.set(true);
+          this.loading.set(false);
+        },
       });
   }
 
@@ -243,8 +258,10 @@ export class AdminManualPredictions implements OnInit {
         next: () => {
           this.saving.set(false);
           this.toast.success(this.translate.instant('manual.saved'));
-          // Back to the round detail, where the coverage panel reflects the new entry.
-          void this.router.navigate(['/admin/rounds', this.roundId]);
+          // Back to the round's predictions tab, where the coverage panel reflects the new entry.
+          void this.router.navigate(['/admin/rounds', this.roundId], {
+            queryParams: { tab: 'predictions' },
+          });
         },
         error: () => this.saving.set(false),
       });

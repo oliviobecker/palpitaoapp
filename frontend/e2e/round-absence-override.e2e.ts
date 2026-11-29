@@ -7,6 +7,9 @@ import { installApi, path, round, seedAuth } from './support';
  * has to show the two states apart — and offer the override that the API had exposed since the
  * absence module while no screen ever called it.
  *
+ * The panel lives on the round's "Palpites" tab, next to the Flávio exemptions (mocked here so
+ * that panel renders quietly).
+ *
  * `Locked` on purpose: that is the window where the flag still matters, between the lock and
  * the scoring pass that turns it into a punishment.
  */
@@ -54,6 +57,11 @@ test.describe('Absence override on the round detail', () => {
         respond: () => ({ json: coverage }),
       },
       {
+        method: 'GET',
+        match: path('/admin/rounds/r1/flavio-overrides'),
+        respond: () => ({ json: { roundId: 'r1', applies: false, participants: [] } }),
+      },
+      {
         method: 'POST',
         match: path('/admin/rounds/r1/absences/override'),
         respond: (req) => {
@@ -63,7 +71,7 @@ test.describe('Absence override on the round detail', () => {
       },
     ]);
 
-    await page.goto('/admin/rounds/r1');
+    await page.goto('/admin/rounds/r1?tab=predictions');
 
     // Both are missing a prediction; only one of them is heading for an absence.
     const incomplete = page.locator('.alert li', { hasText: 'João Silva' });
@@ -119,6 +127,11 @@ test.describe('Absence override on the round detail', () => {
         respond: () => ({ json: partCoverage }),
       },
       {
+        method: 'GET',
+        match: path('/admin/rounds/r1/flavio-overrides'),
+        respond: () => ({ json: { roundId: 'r1', applies: false, participants: [] } }),
+      },
+      {
         method: 'POST',
         match: path('/admin/rounds/r1/absences/override'),
         respond: (req) => {
@@ -128,7 +141,7 @@ test.describe('Absence override on the round detail', () => {
       },
     ]);
 
-    await page.goto('/admin/rounds/r1');
+    await page.goto('/admin/rounds/r1?tab=predictions');
 
     const row = page.locator('.alert li', { hasText: 'Maria Souza' });
     await expect(row).toContainText('Sem palpites nesta parte');

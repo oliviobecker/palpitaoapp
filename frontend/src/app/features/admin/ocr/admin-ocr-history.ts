@@ -81,7 +81,7 @@ export class AdminOcrHistory implements OnInit {
   protected readonly opening = signal<string | null>(null);
   protected roundId = '';
   // This page only knows the round's id, so the trail names it by the bare word.
-  protected readonly crumbs = computed(() => adminRoundCrumbs(this.roundId));
+  protected readonly crumbs = computed(() => adminRoundCrumbs(this.roundId, null, 'predictions'));
 
   ngOnInit(): void {
     this.roundId = this.route.snapshot.paramMap.get('id') ?? '';

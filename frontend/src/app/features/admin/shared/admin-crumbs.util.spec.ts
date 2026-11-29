@@ -9,6 +9,15 @@ describe('adminRoundCrumbs', () => {
     ]);
   });
 
+  it('links back to the tab the page was opened from', () => {
+    expect(adminRoundCrumbs('r1', null, 'predictions')[1]).toEqual({
+      label: 'dashboard.round',
+      suffix: undefined,
+      link: ['/admin/rounds', 'r1'],
+      queryParams: { tab: 'predictions' },
+    });
+  });
+
   it('falls back to the bare word while the round is unknown', () => {
     expect(adminRoundCrumbs('r1', null)[1]).toEqual({
       label: 'dashboard.round',

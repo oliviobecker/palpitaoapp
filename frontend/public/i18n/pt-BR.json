@@ -99,7 +99,8 @@
     "empty": "Nada por aqui ainda.",
     "you": "Você",
     "optional": "(opcional)",
-    "close": "Fechar"
+    "close": "Fechar",
+    "moreActions": "Mais ações"
   },
   "login": {
     "title": "Entrar",
@@ -459,6 +460,7 @@
     "publicStandingsHelp": "Cria um link de consulta que funciona sem login, acessível por uma chave.",
     "publicStandingsWarning": "Com a publicação ligada, qualquer pessoa com o link vê a classificação e os palpites das rodadas já fechadas — mesmo que o espelho esteja restrito aos administradores.",
     "publicLink": "Link público",
+    "sectionPredictions": "Palpites",
     "copyLink": "Copiar link",
     "previewLink": "Pré-visualizar",
     "linkCopied": "Link copiado!",
@@ -472,7 +474,6 @@
     "empty": "Nenhuma rodada cadastrada.",
     "games": "jogos",
     "game": "jogo",
-    "tile": "ROD",
     "all": "Todas",
     "filter": {
       "Draft": "Rascunhos",
@@ -534,7 +535,6 @@
     "number": "Número",
     "name": "Nome",
     "save": "Salvar",
-    "manage": "Gerenciar",
     "lifecycle": "Ciclo da rodada",
     "needMatchesToPublish": "Adicione ao menos uma partida antes de publicar.",
     "lockHint": "Travar encerra o envio de palpites. Depois, lance os resultados e calcule a pontuação.",
@@ -589,7 +589,6 @@
     "confirmReopen": "Isto reabre a rodada para Travada para você corrigir resultados. As pontuações ficam até você calcular de novo. Continuar?",
     "reopened": "Rodada reaberta.",
     "unlock": "Desbloquear rodada",
-    "unlockHint": "Desbloquear volta a rodada para Publicada e reabre o envio de palpites e a edição de jogos.",
     "confirmUnlock": "Isto volta a rodada para Publicada, reabrindo o envio de palpites e a edição dos jogos. Se o prazo (1 minuto antes do primeiro jogo) já passou, só o admin consegue lançar palpites, com justificativa. Continuar?",
     "unlocked": "Rodada desbloqueada.",
     "published": "Rodada publicada!",
@@ -602,7 +601,6 @@
     "restorePartRecalc": "Outra parte desta rodada já foi pontuada: restaurar esta recalcula a temporada.",
     "restored": "Rodada restaurada.",
     "deleteRound": "Excluir rodada",
-    "dangerZone": "Zona de risco",
     "confirmDelete": "A Rodada {{round}} será excluída de vez, com os jogos, palpites e imagens importadas. Não dá para desfazer.",
     "deleteRenumbers": "{{count}} rodada(s) mudam de número ou de parte para fechar o buraco; links e mensagens já enviados ao grupo continuam com a numeração antiga.",
     "deleteRecalc": "A temporada será recalculada junto e a classificação pode mudar.",
@@ -613,7 +611,17 @@
     "copyTemplate": "Copiar só o modelo",
     "copyTemplateHint": "O modelo vai do título ao último jogo: mande em uma mensagem separada para cada um copiar, preencher e responder num print só.",
     "copied": "Mensagem copiada!",
-    "copyFailed": "Não foi possível copiar. Selecione o texto e copie manualmente."
+    "copyFailed": "Não foi possível copiar. Selecione o texto e copie manualmente.",
+    "tabSummary": "Resumo",
+    "tabPredictions": "Palpites",
+    "tabMessages": "Mensagens",
+    "tabsLabel": "Seções da rodada",
+    "moreActions": "Mais ações",
+    "nextStep": "Próximo passo",
+    "enterResults": "Lançar resultados",
+    "seeMissing": "Ver quem falta",
+    "meta": "Número e nome",
+    "noMessages": "Adicione jogos à rodada para gerar a mensagem para o grupo."
   },
   "temporaryStandings": {
     "title": "Classificação temporária",
@@ -826,6 +834,7 @@
     "process": "Processar imagem",
     "preview": "Pré-visualização",
     "extractedText": "Texto extraído",
+    "viewSource": "Ver imagem e texto extraído",
     "candidates": "Candidatos de palpite",
     "needsReview": "Revisar",
     "participant": "Participante",

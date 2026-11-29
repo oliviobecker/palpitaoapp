@@ -62,32 +62,23 @@ const STATUS_ORDER: RoundStatus[] = [
         </a>
       </app-empty-state>
     } @else {
-      <div class="round-tabs mb-3">
+      <div class="tab-strip mb-3">
         @for (t of tabs(); track t.key) {
           <button
             type="button"
-            class="round-tab"
+            class="tab-strip__tab"
             [class.is-active]="filter() === t.key"
             (click)="filter.set(t.key)"
           >
-            {{ t.label | translate }} <span class="round-tab__count">{{ t.count }}</span>
+            {{ t.label | translate }} <span class="tab-strip__count">{{ t.count }}</span>
           </button>
         }
       </div>
 
-      <div class="vstack gap-2">
+      <div class="list-card">
         @for (r of filtered(); track r.id) {
-          <a
-            class="card round-item r--{{ statusKey(r.status) }}"
-            [routerLink]="['/admin/rounds', r.id]"
-          >
-            <span class="round-tile">
-              <span class="round-tile__label">{{ 'adminRounds.tile' | translate }}</span>
-              <span class="round-tile__num" [class.round-tile__num--part]="!!r.part">{{
-                r.number | roundLabel: r.part
-              }}</span>
-            </span>
-            <div class="round-item__body">
+          <a class="list-row r--{{ statusKey(r.status) }}" [routerLink]="['/admin/rounds', r.id]">
+            <div class="flex-grow-1" style="min-width: 0">
               <div class="fw-semibold text-truncate">
                 {{ 'dashboard.round' | translate }} {{ r.number | roundLabel: r.part }}
                 @if (r.title) {
@@ -102,12 +93,12 @@ const STATUS_ORDER: RoundStatus[] = [
               >
             </div>
             <span class="round-pill">{{ 'status.' + r.status | translate }}</span>
+            <app-icon name="chevron-right" [size]="16" class="text-muted" />
           </a>
         }
       </div>
     }
   `,
-  styleUrl: './admin-rounds.scss',
 })
 export class AdminRounds implements OnInit {
   private readonly api = inject(RoundsService);

@@ -2,9 +2,11 @@ import {
   Component,
   ChangeDetectionStrategy,
   DestroyRef,
+  ElementRef,
   OnInit,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -68,6 +70,9 @@ export class AdminSeasons implements OnInit, HasUnsavedChanges {
   protected readonly saving = signal(false);
   protected readonly seasons = signal<Season[]>([]);
   protected readonly editingId = signal<string | null>(null);
+  /** The create/edit card is hidden until asked for, so the list is what the page opens on. */
+  protected readonly formOpen = signal(false);
+  private readonly formCard = viewChild<ElementRef<HTMLElement>>('formCard');
 
   protected readonly editingHasPredictions = signal(false);
 
@@ -123,7 +128,24 @@ export class AdminSeasons implements OnInit, HasUnsavedChanges {
       });
   }
 
+  openNew(): void {
+    this.resetForm();
+    this.formOpen.set(true);
+  }
+
+  closeForm(): void {
+    this.resetForm();
+    this.formOpen.set(false);
+  }
+
+  /** The card sits above the list, so an edit started from a row far down has to bring it back. */
+  private revealForm(): void {
+    setTimeout(() => this.formCard()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
+  }
+
   edit(season: Season): void {
+    this.formOpen.set(true);
+    this.revealForm();
     this.editingId.set(season.id);
     this.editingHasPredictions.set(season.hasParticipantPredictions);
     this.form.setValue({
@@ -168,7 +190,7 @@ export class AdminSeasons implements OnInit, HasUnsavedChanges {
       next: () => {
         this.toast.success(this.translate.instant('adminSeasons.saved'));
         this.saving.set(false);
-        this.resetForm();
+        this.closeForm();
         this.load();
       },
       error: () => this.saving.set(false),
