@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable, catchError, of } from 'rxjs';
 import { HasUnsavedChanges } from '@core/guards/unsaved-changes.guard';
@@ -39,7 +38,6 @@ import { strongPassword } from '@shared/validators/password.validators';
   selector: 'app-admin-participants',
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     TranslatePipe,
     EmptyState,
     ErrorState,

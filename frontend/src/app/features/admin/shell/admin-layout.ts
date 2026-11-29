@@ -1,153 +1,92 @@
-import { AdminRegistrationRequestsService } from '@core/services/admin/admin-registration-requests.service';
-import {
-  Component,
-  ChangeDetectionStrategy,
-  DestroyRef,
-  OnInit,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, ChangeDetectionStrategy, OnInit, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Icon } from '@shared/components/icon/icon';
+import { injectCurrentPath } from '@core/navigation/current-path';
+import { PendingRequestsStore } from '../shared/pending-requests.store';
+import { AdminArea, adminAreaOf } from './admin-nav.util';
 
 interface AdminTab {
+  area: AdminArea;
   label: string;
-  icon: string;
   link: string;
-  exact: boolean;
-  /** When true, shows the pending-requests count badge. */
+  /** When true, shows the pending-requests count. */
   badge?: boolean;
 }
 
 /**
- * Layout wrapper for every `/admin/**` page: a persistent horizontal tab bar
- * (desktop only — mobile keeps the dashboard action-cards + bottom nav) so an
- * admin can jump between areas without returning to the panel. The pending
- * registration count is surfaced as a badge on the "Requests" tab.
+ * Layout wrapper for every `/admin/**` page: the four-area menu (Panel · Rounds ·
+ * Participants · Settings) and, under Participants, the second-level strip for the list,
+ * the registration requests and the OCR aliases. The active area comes from the URL
+ * (see `adminAreaOf`), because one area covers several route prefixes.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
+  providers: [PendingRequestsStore],
   template: `
-    <nav class="admin-subnav mb-3" aria-label="Admin">
-      @for (t of tabs; track t.link) {
+    <nav class="tab-strip mb-3" [attr.aria-label]="'nav.admin' | translate">
+      @for (t of tabs; track t.area) {
         <a
-          class="admin-subnav__link"
+          class="tab-strip__tab"
           [routerLink]="t.link"
-          routerLinkActive="is-active"
-          [routerLinkActiveOptions]="{ exact: t.exact }"
+          [class.is-active]="area() === t.area"
+          [attr.aria-current]="area() === t.area ? 'page' : null"
         >
-          <app-icon [name]="t.icon" [size]="16" />
-          <span>{{ t.label | translate }}</span>
-          @if (t.badge && pendingCount() > 0) {
-            <span class="admin-subnav__badge">{{ pendingCount() }}</span>
+          {{ t.label | translate }}
+          @if (t.badge && pending.count() > 0) {
+            <span class="badge text-bg-danger badge-solid">{{ pending.count() }}</span>
           }
         </a>
       }
     </nav>
 
+    @if (area() === 'participants') {
+      <nav
+        class="tab-strip tab-strip--sub mb-3"
+        [attr.aria-label]="'adminNav.participants' | translate"
+      >
+        <a class="tab-strip__tab" routerLink="/admin/participants" routerLinkActive="is-active">{{
+          'adminNav.list' | translate
+        }}</a>
+        <a
+          class="tab-strip__tab"
+          routerLink="/admin/registration-requests"
+          routerLinkActive="is-active"
+        >
+          {{ 'adminNav.requests' | translate }}
+          @if (pending.count() > 0) {
+            <span class="tab-strip__count">{{ pending.count() }}</span>
+          }
+        </a>
+        <a class="tab-strip__tab" routerLink="/admin/ocr-aliases" routerLinkActive="is-active">{{
+          'adminNav.aliases' | translate
+        }}</a>
+      </nav>
+    }
+
     <router-outlet />
   `,
-  styles: [
-    `
-      .admin-subnav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        padding-bottom: 0.25rem;
-      }
-      /* Phones: one scrollable strip of chips instead of a hidden menu. */
-      @media (max-width: 767.98px) {
-        .admin-subnav {
-          flex-wrap: nowrap;
-          overflow-x: auto;
-          scrollbar-width: none;
-          margin-inline: -0.75rem;
-          padding-inline: 0.75rem;
-        }
-        .admin-subnav__link {
-          flex: none;
-          white-space: nowrap;
-        }
-      }
-      .admin-subnav__link {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        border: 1px solid var(--border);
-        background: var(--surface);
-        color: var(--ink-soft);
-        font-weight: 600;
-        font-size: 0.85rem;
-        padding: 0.4rem 0.9rem;
-        border-radius: 999px;
-        text-decoration: none;
-        transition:
-          background 0.15s ease,
-          border-color 0.15s ease,
-          color 0.15s ease;
-      }
-      .admin-subnav__link:hover {
-        background: var(--surface-2);
-        color: var(--ink);
-      }
-      .admin-subnav__link.is-active {
-        background: var(--inverse);
-        border-color: var(--inverse);
-        color: var(--on-inverse);
-      }
-      .admin-subnav__badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 1.2rem;
-        height: 1.2rem;
-        padding: 0 0.35rem;
-        border-radius: 999px;
-        background: var(--brand);
-        color: #fff;
-        font-size: 0.7rem;
-        font-weight: 700;
-      }
-      .admin-subnav__link.is-active .admin-subnav__badge {
-        background: #fff;
-        color: var(--inverse);
-      }
-    `,
-  ],
 })
 export class AdminLayout implements OnInit {
-  private readonly registrationsApi = inject(AdminRegistrationRequestsService);
-  private readonly destroyRef = inject(DestroyRef);
+  protected readonly pending = inject(PendingRequestsStore);
+  private readonly path = injectCurrentPath();
 
-  protected readonly pendingCount = signal(0);
+  protected readonly area = computed(() => adminAreaOf(this.path()));
 
   protected readonly tabs: AdminTab[] = [
-    { label: 'adminNav.panel', icon: 'house', link: '/admin', exact: true },
-    { label: 'adminNav.seasons', icon: 'calendar-days', link: '/admin/seasons', exact: false },
-    { label: 'adminNav.rounds', icon: 'list', link: '/admin/rounds', exact: false },
-    { label: 'adminNav.scoring', icon: 'calculator', link: '/admin/scoring', exact: false },
-    { label: 'adminNav.teams', icon: 'shield', link: '/admin/teams', exact: false },
-    { label: 'adminNav.participants', icon: 'users', link: '/admin/participants', exact: false },
-    { label: 'adminNav.aliases', icon: 'tag', link: '/admin/ocr-aliases', exact: false },
+    { area: 'panel', label: 'adminNav.panel', link: '/admin' },
+    { area: 'rounds', label: 'adminNav.rounds', link: '/admin/rounds' },
     {
-      label: 'adminNav.requests',
-      icon: 'clipboard-list',
-      link: '/admin/registration-requests',
-      exact: false,
+      area: 'participants',
+      label: 'adminNav.participants',
+      link: '/admin/participants',
       badge: true,
     },
-    { label: 'adminNav.audit', icon: 'scroll-text', link: '/admin/audit', exact: false },
+    { area: 'settings', label: 'adminNav.settings', link: '/admin/settings' },
   ];
 
   ngOnInit(): void {
-    // Best-effort: a failure just leaves the badge hidden.
-    this.registrationsApi
-      .listRegistrationRequests()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({ next: (list) => this.pendingCount.set(list.length), error: () => {} });
+    this.pending.refresh();
   }
 }

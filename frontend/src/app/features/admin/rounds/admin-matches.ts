@@ -12,7 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
 import { Competition, MatchPhase, RoundStatus, TournamentType } from '@core/models/enums';
@@ -35,8 +35,8 @@ import { Icon } from '@shared/components/icon/icon';
 import { Loading } from '@shared/components/loading/loading';
 import { MatchList } from '@shared/components/match-list/match-list';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { RoundLabelPipe } from '@shared/pipes/round-label.pipe';
 import { isoDateFromToday, toImportItem } from '@shared/utils/fixture.util';
+import { adminRoundCrumbs } from '../shared/admin-crumbs.util';
 import { FixtureSearchStore, isRangeInvalid } from './fixture-search.store';
 
 @Component({
@@ -45,7 +45,6 @@ import { FixtureSearchStore, isRangeInvalid } from './fixture-search.store';
   providers: [FixtureSearchStore],
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     TranslatePipe,
     FixtureSelection,
     ErrorState,
@@ -54,7 +53,6 @@ import { FixtureSearchStore, isRangeInvalid } from './fixture-search.store';
     Loading,
     MatchList,
     PageHeader,
-    RoundLabelPipe,
   ],
   templateUrl: './admin-matches.html',
   styles: [
@@ -120,6 +118,7 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
   protected readonly error = signal(false);
   protected readonly saving = signal(false);
   protected readonly round = signal<Round | null>(null);
+  protected readonly crumbs = computed(() => adminRoundCrumbs(this.roundId, this.round()));
   protected readonly teams = signal<Team[]>([]);
   /**
    * The season's ruleset, so the multiplier badges match a customised season. Best-effort:

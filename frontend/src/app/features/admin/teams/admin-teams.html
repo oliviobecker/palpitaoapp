@@ -1,8 +1,7 @@
-<app-page-header [title]="'adminTeams.title' | translate">
-  <div trail class="page-trail">
-    <a routerLink="/admin">Admin</a> · {{ 'adminTeams.title' | translate }}
-  </div>
-</app-page-header>
+<app-page-header
+  [title]="'adminTeams.title' | translate"
+  [crumbs]="[{ label: 'adminNav.settings', link: '/admin/settings' }]"
+/>
 
 <div class="card mb-3">
   <div class="card-body p-3">

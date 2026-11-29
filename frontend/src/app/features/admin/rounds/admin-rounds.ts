@@ -45,10 +45,7 @@ const STATUS_ORDER: RoundStatus[] = [
     RoundLabelPipe,
   ],
   template: `
-    <app-page-header
-      [trail]="'Admin · ' + ('adminRounds.title' | translate)"
-      [title]="'adminRounds.title' | translate"
-    >
+    <app-page-header [title]="'adminRounds.title' | translate">
       <a class="btn btn-success" routerLink="/admin/rounds/new"
         ><app-icon name="plus" [size]="16" /> {{ 'adminRounds.new' | translate }}</a
       >

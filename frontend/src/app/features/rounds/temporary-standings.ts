@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '@core/auth/auth.service';
 import { TemporaryStanding, TemporaryStandings } from '@core/models';
@@ -19,6 +19,7 @@ import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
 import { Loading } from '@shared/components/loading/loading';
+import { PageHeader } from '@shared/components/page-header/page-header';
 import { copyToClipboard } from '@shared/utils/clipboard.util';
 import { positionMovement } from '@shared/utils/position-movement.util';
 import { buildTemporaryStandingsMessage } from '@shared/utils/temporary-standings-message.util';
@@ -27,15 +28,12 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-temporary-standings',
-  imports: [RouterLink, TranslatePipe, LocalDatePipe, EmptyState, ErrorState, Icon, Loading],
+  imports: [TranslatePipe, LocalDatePipe, EmptyState, ErrorState, Icon, Loading, PageHeader],
   template: `
-    <div class="mb-3">
-      <div class="page-trail">
-        <a routerLink="/rounds">{{ 'nav.rounds' | translate }}</a> ·
-        {{ 'temporaryStandings.title' | translate }}
-      </div>
-      <h1 class="h4 fw-bold mb-0">{{ 'temporaryStandings.title' | translate }}</h1>
-    </div>
+    <app-page-header
+      [title]="'temporaryStandings.title' | translate"
+      [crumbs]="[{ label: 'nav.rounds', link: '/rounds' }]"
+    />
 
     @if (loading()) {
       <app-loading />

@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { RegistrationRequest } from '@core/models';
 import { ConfirmService } from '@core/notifications/confirm.service';
@@ -20,6 +19,7 @@ import { Icon } from '@shared/components/icon/icon';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
+import { PendingRequestsStore } from '../shared/pending-requests.store';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,7 +27,6 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
   imports: [
     FormsModule,
     LocalDatePipe,
-    RouterLink,
     TranslatePipe,
     EmptyState,
     ErrorState,
@@ -36,11 +35,7 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
     SkeletonList,
   ],
   template: `
-    <app-page-header [title]="'adminRegistrations.title' | translate">
-      <div trail class="page-trail">
-        <a routerLink="/admin">Admin</a> · {{ 'adminRegistrations.title' | translate }}
-      </div>
-    </app-page-header>
+    <app-page-header [title]="'adminRegistrations.title' | translate" />
 
     @if (loading()) {
       <app-skeleton-list [count]="3" />
@@ -111,6 +106,7 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
 })
 export class AdminRegistrationRequests implements OnInit {
   private readonly registrationsApi = inject(AdminRegistrationRequestsService);
+  private readonly pending = inject(PendingRequestsStore);
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
   private readonly translate = inject(TranslateService);
@@ -136,6 +132,8 @@ export class AdminRegistrationRequests implements OnInit {
       .subscribe({
         next: (list) => {
           this.requests.set(list);
+          // Keeps the menu badge in step after an approval or a rejection.
+          this.pending.set(list.length);
           this.loading.set(false);
         },
         error: () => {

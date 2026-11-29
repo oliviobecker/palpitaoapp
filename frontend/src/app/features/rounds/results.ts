@@ -28,6 +28,7 @@ import { CompetitionBadge } from '@shared/components/competition-badge/competiti
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
+import { PageHeader } from '@shared/components/page-header/page-header';
 import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-badge';
 
@@ -41,6 +42,7 @@ import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-
     EmptyState,
     ErrorState,
     Icon,
+    PageHeader,
     SkeletonList,
     MultiplierBadge,
   ],

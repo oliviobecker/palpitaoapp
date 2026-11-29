@@ -1,11 +1,12 @@
 import { BrandMark } from '@shared/components/brand-mark/brand-mark';
 import { Location } from '@angular/common';
-import { Component, ChangeDetectionStrategy, computed, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { injectCurrentPath, pathOf } from '@core/navigation/current-path';
 import { Lang, LanguageService } from '@core/i18n/language.service';
 import { ThemeService } from '@core/theme/theme.service';
 import { LoadingService } from '@core/notifications/loading.service';
@@ -13,9 +14,7 @@ import { GroupContextService } from '@core/services/group-context.service';
 import { Icon } from '@shared/components/icon/icon';
 import { APP_BUILD_TIME, APP_COMMIT, APP_VERSION } from '@version';
 import { initials as initialsOf } from '@shared/utils/avatar.util';
-
-/** Top-level tabs reached from the nav — they don't get a back button. */
-const ROOT_ROUTES = ['/dashboard', '/rounds', '/standings', '/admin'];
+import { isRootPath, parentPath } from './shell.util';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,14 +32,20 @@ export class Shell {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
 
-  /** Build version shown in the footer; build time goes in the tooltip. */
+  /** Build version shown at the foot of the account menu; build time goes in the tooltip. */
   protected readonly version = APP_VERSION;
   protected readonly commit = APP_COMMIT && APP_COMMIT !== 'unknown' ? APP_COMMIT : '';
   protected readonly buildInfo = [APP_COMMIT, APP_BUILD_TIME].filter(Boolean).join(' · ');
 
-  private readonly currentUrl = signal(this.router.url);
-  /** How many in-app navigations happened — tells us if history.back() is safe. */
-  private navCount = 0;
+  private readonly path = injectCurrentPath();
+  /**
+   * How many in-app page changes happened — tells us if history.back() is safe. Counts
+   * path changes only: a navigation that just rewrites the query string with replaceUrl
+   * (tabs, the OCR batch) adds no history entry, and counting it would let "back" leave
+   * the app.
+   */
+  private pageChanges = 0;
+  private lastPath = '';
 
   constructor() {
     this.router.events
@@ -49,23 +54,23 @@ export class Shell {
         takeUntilDestroyed(),
       )
       .subscribe((e) => {
-        this.currentUrl.set(e.urlAfterRedirects);
-        this.navCount++;
+        const path = pathOf(e.urlAfterRedirects);
+        if (path !== this.lastPath) {
+          this.lastPath = path;
+          this.pageChanges++;
+        }
       });
   }
 
-  /** Show a back button on every page that isn't a top-level tab. */
-  protected readonly showBack = computed(() => {
-    const url = this.currentUrl().split(/[?#]/)[0];
-    return !ROOT_ROUTES.includes(url);
-  });
+  /** Phones get a back arrow in the bar on every page that isn't reached from a menu. */
+  protected readonly showBack = computed(() => !isRootPath(this.path()));
 
   back(): void {
-    if (this.navCount > 1) {
+    if (this.pageChanges > 1) {
       this.location.back();
     } else {
-      // Deep-linked with no in-app history: go to a sensible parent.
-      this.router.navigate([this.currentUrl().startsWith('/admin') ? '/admin' : '/dashboard']);
+      // Deep-linked with no in-app history: go one level up.
+      this.router.navigateByUrl(parentPath(this.path()));
     }
   }
 

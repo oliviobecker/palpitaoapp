@@ -12,7 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
 import { AdminParticipantPredictions, Participant, Round, RoundMatch } from '@core/models';
@@ -21,7 +21,8 @@ import { RoundsService } from '@core/services/rounds.service';
 import { CompetitionBadge } from '@shared/components/competition-badge/competition-badge';
 import { Icon } from '@shared/components/icon/icon';
 import { Loading } from '@shared/components/loading/loading';
-import { RoundLabelPipe } from '@shared/pipes/round-label.pipe';
+import { PageHeader } from '@shared/components/page-header/page-header';
+import { adminRoundCrumbs } from '../shared/admin-crumbs.util';
 import { AdminEntryNotice } from '../shared/admin-entry-notice';
 import { adminEntryBlockKey } from '../shared/admin-entry.util';
 import {
@@ -38,13 +39,12 @@ import { avatarColor } from '@shared/utils/avatar.util';
   imports: [
     ReactiveFormsModule,
     FormsModule,
-    RouterLink,
     TranslatePipe,
     AdminEntryNotice,
     CompetitionBadge,
     Icon,
     Loading,
-    RoundLabelPipe,
+    PageHeader,
   ],
   templateUrl: './admin-manual-predictions.html',
   styles: [
@@ -96,6 +96,7 @@ export class AdminManualPredictions implements OnInit {
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly round = signal<Round | null>(null);
+  protected readonly crumbs = computed(() => adminRoundCrumbs(this.roundId, this.round()));
   protected readonly matches = signal<RoundMatch[]>([]);
   protected readonly participants = signal<Participant[]>([]);
   protected readonly existing = signal<AdminParticipantPredictions | null>(null);

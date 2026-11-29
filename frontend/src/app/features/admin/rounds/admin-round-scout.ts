@@ -10,29 +10,25 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { RoundScout } from '@core/models';
 import { ToastService } from '@core/notifications/toast.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { Icon } from '@shared/components/icon/icon';
 import { Loading } from '@shared/components/loading/loading';
+import { PageHeader } from '@shared/components/page-header/page-header';
 import { copyToClipboard } from '@shared/utils/clipboard.util';
 import { buildMatchScoutMessage } from '@shared/utils/scout-message.util';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
+import { adminRoundCrumbs } from '../shared/admin-crumbs.util';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin-round-scout',
-  imports: [RouterLink, FormsModule, LocalDatePipe, TranslatePipe, EmptyState, Icon, Loading],
+  imports: [FormsModule, LocalDatePipe, TranslatePipe, EmptyState, Icon, Loading, PageHeader],
   template: `
-    <div class="mb-3">
-      <div class="page-trail">
-        <a routerLink="/admin/rounds">{{ 'nav.rounds' | translate }}</a> ·
-        {{ 'scout.title' | translate }}
-      </div>
-      <h1 class="h4 fw-bold mb-0">{{ 'scout.title' | translate }}</h1>
-    </div>
+    <app-page-header [title]="'scout.title' | translate" [crumbs]="crumbs()" />
 
     @if (loading()) {
       <app-loading />
@@ -83,8 +79,13 @@ export class AdminRoundScout implements OnInit {
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly roundId = signal('');
   protected readonly loading = signal(true);
   protected readonly scout = signal<RoundScout | null>(null);
+  protected readonly crumbs = computed(() => {
+    const s = this.scout();
+    return adminRoundCrumbs(this.roundId(), s && { number: s.roundNumber, part: s.roundPart });
+  });
   protected readonly selectedMatchId = signal('');
 
   protected readonly matches = computed(() => this.scout()?.matches ?? []);
@@ -99,6 +100,7 @@ export class AdminRoundScout implements OnInit {
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
+    this.roundId.set(id);
     this.scoutApi
       .getRoundScout(id)
       .pipe(takeUntilDestroyed(this.destroyRef))

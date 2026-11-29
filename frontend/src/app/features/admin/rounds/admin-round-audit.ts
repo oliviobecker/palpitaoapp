@@ -21,6 +21,7 @@ import { MultiplierBadge } from '@shared/components/multiplier-badge/multiplier-
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 import { phaseLabel } from '@shared/utils/match.util';
+import { adminRoundCrumbs } from '../shared/admin-crumbs.util';
 
 /**
  * Admin audit: every participant's per-match scoring breakdown for a round, so the admin
@@ -41,7 +42,7 @@ import { phaseLabel } from '@shared/utils/match.util';
     SkeletonList,
   ],
   template: `
-    <app-page-header [trail]="trail()" [title]="'audit.scoringTitle' | translate" />
+    <app-page-header [title]="'audit.scoringTitle' | translate" [crumbs]="crumbs()" />
 
     @if (loading()) {
       <app-skeleton-list [count]="5" />
@@ -135,7 +136,7 @@ export class AdminRoundAudit implements OnInit {
   protected readonly scored = computed(() => (this.results()?.participants.length ?? 0) > 0);
   protected readonly participants = computed(() => this.results()?.participants ?? []);
   protected readonly matches = computed<RoundResultMatch[]>(() => this.results()?.matches ?? []);
-  protected readonly trail = computed(() => `Admin · ${this.roundId()}`);
+  protected readonly crumbs = computed(() => adminRoundCrumbs(this.roundId()));
   protected readonly phaseLabel = phaseLabel;
 
   ngOnInit(): void {

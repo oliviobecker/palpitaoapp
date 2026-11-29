@@ -1,4 +1,3 @@
-import { AdminRegistrationRequestsService } from '@core/services/admin/admin-registration-requests.service';
 import { AdminUsersService } from '@core/services/admin/admin-users.service';
 import {
   Component,
@@ -20,9 +19,10 @@ import { SeasonsService } from '@core/services/seasons.service';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { Skeleton } from '@shared/components/skeleton/skeleton';
+import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 import { RoundLabelPipe } from '@shared/pipes/round-label.pipe';
 import { compareRounds } from '@shared/utils/round-name.util';
+import { PendingRequestsStore } from '../shared/pending-requests.store';
 
 /** One thing on the admin's plate, most urgent first. */
 export interface AdminTodo {
@@ -38,14 +38,29 @@ export interface AdminTodo {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin',
-  imports: [RouterLink, TranslatePipe, ErrorState, PageHeader, Icon, Skeleton, RoundLabelPipe],
-  styles: '.todo-list .action-card { padding-block: 0.75rem; }',
+  imports: [RouterLink, TranslatePipe, ErrorState, PageHeader, Icon, SkeletonList, RoundLabelPipe],
+  styles: `
+    .todo-list .action-card {
+      padding-block: 0.75rem;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+      gap: 1rem;
+    }
+    .summary-grid__value {
+      font-size: var(--fs-xl);
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+  `,
   templateUrl: './admin.html',
 })
 export class Admin implements OnInit {
   private readonly seasonsApi = inject(SeasonsService);
   private readonly roundsApi = inject(RoundsService);
-  private readonly registrationsApi = inject(AdminRegistrationRequestsService);
+  private readonly pending = inject(PendingRequestsStore);
   private readonly usersApi = inject(AdminUsersService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -54,7 +69,7 @@ export class Admin implements OnInit {
   protected readonly activeSeason = signal<Season | null>(null);
   protected readonly rounds = signal<RoundSummary[]>([]);
   protected readonly participants = signal<Participant[]>([]);
-  protected readonly pendingRequests = signal(0);
+  protected readonly pendingRequests = this.pending.count;
 
   /**
    * "Needs you": what is waiting on the admin, most urgent first — requests to approve,
@@ -106,7 +121,7 @@ export class Admin implements OnInit {
     for (const round of byStatus(RoundStatus.Draft)) {
       todos.push({
         icon: 'file-pen',
-        tile: 'icon-tile--blue',
+        tile: '',
         text: 'adminDash.todoDraft',
         link: `/admin/rounds/${round.id}`,
         round,
@@ -127,106 +142,18 @@ export class Admin implements OnInit {
     () => this.participants().filter((p) => p.isEliminated).length,
   );
 
-  protected readonly statCards = computed(() => {
+  /** The season at a glance: one row of numbers under the to-do list. */
+  protected readonly summary = computed(() => {
     const c = this.counts();
     return [
-      { icon: 'file-pen', tile: 'icon-tile--blue', value: c.draft, label: 'adminDash.drafts' },
-      { icon: 'plane', tile: 'icon-tile--teal', value: c.published, label: 'adminDash.published' },
-      {
-        icon: 'hourglass',
-        tile: 'icon-tile--amber',
-        value: c.awaiting,
-        label: 'adminDash.awaiting',
-      },
-      {
-        icon: 'circle-check',
-        tile: 'icon-tile--green',
-        value: c.scored,
-        label: 'adminDash.scored',
-      },
+      { value: c.draft, label: 'adminDash.drafts' },
+      { value: c.published, label: 'adminDash.published' },
+      { value: c.awaiting, label: 'adminDash.awaiting' },
+      { value: c.scored, label: 'adminDash.scored' },
+      { value: this.activeParticipants(), label: 'adminDash.activeParticipants' },
+      { value: this.eliminatedParticipants(), label: 'adminDash.eliminated' },
     ];
   });
-
-  protected readonly actionCards: {
-    icon: string;
-    tile: string;
-    title: string;
-    sub: string;
-    link: string;
-    badge?: boolean;
-  }[] = [
-    {
-      icon: 'calendar-days',
-      tile: 'icon-tile--teal',
-      title: 'adminDash.seasons',
-      sub: 'adminDash.seasonsSub',
-      link: '/admin/seasons',
-    },
-    {
-      icon: 'plus',
-      tile: 'icon-tile--green',
-      title: 'adminDash.createRound',
-      sub: 'adminDash.createRoundSub',
-      link: '/admin/rounds/new',
-    },
-    {
-      icon: 'target',
-      tile: 'icon-tile--blue',
-      title: 'adminDash.registerResult',
-      sub: 'adminDash.registerResultSub',
-      link: '/admin/rounds',
-    },
-    {
-      icon: 'calculator',
-      tile: 'icon-tile--violet',
-      title: 'adminDash.scoringRules',
-      sub: 'adminDash.scoringRulesSub',
-      link: '/admin/scoring',
-    },
-    {
-      icon: 'shield',
-      tile: 'icon-tile--teal',
-      title: 'adminDash.teams',
-      sub: 'adminDash.teamsSub',
-      link: '/admin/teams',
-    },
-    {
-      icon: 'tag',
-      tile: 'icon-tile--violet',
-      title: 'adminDash.aliases',
-      sub: 'adminDash.aliasesSub',
-      link: '/admin/ocr-aliases',
-    },
-    {
-      icon: 'users',
-      tile: 'icon-tile--teal',
-      title: 'adminDash.participants',
-      sub: 'adminDash.participantsSub',
-      link: '/admin/participants',
-    },
-    {
-      icon: 'clipboard-list',
-      tile: 'icon-tile--amber',
-      title: 'adminDash.registrationRequests',
-      sub: 'adminDash.registrationRequestsSub',
-      link: '/admin/registration-requests',
-      badge: true,
-    },
-    {
-      icon: 'trophy',
-      tile: 'icon-tile--green',
-      title: 'adminDash.standings',
-      sub: 'adminDash.standingsSub',
-      link: '/standings',
-    },
-    {
-      icon: 'scroll-text',
-      tile: 'icon-tile--blue',
-      title: 'adminDash.audit',
-      sub: 'adminDash.auditSub',
-      link: '/admin/audit',
-    },
-  ];
 
   ngOnInit(): void {
     this.load();
@@ -239,15 +166,13 @@ export class Admin implements OnInit {
       season: this.seasonsApi.getActive(),
       rounds: this.roundsApi.getAll(),
       participants: this.usersApi.listParticipants(),
-      requests: this.registrationsApi.listRegistrationRequests(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ season, rounds, participants, requests }) => {
+        next: ({ season, rounds, participants }) => {
           this.activeSeason.set(season);
           this.rounds.set(rounds);
-          this.participants.set(participants);
-          this.pendingRequests.set(requests.length);
+          this.participants.set(Array.isArray(participants) ? participants : []);
           this.loading.set(false);
         },
         error: () => {

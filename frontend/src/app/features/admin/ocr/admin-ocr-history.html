@@ -1,12 +1,8 @@
-<div class="mb-3">
-  <div class="page-trail">
-    <a routerLink="/admin/rounds">{{ 'nav.rounds' | translate }}</a> ·
-    <a [routerLink]="['/admin/rounds', roundId]">{{ 'dashboard.round' | translate }}</a> ·
-    {{ 'ocrHistory.crumb' | translate }}
-  </div>
-  <h1 class="h4 fw-bold mb-1">{{ 'ocrHistory.title' | translate }}</h1>
-  <p class="text-muted small mb-0">{{ 'ocrHistory.subtitle' | translate }}</p>
-</div>
+<app-page-header
+  [title]="'ocrHistory.title' | translate"
+  [subtitle]="'ocrHistory.subtitle' | translate"
+  [crumbs]="crumbs()"
+/>
 
 @if (loading()) {
   <app-skeleton-list [count]="4" />

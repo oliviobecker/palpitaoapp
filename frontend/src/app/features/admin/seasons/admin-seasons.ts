@@ -14,7 +14,6 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { TournamentType } from '@core/models/enums';
@@ -43,7 +42,6 @@ function dateRange(group: AbstractControl): ValidationErrors | null {
   selector: 'app-admin-seasons',
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     TranslatePipe,
     EmptyState,
     ErrorState,

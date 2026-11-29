@@ -1,13 +1,8 @@
 <app-page-header
   [title]="'roundForm.title' | translate"
   [subtitle]="'roundForm.subtitle' | translate"
->
-  <div trail class="page-trail">
-    <a routerLink="/admin">Admin</a> ·
-    <a routerLink="/admin/rounds">{{ 'nav.rounds' | translate }}</a> ·
-    {{ 'adminRounds.new' | translate }}
-  </div>
-</app-page-header>
+  [crumbs]="[{ label: 'nav.rounds', link: '/admin/rounds' }]"
+/>
 
 <div class="card mb-3">
   <div class="card-body p-4">

@@ -1,19 +1,14 @@
-<div class="mb-3">
-  <div class="page-trail">
-    <a routerLink="/admin/rounds">{{ 'nav.rounds' | translate }}</a> ·
-    <a [routerLink]="['/admin/rounds', roundId]"
-      >{{ 'dashboard.round' | translate }} {{ round()?.number | roundLabel: round()?.part }}</a
-    >
-    · {{ 'ocr.crumb' | translate }}
-  </div>
-  <h1 class="h4 fw-bold mb-1">{{ 'ocr.title' | translate }}</h1>
-  <p class="text-muted small mb-0">
-    {{ 'ocr.subtitle' | translate }} ·
-    <a [routerLink]="['/admin/rounds', roundId, 'import-history']">{{
-      'ocr.viewHistory' | translate
-    }}</a>
-  </p>
-</div>
+<app-page-header
+  [title]="'ocr.title' | translate"
+  [subtitle]="'ocr.subtitle' | translate"
+  [crumbs]="crumbs()"
+>
+  <a
+    class="btn btn-sm btn-outline-secondary"
+    [routerLink]="['/admin/rounds', roundId, 'import-history']"
+    >{{ 'ocr.viewHistory' | translate }}</a
+  >
+</app-page-header>
 
 @if (round(); as r) {
   <app-admin-entry-notice [round]="r" />

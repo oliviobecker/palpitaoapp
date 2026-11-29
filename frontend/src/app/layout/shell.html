@@ -1,6 +1,16 @@
 <!-- Top bar -->
 <nav class="app-navbar sticky-top">
   <div class="container-fluid app-navbar__inner">
+    @if (showBack()) {
+      <button
+        type="button"
+        class="app-iconbtn d-md-none"
+        (click)="back()"
+        [attr.aria-label]="'nav.back' | translate"
+      >
+        <app-icon name="arrow-left" [size]="20" />
+      </button>
+    }
     <a class="app-brand" routerLink="/dashboard">
       <app-brand-mark [size]="28" />
       <span class="app-brand__name">{{ 'app.name' | translate }}</span>
@@ -35,26 +45,10 @@
     <div class="app-navbar__right">
       <!-- Kept in the bar, not the menu: acting as super admin must stay in plain sight. -->
       @if (auth.isAdmin()) {
-        <span
-          class="badge text-bg-warning d-none d-sm-inline-flex align-items-center"
-          [title]="'superAdmin.hint' | translate"
-        >
+        <span class="badge text-bg-warning" [title]="'superAdmin.hint' | translate">
           {{ 'superAdmin.badge' | translate }}
         </span>
       }
-      @if (group.groupName(); as groupName) {
-        <button
-          type="button"
-          class="app-chip d-none d-sm-inline-flex"
-          (click)="switchGroup()"
-          [title]="'group.switch' | translate"
-          [attr.aria-label]="'group.switchTo' | translate: { name: groupName }"
-        >
-          <span class="text-truncate" style="max-width: 14ch">{{ groupName }}</span>
-          <app-icon name="arrow-left-right" [size]="14" />
-        </button>
-      }
-
       <!-- Account menu: everything personal (group, language, theme, sign-out) in one place,
            so the bar keeps the brand and the avatar on a phone. -->
       <div class="dropdown">
@@ -113,6 +107,13 @@
           <button type="button" class="dropdown-item text-danger" (click)="logout()">
             <app-icon name="log-out" [size]="16" /> {{ 'nav.logout' | translate }}
           </button>
+          <div class="dropdown-divider"></div>
+          <div class="app-account-menu__build" [title]="buildInfo">
+            v{{ version }}
+            @if (commit) {
+              · {{ commit }}
+            }
+          </div>
         </div>
       </div>
     </div>
@@ -129,41 +130,27 @@
   </div>
 }
 
-<main class="container py-4 page-content">
-  @if (showBack()) {
-    <button type="button" class="btn-back mb-3" (click)="back()">
-      <app-icon name="arrow-left" [size]="16" /> {{ 'nav.back' | translate }}
-    </button>
-  }
+<main class="container py-3 py-md-4 page-content">
   <router-outlet />
 </main>
-
-<footer class="app-footer">
-  <small [title]="buildInfo">
-    v{{ version }}
-    @if (commit) {
-      <span class="app-footer__commit">· {{ commit }}</span>
-    }
-  </small>
-</footer>
 
 <!-- Mobile bottom nav -->
 <nav class="app-bottomnav d-md-none">
   <a class="app-bottomnav__link" routerLink="/dashboard" routerLinkActive="is-active">
-    <span class="app-bottomnav__icon"><app-icon name="house" [size]="22" /></span>
+    <span class="app-bottomnav__icon"><app-icon name="house" [size]="24" /></span>
     {{ 'nav.home' | translate }}
   </a>
   <a class="app-bottomnav__link" routerLink="/rounds" routerLinkActive="is-active">
-    <span class="app-bottomnav__icon"><app-icon name="list" [size]="22" /></span>
+    <span class="app-bottomnav__icon"><app-icon name="list" [size]="24" /></span>
     {{ 'nav.rounds' | translate }}
   </a>
   <a class="app-bottomnav__link" routerLink="/standings" routerLinkActive="is-active">
-    <span class="app-bottomnav__icon"><app-icon name="trophy" [size]="22" /></span>
+    <span class="app-bottomnav__icon"><app-icon name="trophy" [size]="24" /></span>
     {{ 'nav.standings' | translate }}
   </a>
   @if (group.isGroupAdmin()) {
     <a class="app-bottomnav__link" routerLink="/admin" routerLinkActive="is-active">
-      <span class="app-bottomnav__icon"><app-icon name="settings" [size]="22" /></span>
+      <span class="app-bottomnav__icon"><app-icon name="settings" [size]="24" /></span>
       {{ 'nav.admin' | translate }}
     </a>
   }

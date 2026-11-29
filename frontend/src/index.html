@@ -7,7 +7,7 @@
     <meta name="description" content="FanPicks — football predictions with friends." />
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#161d2c" />
+    <meta name="theme-color" content="#ffffff" />
 
     <!-- Link preview. The public standings link (/p/<key>) is meant to be pasted into a
          WhatsApp group, and the unfurl is the whole first impression. Deliberately generic:
@@ -40,6 +40,9 @@
             t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           }
           document.documentElement.setAttribute('data-bs-theme', t);
+          // Same two colours as THEME_COLOR in theme.service.ts (the top bar).
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', t === 'dark' ? '#161f30' : '#ffffff');
         } catch (e) {
           /* localStorage/matchMedia unavailable — default light. */
         }

@@ -1,7 +1,4 @@
-<app-page-header
-  [trail]="('adminDash.panel' | translate) + ' · Admin'"
-  [title]="'adminDash.title' | translate"
->
+<app-page-header [title]="'adminDash.title' | translate">
   <span class="pill-active">
     {{ 'adminDash.activeSeason' | translate }}:
     {{ activeSeason()?.name ?? ('adminDash.none' | translate) }}
@@ -9,20 +6,7 @@
 </app-page-header>
 
 @if (loading()) {
-  <div class="section-label mb-2">{{ 'nav.rounds' | translate }}</div>
-  <div class="row g-2 mb-3" role="status" aria-busy="true">
-    @for (i of [0, 1, 2, 3, 4, 5]; track i) {
-      <div class="col-6" [class.col-lg-3]="i < 4" [class.col-lg-6]="i >= 4">
-        <div class="card stat-card h-100">
-          <div class="card-body">
-            <app-skeleton width="2.5rem" height="2.5rem" radius="12px" />
-            <span class="d-block mt-2"><app-skeleton width="40%" height="1.4rem" /></span>
-            <span class="d-block mt-2"><app-skeleton width="70%" height="0.7rem" /></span>
-          </div>
-        </div>
-      </div>
-    }
-  </div>
+  <app-skeleton-list [count]="3" />
 } @else if (error()) {
   <app-error-state (retry)="load()" />
 } @else {
@@ -61,60 +45,15 @@
     </div>
   }
 
-  <div class="section-label mb-2">{{ 'nav.rounds' | translate }}</div>
-  <div class="row g-2 mb-3">
-    @for (s of statCards(); track s.label) {
-      <div class="col-6 col-lg-3">
-        <div class="card stat-card h-100">
-          <div class="card-body">
-            <span class="icon-tile {{ s.tile }} mb-2"
-              ><app-icon [name]="s.icon" [size]="20"
-            /></span>
-            <div class="stat-card__value">{{ s.value }}</div>
-            <div class="stat-card__label">{{ s.label | translate }}</div>
-          </div>
+  <div class="section-label mb-2">{{ 'adminDash.summary' | translate }}</div>
+  <div class="card">
+    <div class="card-body summary-grid">
+      @for (item of summary(); track item.label) {
+        <div>
+          <div class="summary-grid__value">{{ item.value }}</div>
+          <div class="small text-muted">{{ item.label | translate }}</div>
         </div>
-      </div>
-    }
-    <div class="col-6 col-lg-6">
-      <div class="card stat-card h-100">
-        <div class="card-body">
-          <span class="icon-tile icon-tile--green mb-2"><app-icon name="users" [size]="20" /></span>
-          <div class="stat-card__value text-success">{{ activeParticipants() }}</div>
-          <div class="stat-card__label">{{ 'adminDash.activeParticipants' | translate }}</div>
-        </div>
-      </div>
+      }
     </div>
-    <div class="col-6 col-lg-6">
-      <div class="card stat-card h-100">
-        <div class="card-body">
-          <span class="icon-tile icon-tile--red mb-2"><app-icon name="ban" [size]="20" /></span>
-          <div class="stat-card__value text-danger">{{ eliminatedParticipants() }}</div>
-          <div class="stat-card__label">{{ 'adminDash.eliminated' | translate }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="section-label mb-2">{{ 'adminDash.shortcuts' | translate }}</div>
-
-  <div class="row g-2">
-    @for (a of actionCards; track a.link) {
-      <div class="col-12 col-md-6">
-        <a class="action-card h-100" [routerLink]="a.link">
-          <span class="icon-tile {{ a.tile }}"><app-icon [name]="a.icon" [size]="20" /></span>
-          <div>
-            <div class="action-card__title">
-              {{ a.title | translate }}
-              @if (a.badge && pendingRequests() > 0) {
-                <span class="badge text-bg-danger ms-1">{{ pendingRequests() }}</span>
-              }
-            </div>
-            <div class="action-card__sub">{{ a.sub | translate }}</div>
-          </div>
-          <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
-        </a>
-      </div>
-    }
   </div>
 }

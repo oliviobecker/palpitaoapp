@@ -3,6 +3,7 @@ import {
   Component,
   ChangeDetectionStrategy,
   DestroyRef,
+  computed,
   OnInit,
   inject,
   signal,
@@ -16,14 +17,25 @@ import { OcrImageService } from '@core/services/ocr-image.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
+import { PageHeader } from '@shared/components/page-header/page-header';
 import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 import { isReviewableOcrBatch, ocrBatchStatusClass } from '@shared/utils/ocr-batch.util';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
+import { adminRoundCrumbs } from '../shared/admin-crumbs.util';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin-ocr-history',
-  imports: [LocalDatePipe, RouterLink, TranslatePipe, Icon, EmptyState, ErrorState, SkeletonList],
+  imports: [
+    LocalDatePipe,
+    RouterLink,
+    TranslatePipe,
+    Icon,
+    EmptyState,
+    ErrorState,
+    PageHeader,
+    SkeletonList,
+  ],
   templateUrl: './admin-ocr-history.html',
   styles: [
     `
@@ -68,6 +80,8 @@ export class AdminOcrHistory implements OnInit {
   protected readonly thumbs = signal<Record<string, string>>({});
   protected readonly opening = signal<string | null>(null);
   protected roundId = '';
+  // This page only knows the round's id, so the trail names it by the bare word.
+  protected readonly crumbs = computed(() => adminRoundCrumbs(this.roundId));
 
   ngOnInit(): void {
     this.roundId = this.route.snapshot.paramMap.get('id') ?? '';
