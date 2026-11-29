@@ -58,15 +58,6 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
     .round-row:hover {
       background: var(--surface-2);
     }
-    .round-sublink {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      margin-top: 0.75rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-decoration: none;
-    }
     .round-sublink--row {
       margin: -0.25rem 1rem 0.75rem;
     }

@@ -865,3 +865,23 @@ app-form-field.is-invalid .form-select:focus {
 .public-wrap .row-toggle:focus-visible {
   background-color: var(--surface-2) !important;
 }
+
+/* Secondary link under a card's main action (rounds list, dashboard). */
+.round-sublink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* A whole card that is a link. */
+.card-link {
+  color: inherit;
+  transition: background-color 0.15s ease;
+  &:hover {
+    background: var(--surface-2);
+  }
+}
