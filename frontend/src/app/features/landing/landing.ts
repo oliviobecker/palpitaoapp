@@ -1,3 +1,4 @@
+import { BrandMark } from '@shared/components/brand-mark/brand-mark';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -15,7 +16,7 @@ import { Icon } from '@shared/components/icon/icon';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-landing',
-  imports: [RouterLink, TranslatePipe, Icon],
+  imports: [RouterLink, TranslatePipe, Icon, BrandMark],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })

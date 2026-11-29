@@ -7,7 +7,7 @@
   width: 100%;
   padding: 1.5rem 1rem;
   border: 2px dashed var(--border-strong);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface-2);
   cursor: pointer;
   transition:
@@ -16,18 +16,16 @@
 }
 .ocr-drop:hover,
 .ocr-drop.is-drag {
-  border-color: #2563eb;
-  background: rgba(37, 99, 235, 0.05);
+  border-color: var(--bs-primary);
+  background: var(--accent-soft);
 }
 .ocr-drop__text {
   font-size: 0.82rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   color: var(--ink-soft);
 }
 .ocr-drop__cta {
-  color: #2563eb;
+  color: var(--bs-link-color);
 }
 .ocr-drop__hint {
   margin-top: 0.4rem;
@@ -42,7 +40,7 @@
   gap: 0.75rem;
   padding: 0.6rem 0.85rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 .file-chip__icon {
@@ -51,8 +49,8 @@
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 10px;
-  background: rgba(22, 163, 74, 0.14);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
   flex: none;
 }
 .file-chip__remove {
@@ -75,10 +73,10 @@
   display: flex;
   gap: 0.5rem;
   padding: 0.75rem 0.9rem;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: rgba(245, 158, 11, 0.1);
   border: 1px solid rgba(245, 158, 11, 0.22);
-  color: #946100;
+  color: var(--amber-ink);
   font-size: 0.82rem;
 }
 
@@ -93,7 +91,7 @@
   width: 100%;
   max-height: 320px;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--surface-2);
   cursor: zoom-in;

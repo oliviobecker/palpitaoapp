@@ -1,3 +1,4 @@
+import { BrandMark } from '@shared/components/brand-mark/brand-mark';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -46,6 +47,7 @@ type Cut = 'participant' | 'match';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-public-standings',
   imports: [
+    BrandMark,
     LanguageSwitcher,
     TranslatePipe,
     EmptyState,

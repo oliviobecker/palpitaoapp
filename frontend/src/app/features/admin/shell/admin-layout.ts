@@ -95,9 +95,9 @@ interface AdminTab {
         color: var(--ink);
       }
       .admin-subnav__link.is-active {
-        background: var(--navbar-bg);
-        border-color: var(--navbar-bg);
-        color: #fff;
+        background: var(--inverse);
+        border-color: var(--inverse);
+        color: var(--on-inverse);
       }
       .admin-subnav__badge {
         display: inline-flex;
@@ -114,7 +114,7 @@ interface AdminTab {
       }
       .admin-subnav__link.is-active .admin-subnav__badge {
         background: #fff;
-        color: #161d2c;
+        color: var(--inverse);
       }
     `,
   ],

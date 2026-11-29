@@ -23,9 +23,9 @@ export class MatchStatusBadge {
   readonly cls = computed(() => {
     switch (this.status()) {
       case MatchStatus.InProgress:
-        return 'text-bg-danger';
+        return 'text-bg-danger badge-solid';
       case MatchStatus.Finished:
-        return 'text-bg-success';
+        return 'text-bg-secondary';
       case MatchStatus.Postponed:
         return 'text-bg-warning';
       case MatchStatus.Cancelled:

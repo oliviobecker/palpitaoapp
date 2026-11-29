@@ -1,3 +1,4 @@
+import { BrandMark } from '@shared/components/brand-mark/brand-mark';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -24,7 +25,15 @@ import { LanguageSwitcher } from '@shared/components/language-switcher/language-
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-register',
-  imports: [LanguageSwitcher, ReactiveFormsModule, RouterLink, TranslatePipe, FormField, Icon],
+  imports: [
+    LanguageSwitcher,
+    ReactiveFormsModule,
+    RouterLink,
+    TranslatePipe,
+    FormField,
+    Icon,
+    BrandMark,
+  ],
   templateUrl: './register.html',
 })
 export class Register implements OnInit {

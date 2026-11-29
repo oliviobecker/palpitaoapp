@@ -30,5 +30,5 @@ import { LucideDynamicIcon } from '@lucide/angular';
 export class Icon {
   readonly name = input.required<string>();
   readonly size = input<string | number>(18);
-  readonly strokeWidth = input<string | number>(2);
+  readonly strokeWidth = input<string | number>(1.75);
 }

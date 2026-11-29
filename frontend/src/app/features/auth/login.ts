@@ -1,3 +1,4 @@
+import { BrandMark } from '@shared/components/brand-mark/brand-mark';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ChangeDetectionStrategy, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,7 +16,7 @@ import { Icon } from '@shared/components/icon/icon';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FormField, Icon],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, FormField, Icon, BrandMark],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

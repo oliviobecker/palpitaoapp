@@ -1,3 +1,4 @@
+import { BrandMark } from '@shared/components/brand-mark/brand-mark';
 import { Location } from '@angular/common';
 import { Component, ChangeDetectionStrategy, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,7 +20,7 @@ const ROOT_ROUTES = ['/dashboard', '/rounds', '/standings', '/admin'];
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, Icon, BrandMark],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })

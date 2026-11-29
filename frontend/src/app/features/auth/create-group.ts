@@ -1,3 +1,4 @@
+import { BrandMark } from '@shared/components/brand-mark/brand-mark';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ChangeDetectionStrategy, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,7 +14,7 @@ import { LanguageSwitcher } from '@shared/components/language-switcher/language-
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-create-group',
-  imports: [LanguageSwitcher, ReactiveFormsModule, RouterLink, TranslatePipe, FormField],
+  imports: [LanguageSwitcher, ReactiveFormsModule, RouterLink, TranslatePipe, FormField, BrandMark],
   templateUrl: './create-group.html',
 })
 export class CreateGroup {
