@@ -131,14 +131,16 @@ test.describe('Results refresh + temporary standings', () => {
       page.getByText('Classificação temporária — os pontos podem mudar até o fim da rodada.'),
     ).toBeVisible();
     // Scoped to the list: the copy-ready message below repeats the same names and points.
-    const list = page.locator('.vstack');
-    const leader = list.locator('.card').first();
+    const list = page.locator('.list-card').first();
+    const leader = list.locator('.list-row').first();
     await expect(leader.getByText('João Silva')).toBeVisible();
     // The big number is the projected total; the round's points sit under the name.
     await expect(leader.getByText('138', { exact: true })).toBeVisible();
     await expect(leader.getByText('Oficial: 120 · +18 na rodada')).toBeVisible();
     await expect(leader.getByText('Sobe 1 na classificação')).toBeAttached();
-    await expect(list.locator('.card').nth(1).getByText('Cai 1 na classificação')).toBeAttached();
+    await expect(
+      list.locator('.list-row').nth(1).getByText('Cai 1 na classificação'),
+    ).toBeAttached();
   });
 
   test('participant copies the temporary standings as a group message', async ({

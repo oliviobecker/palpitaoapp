@@ -5,6 +5,8 @@
 
 @if (loading()) {
   <app-skeleton-list />
+} @else if (error()) {
+  <app-error-state (retry)="load()" />
 } @else if (forbidden()) {
   <app-empty-state icon="lock" [message]="'predictionsMirror.notAllowed' | translate" />
 } @else if (blocked()) {
@@ -51,41 +53,41 @@
   @if (participants().length === 0) {
     <app-empty-state [message]="'mirror.noParticipants' | translate" />
   } @else {
-    <div class="vstack gap-2">
+    <div class="list-card">
       @for (p of participants(); track p.userId) {
-        <div class="card" [class.border-danger]="p.isEliminated">
-          <div class="card-body">
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-              <strong>{{ p.name }}</strong>
-              @if (p.isAbsent) {
-                <!-- On a part, nothing sent here is only an absence if every part is missed. -->
-                <span class="badge text-bg-secondary">{{
-                  (data.part ? 'mirror.nothingInPart' : 'mirror.absent') | translate
-                }}</span>
-              }
-              @if (p.isEliminated) {
-                <span class="badge text-bg-danger">{{ 'mirror.eliminated' | translate }}</span>
-              }
-              @if (p.flavioRuleApplied) {
-                <span class="badge text-bg-warning">{{ 'mirror.flavio' | translate }}</span>
-              }
-            </div>
-
-            @if (p.predictions.length === 0) {
-              <div class="text-muted small">{{ 'mirror.noPredictions' | translate }}</div>
-            } @else {
-              <ul class="list-unstyled mb-0 small">
-                @for (pred of visiblePredictions(p); track pred.roundMatchId) {
-                  <li class="d-flex justify-content-between border-top py-1">
-                    <span class="text-truncate me-2">{{ matchLabel(pred.roundMatchId) }}</span>
-                    <span class="fw-semibold text-nowrap flex-shrink-0"
-                      >{{ pred.predictedHomeScore }} - {{ pred.predictedAwayScore }}</span
-                    >
-                  </li>
-                }
-              </ul>
+        <div class="list-row d-block">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <strong>{{ p.name }}</strong>
+            @if (p.isAbsent) {
+              <!-- On a part, nothing sent here is only an absence if every part is missed. -->
+              <span class="badge text-bg-secondary">{{
+                (data.part ? 'mirror.nothingInPart' : 'mirror.absent') | translate
+              }}</span>
+            }
+            @if (p.isEliminated) {
+              <span class="badge text-bg-danger">{{ 'mirror.eliminated' | translate }}</span>
+            }
+            @if (p.flavioRuleApplied) {
+              <span class="badge text-bg-warning">{{ 'mirror.flavio' | translate }}</span>
             }
           </div>
+
+          @if (p.predictions.length === 0) {
+            <div class="text-muted small mt-1">{{ 'mirror.noPredictions' | translate }}</div>
+          } @else {
+            <ul class="list-unstyled mb-0 mt-1 small">
+              @for (pred of visiblePredictions(p); track pred.roundMatchId) {
+                <li class="d-flex justify-content-between py-1">
+                  <span class="text-truncate text-muted me-2">{{
+                    matchLabel(pred.roundMatchId)
+                  }}</span>
+                  <span class="num fw-semibold text-nowrap flex-shrink-0"
+                    >{{ pred.predictedHomeScore }} - {{ pred.predictedAwayScore }}</span
+                  >
+                </li>
+              }
+            </ul>
+          }
         </div>
       }
     </div>

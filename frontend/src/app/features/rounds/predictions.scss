@@ -3,6 +3,45 @@
   max-width: 720px;
   margin-inline: auto;
 }
+/* One quiet block for every notice that applies: icon + text, one per row. */
+.notice-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+}
+.notice-list__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.notice-list__row app-icon {
+  flex: none;
+  margin-top: 0.1rem;
+  color: var(--muted);
+}
+.notice-list__row--warn app-icon {
+  color: var(--amber-ink);
+}
+/* A day of matches: its label, then one surface with a row per match. */
+.day-label {
+  margin: 0 0 0.5rem;
+}
+.match-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  padding-block: 0.9rem;
+}
+.match-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-size: var(--fs-sm);
+}
 /* Home name | box × box | away name: the names sit right next to their boxes. */
 .score-row {
   display: grid;
@@ -23,7 +62,7 @@
   text-align: center;
   font-size: 1.4rem;
   font-weight: 700;
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 .predictions-bar {
   position: sticky;
@@ -47,5 +86,21 @@
 @media (min-width: 768px) {
   .predictions-bar {
     bottom: 1rem;
+  }
+}
+
+/* Phones: slightly smaller names and boxes so a long club name ("Wolverhampton",
+   "Middlesbrough") fits on one line instead of breaking mid-word. */
+@media (max-width: 575.98px) {
+  .score-row {
+    gap: 0.4rem;
+  }
+  .team-name {
+    font-size: var(--fs-sm);
+  }
+  .score-box {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: var(--fs-lg);
   }
 }

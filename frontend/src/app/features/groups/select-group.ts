@@ -15,11 +15,14 @@ import { GroupRole } from '@core/models/enums';
 import { MyGroup } from '@core/models';
 import { GroupContextService } from '@core/services/group-context.service';
 import { GroupsService } from '@core/services/groups.service';
+import { ErrorState } from '@shared/components/error-state/error-state';
+import { Icon } from '@shared/components/icon/icon';
+import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-select-group',
-  imports: [TranslatePipe, BrandMark],
+  imports: [TranslatePipe, BrandMark, ErrorState, Icon, SkeletonList],
   template: `
     <div class="container py-4" style="max-width: 560px;">
       <div class="text-center mb-4">
@@ -35,23 +38,20 @@ import { GroupsService } from '@core/services/groups.service';
       }
 
       @if (loading()) {
-        <div class="text-center text-muted py-4">
-          <span class="spinner-border spinner-border-sm me-2"></span>
-        </div>
+        <app-skeleton-list [count]="2" />
+      } @else if (error()) {
+        <app-error-state (retry)="load()" />
       } @else if (groups().length === 0) {
         <div class="alert alert-warning" role="alert">
           {{ 'group.noApprovedAccess' | translate }}
         </div>
       } @else {
-        <div class="list-group">
+        <div class="list-card">
           @for (g of groups(); track g.groupId) {
-            <button
-              type="button"
-              class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
-              (click)="enter(g)"
-            >
-              <span class="fw-semibold">{{ g.groupName }}</span>
+            <button type="button" class="list-row group-row" (click)="enter(g)">
+              <span class="flex-grow-1 fw-semibold text-truncate">{{ g.groupName }}</span>
               <span class="badge text-bg-secondary">{{ 'groupRole.' + g.role | translate }}</span>
+              <app-icon name="chevron-right" [size]="16" class="text-muted" />
             </button>
           }
         </div>
@@ -64,6 +64,21 @@ import { GroupsService } from '@core/services/groups.service';
       </div>
     </div>
   `,
+  // A row that is a button: drop the native chrome, keep the list-row hairline between rows.
+  styles: `
+    .group-row {
+      width: 100%;
+      border-right: 0;
+      border-bottom: 0;
+      border-left: 0;
+      background: transparent;
+      font: inherit;
+      text-align: left;
+    }
+    .group-row:first-child {
+      border-top: 0;
+    }
+  `,
 })
 export class SelectGroup implements OnInit {
   private readonly groupsApi = inject(GroupsService);
@@ -73,9 +88,17 @@ export class SelectGroup implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly loading = signal(true);
+  /** The request failed: not the same as having no group. */
+  protected readonly error = signal(false);
   protected readonly groups = signal<MyGroup[]>([]);
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(false);
     this.groupsApi
       .myGroups()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -84,7 +107,10 @@ export class SelectGroup implements OnInit {
           this.groups.set(groups);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.error.set(true);
+          this.loading.set(false);
+        },
       });
   }
 

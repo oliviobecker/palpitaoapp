@@ -18,8 +18,8 @@ import { RoundsService } from '@core/services/rounds.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ErrorState } from '@shared/components/error-state/error-state';
 import { Icon } from '@shared/components/icon/icon';
-import { Loading } from '@shared/components/loading/loading';
 import { PageHeader } from '@shared/components/page-header/page-header';
+import { SkeletonList } from '@shared/components/skeleton/skeleton-list';
 import { copyToClipboard } from '@shared/utils/clipboard.util';
 import { positionMovement } from '@shared/utils/position-movement.util';
 import { buildTemporaryStandingsMessage } from '@shared/utils/temporary-standings-message.util';
@@ -28,7 +28,7 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-temporary-standings',
-  imports: [TranslatePipe, LocalDatePipe, EmptyState, ErrorState, Icon, Loading, PageHeader],
+  imports: [TranslatePipe, LocalDatePipe, EmptyState, ErrorState, Icon, PageHeader, SkeletonList],
   template: `
     <app-page-header
       [title]="'temporaryStandings.title' | translate"
@@ -36,17 +36,23 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
     />
 
     @if (loading()) {
-      <app-loading />
+      <app-skeleton-list />
     } @else if (error()) {
       <app-error-state (retry)="load()" />
     } @else if (data(); as d) {
-      <div class="alert alert-warning py-2">
-        <app-icon name="timer" [size]="15" /> {{ 'temporaryStandings.notice' | translate }}
-      </div>
+      <p class="small text-muted mb-1">
+        <app-icon name="timer" [size]="14" /> {{ 'temporaryStandings.notice' | translate }}
+      </p>
 
-      <div class="d-flex flex-wrap gap-3 small text-muted mb-3">
-        <span>{{ 'temporaryStandings.computed' | translate }}: {{ d.computedMatches }}</span>
-        <span>{{ 'temporaryStandings.remaining' | translate }}: {{ d.remainingMatches }}</span>
+      <div class="d-flex flex-wrap column-gap-3 small text-muted mb-3">
+        <span
+          >{{ 'temporaryStandings.computed' | translate }}:
+          <span class="num">{{ d.computedMatches }}</span></span
+        >
+        <span
+          >{{ 'temporaryStandings.remaining' | translate }}:
+          <span class="num">{{ d.remainingMatches }}</span></span
+        >
         @if (d.lastUpdatedAt) {
           <span
             >{{ 'temporaryStandings.lastUpdated' | translate }}:
@@ -58,48 +64,40 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
       @if (d.standings.length === 0) {
         <app-empty-state [message]="'temporaryStandings.empty' | translate" />
       } @else {
-        <div class="vstack gap-2">
+        <div class="list-card">
           @for (s of d.standings; track s.userId) {
-            <div class="card" [class.border-primary]="isMe(s.userId)">
-              <div class="card-body py-2 px-3">
-                <div class="d-flex align-items-center gap-2">
-                  <span class="fw-bold fs-5" style="min-width: 1.6rem">{{ s.position }}</span>
-                  <div class="flex-grow-1">
-                    <div class="fw-semibold">
-                      {{ s.name }}
-                      @if (isMe(s.userId)) {
-                        <span class="badge text-bg-primary ms-1">{{
-                          'common.you' | translate
-                        }}</span>
-                      }
-                      @if (s.willBeAbsent) {
-                        <span class="badge text-bg-secondary ms-1">{{
-                          'temporaryStandings.absent' | translate
-                        }}</span>
-                      }
-                    </div>
-                    <div class="small text-muted">
-                      {{ 'temporaryStandings.official' | translate }}:
-                      {{ s.currentOfficialTotalPoints }} · +{{ s.roundTemporaryPoints }}
-                      {{ 'temporaryStandings.roundPoints' | translate }}
-                    </div>
-                  </div>
-                  @if (movement(s); as m) {
-                    <span class="small fw-semibold text-nowrap" [class]="m.css">
-                      <app-icon [name]="m.icon" [size]="14" /><span aria-hidden="true">{{
-                        m.places
-                      }}</span>
-                      <span class="visually-hidden">{{
-                        m.label | translate: { n: m.places }
-                      }}</span>
-                    </span>
+            <div class="list-row" [class.list-row--me]="isMe(s.userId)">
+              <span class="rank-pos">{{ s.position }}</span>
+              <div class="flex-grow-1" style="min-width: 0">
+                <div class="fw-semibold">
+                  {{ s.name }}
+                  @if (isMe(s.userId)) {
+                    <span class="badge text-bg-primary ms-1">{{ 'common.you' | translate }}</span>
                   }
-                  <div class="text-end">
-                    <div class="fw-bold fs-5 text-primary">{{ s.projectedTotalPoints }}</div>
-                    <div class="small text-muted">
-                      {{ 'temporaryStandings.projectedTotal' | translate }}
-                    </div>
-                  </div>
+                  @if (s.willBeAbsent) {
+                    <span class="badge text-bg-secondary ms-1">{{
+                      'temporaryStandings.absent' | translate
+                    }}</span>
+                  }
+                </div>
+                <div class="small text-muted">
+                  {{ 'temporaryStandings.official' | translate }}:
+                  {{ s.currentOfficialTotalPoints }} · +{{ s.roundTemporaryPoints }}
+                  {{ 'temporaryStandings.roundPoints' | translate }}
+                </div>
+              </div>
+              @if (movement(s); as m) {
+                <span class="small fw-semibold text-nowrap num" [class]="m.css">
+                  <app-icon [name]="m.icon" [size]="14" /><span aria-hidden="true">{{
+                    m.places
+                  }}</span>
+                  <span class="visually-hidden">{{ m.label | translate: { n: m.places } }}</span>
+                </span>
+              }
+              <div class="text-end" style="flex: none">
+                <div class="rank-pts fs-5">{{ s.projectedTotalPoints }}</div>
+                <div class="small text-muted">
+                  {{ 'temporaryStandings.projectedTotal' | translate }}
                 </div>
               </div>
             </div>
@@ -107,19 +105,19 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
         </div>
 
         <!-- Copy-ready text for the group. Below the standings: they are what the page is for. -->
-        <div class="card mt-3">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h2 class="h6 fw-bold mb-0">{{ 'temporaryStandings.groupMessage' | translate }}</h2>
-              <button class="btn btn-sm btn-primary" type="button" (click)="copy()">
-                <app-icon name="copy" [size]="14" /> {{ 'roundDetail.copy' | translate }}
-              </button>
-            </div>
-            <pre
-              class="small mb-0 p-2 copy-message rounded"
-              style="white-space: pre-wrap; word-break: break-word"
-              >{{ message() }}</pre
-            >
+        <h2 class="section-label mt-4 mb-2">
+          {{ 'temporaryStandings.groupMessage' | translate }}
+        </h2>
+        <div class="list-card">
+          <pre
+            class="small mb-0 p-3 copy-message border-0"
+            style="white-space: pre-wrap; word-break: break-word"
+            >{{ message() }}</pre
+          >
+          <div class="list-row justify-content-end border-top">
+            <button class="btn btn-sm btn-primary" type="button" (click)="copy()">
+              <app-icon name="copy" [size]="14" /> {{ 'roundDetail.copy' | translate }}
+            </button>
           </div>
         </div>
       }

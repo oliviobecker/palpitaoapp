@@ -27,25 +27,23 @@
     />
   }
 
-  @if (rows().length === 0) {
+  <!-- An empty list is only "no match" under a search: with exactly three players the
+       podium already shows everyone. -->
+  @if (rows().length === 0 && query().trim()) {
     <app-empty-state icon="search" [message]="'standings.noMatch' | translate" />
   }
 
-  <!-- Mobile: compact rows, details only when they say something -->
-  <div class="vstack gap-2 d-md-none fade-in-up">
-    @for (s of rows(); track s.userId) {
-      <div
-        class="card"
-        [class.border-primary]="s.userId === myId()"
-        [class.border-danger]="s.isEliminated"
-      >
-        <div class="card-body py-2 px-3 d-flex align-items-center gap-2">
-          <span class="fw-bold standing-pos">{{ s.position }}</span>
+  @if (rows().length > 0) {
+    <!-- Mobile: one surface, compact rows, details only when they say something -->
+    <div class="list-card d-md-none fade-in-up">
+      @for (s of rows(); track s.userId) {
+        <div class="list-row" [class.list-row--me]="s.userId === myId()">
+          <span class="rank-pos">{{ s.position }}</span>
           <span class="rank-avatar" [style.background]="avatarColor(s.name)">{{
             initials(s.name)
           }}</span>
           <div class="flex-grow-1" style="min-width: 0">
-            <div class="text-truncate">
+            <div class="text-truncate fw-semibold">
               {{ s.name }}
               @if (s.userId === myId()) {
                 <span class="badge text-bg-primary ms-1">{{ 'common.you' | translate }}</span>
@@ -54,60 +52,60 @@
             <ng-container [ngTemplateOutlet]="flags" [ngTemplateOutletContext]="{ $implicit: s }" />
           </div>
           <div class="text-end flex-none">
-            <div class="h5 mb-0 fw-bold">{{ s.totalPoints }}</div>
+            <div class="rank-pts">{{ s.totalPoints }}</div>
             @if (gap(s); as g) {
-              <div class="small text-muted">−{{ g }}</div>
+              <div class="small text-muted num">−{{ g }}</div>
             }
           </div>
         </div>
-      </div>
-    }
-  </div>
+      }
+    </div>
 
-  <!-- Desktop: table -->
-  @if (rows().length > 0) {
-    <div class="table-responsive d-none d-md-block">
-      <table class="table table-hover align-middle">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>{{ 'standings.name' | translate }}</th>
-            <th class="text-end">{{ 'standings.points' | translate }}</th>
-            <th class="text-end">{{ 'standings.behindLeader' | translate }}</th>
-            <th class="text-end">{{ 'standings.rounds' | translate }}</th>
-            <th class="text-end">{{ 'standings.absences' | translate }}</th>
-            <th class="text-end">{{ 'standings.penalties' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (s of rows(); track s.userId) {
-            <tr [class.table-primary]="s.userId === myId()" [class.table-danger]="s.isEliminated">
-              <td class="fw-bold">{{ s.position }}</td>
-              <td>
-                <span class="d-inline-flex align-items-center gap-2">
-                  <span class="rank-avatar" [style.background]="avatarColor(s.name)">{{
-                    initials(s.name)
-                  }}</span>
-                  {{ s.name }}
-                </span>
-                @if (s.userId === myId()) {
-                  <span class="badge text-bg-primary ms-1">{{ 'common.you' | translate }}</span>
-                }
-                @if (s.isEliminated) {
-                  <span class="badge text-bg-danger ms-1">{{
-                    'standings.eliminated' | translate
-                  }}</span>
-                }
-              </td>
-              <td class="text-end fw-bold">{{ s.totalPoints }}</td>
-              <td class="text-end text-muted">{{ gap(s) ? '−' + gap(s) : '—' }}</td>
-              <td class="text-end">{{ s.playedRounds }}</td>
-              <td class="text-end">{{ s.absenceCount }}</td>
-              <td class="text-end">{{ s.penaltyPoints }}</td>
+    <!-- Desktop: the table, inside the same bordered surface -->
+    <div class="list-card d-none d-md-block">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 standings-table">
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>{{ 'standings.name' | translate }}</th>
+              <th class="text-end">{{ 'standings.points' | translate }}</th>
+              <th class="text-end">{{ 'standings.behindLeader' | translate }}</th>
+              <th class="text-end">{{ 'standings.rounds' | translate }}</th>
+              <th class="text-end">{{ 'standings.absences' | translate }}</th>
+              <th class="text-end">{{ 'standings.penalties' | translate }}</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (s of rows(); track s.userId) {
+              <tr [class.table-primary]="s.userId === myId()" [class.table-danger]="s.isEliminated">
+                <td class="fw-bold num">{{ s.position }}</td>
+                <td>
+                  <span class="d-inline-flex align-items-center gap-2">
+                    <span class="rank-avatar" [style.background]="avatarColor(s.name)">{{
+                      initials(s.name)
+                    }}</span>
+                    {{ s.name }}
+                  </span>
+                  @if (s.userId === myId()) {
+                    <span class="badge text-bg-primary ms-1">{{ 'common.you' | translate }}</span>
+                  }
+                  @if (s.isEliminated) {
+                    <span class="badge text-bg-danger ms-1">{{
+                      'standings.eliminated' | translate
+                    }}</span>
+                  }
+                </td>
+                <td class="text-end fw-bold num">{{ s.totalPoints }}</td>
+                <td class="text-end text-muted num">{{ gap(s) ? '−' + gap(s) : '—' }}</td>
+                <td class="text-end num">{{ s.playedRounds }}</td>
+                <td class="text-end num">{{ s.absenceCount }}</td>
+                <td class="text-end num">{{ s.penaltyPoints }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
   }
 }

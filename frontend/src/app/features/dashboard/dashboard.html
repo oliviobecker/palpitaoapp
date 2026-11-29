@@ -1,17 +1,9 @@
-<div class="d-flex justify-content-between align-items-start gap-2 mb-3 flex-wrap">
-  <div>
-    <div class="greeting">
-      {{ 'dashboard.welcome' | translate }} <app-icon name="trophy" [size]="14" />
-    </div>
-    <h1 class="h3 fw-bold mb-0">{{ auth.currentUser()?.name }}</h1>
-  </div>
-  @if (seasonName(); as sn) {
-    <div class="season-pill">
-      <span class="season-pill__label"
-        ><app-icon name="trophy" [size]="13" /> {{ 'dashboard.season' | translate }}</span
-      >
-      <span class="season-pill__name">{{ sn }}</span>
-    </div>
+<div class="mb-3">
+  <h1 class="h4 fw-bold mb-0">
+    {{ 'dashboard.hello' | translate: { name: firstName() } }}
+  </h1>
+  @if (contextLine(); as line) {
+    <div class="small text-muted">{{ line }}</div>
   }
 </div>
 
@@ -19,38 +11,17 @@
   <div class="row g-3" aria-hidden="true">
     <div class="col-lg-7">
       <div class="card">
-        <div class="card-body">
-          <app-skeleton width="7rem" height="1.4rem" radius="999px" />
-          <span class="d-block mt-3"><app-skeleton width="55%" height="1.5rem" /></span>
-          <div class="d-flex gap-2 mt-3">
-            <app-skeleton width="3.5rem" height="3.5rem" />
-            <app-skeleton width="3.5rem" height="3.5rem" />
-            <app-skeleton width="3.5rem" height="3.5rem" />
-            <app-skeleton width="3.5rem" height="3.5rem" />
-          </div>
-          <span class="d-block mt-3"><app-skeleton height="0.9rem" /></span>
-          <span class="d-block mt-3"><app-skeleton height="3rem" radius="var(--radius)" /></span>
+        <div class="card-body vstack gap-3">
+          <app-skeleton width="45%" height="0.9rem" />
+          <app-skeleton width="55%" height="1.5rem" />
+          <app-skeleton height="0.5rem" />
+          <app-skeleton height="3rem" radius="var(--radius)" />
         </div>
       </div>
     </div>
-    <div class="col-lg-5">
-      <div class="row g-2 mb-3">
-        <div class="col-6">
-          <div class="card">
-            <div class="card-body">
-              <app-skeleton width="2.5rem" height="2.5rem" radius="12px" />
-              <span class="d-block mt-2"><app-skeleton width="50%" height="1.4rem" /></span>
-            </div>
-          </div>
-        </div>
-        <div class="col-6">
-          <div class="card">
-            <div class="card-body">
-              <app-skeleton width="2.5rem" height="2.5rem" radius="12px" />
-              <span class="d-block mt-2"><app-skeleton width="50%" height="1.4rem" /></span>
-            </div>
-          </div>
-        </div>
+    <div class="col-lg-5 vstack gap-3">
+      <div class="card">
+        <div class="card-body"><app-skeleton height="2.6rem" /></div>
       </div>
       <div class="card">
         <div class="card-body vstack gap-2">
@@ -69,103 +40,93 @@
     <!-- Left: the round to predict and/or the round in play — both when both exist. -->
     <div class="col-lg-7 vstack gap-3">
       @if (openRound(); as round) {
-        <div class="hero-card" [class.h-100]="!liveRound()">
-          <span class="hero-badge">● {{ 'dashboard.roundOpen' | translate }}</span>
-          <h2 class="hero-title">
-            {{ 'dashboard.round' | translate }} {{ round.number | roundLabel: round.part }}
-            @if (round.title) {
-              · {{ round.title }}
-            }
-          </h2>
+        <div class="card round-card">
+          <div class="card-body">
+            <div class="round-card__top">
+              <span class="round-card__state">{{ 'dashboard.roundOpen' | translate }}</span>
+              @if (deadline(); as d) {
+                <span class="small text-muted text-nowrap">
+                  {{ 'dashboard.closesIn' | translate }} <app-countdown [target]="d" bare />
+                </span>
+              }
+            </div>
+            <h2 class="round-card__title">
+              {{ 'dashboard.round' | translate }} {{ round.number | roundLabel: round.part }}
+              @if (round.title) {
+                · {{ round.title }}
+              }
+            </h2>
 
-          <div class="cd-row">
-            <div class="cd-box">
-              <div class="cd-num">{{ countdown().days }}</div>
-              <div class="cd-label">{{ 'dashboard.cdDays' | translate }}</div>
+            <div class="progress round-card__progress" aria-hidden="true">
+              <div class="progress-bar" [style.width.%]="progressPct()"></div>
             </div>
-            <div class="cd-box">
-              <div class="cd-num">{{ countdown().hours }}</div>
-              <div class="cd-label">{{ 'dashboard.cdHours' | translate }}</div>
-            </div>
-            <div class="cd-box">
-              <div class="cd-num">{{ countdown().mins }}</div>
-              <div class="cd-label">{{ 'dashboard.cdMin' | translate }}</div>
-            </div>
-            <div class="cd-box">
-              <div class="cd-num">{{ countdown().secs }}</div>
-              <div class="cd-label">{{ 'dashboard.cdSec' | translate }}</div>
-            </div>
-          </div>
-
-          @if (deadline(); as d) {
-            <div class="hero-meta">
-              <app-icon name="clock" [size]="15" /> {{ 'dashboard.closesAt' | translate }}
-              {{ d | localDate: 'EEE, dd/MM · HH:mm' }}
-            </div>
-          }
-
-          <div class="hero-progress-row">
-            <span
-              ><app-icon name="file-pen" [size]="15" />
-              {{ 'dashboard.predictionsSent' | translate }}</span
-            >
-            <span>{{ predictionsDone() }}/{{ matchCount() }}</span>
-          </div>
-          <div class="hero-progress">
-            <div class="hero-progress__bar" [style.width.%]="progressPct()"></div>
-          </div>
-
-          <a class="hero-cta" [routerLink]="['/rounds', round.id, 'predictions']">
-            <app-icon name="pencil" [size]="18" />
-            {{ (allPredicted() ? 'dashboard.editPredictions' : 'dashboard.continue') | translate }}
-          </a>
-          @if (canViewOpenMirror()) {
-            <a class="hero-link mt-2" [routerLink]="['/rounds', round.id, 'mirror']">
-              <app-icon name="eye" [size]="16" /> {{ 'predictionsMirror.view' | translate }}
-            </a>
-          }
-          <!-- A week with two lists can have both open at once (10.1 and 10.2). -->
-          @for (other of otherOpenRounds(); track other.id) {
-            <a class="hero-link mt-2" [routerLink]="['/rounds', other.id, 'predictions']">
-              <app-icon name="pencil" [size]="16" />
+            <div class="small text-muted mt-2">
               {{
-                'dashboard.alsoOpen' | translate: { round: (other.number | roundLabel: other.part) }
+                'dashboard.progress' | translate: { done: predictionsDone(), total: matchCount() }
+              }}
+              @if (deadline(); as d) {
+                · {{ 'dashboard.closesAt' | translate }}
+                {{ d | localDate: 'EEE, dd/MM · HH:mm' }}
+              }
+            </div>
+
+            <a
+              class="btn btn-primary btn-lg w-100 mt-3"
+              [routerLink]="['/rounds', round.id, 'predictions']"
+            >
+              {{
+                (allPredicted() ? 'dashboard.editPredictions' : 'dashboard.continue') | translate
               }}
             </a>
-          }
+            @if (canViewOpenMirror()) {
+              <a class="round-sublink" [routerLink]="['/rounds', round.id, 'mirror']">
+                <app-icon name="eye" [size]="16" /> {{ 'predictionsMirror.view' | translate }}
+              </a>
+            }
+            <!-- A week with two lists can have both open at once (10.1 and 10.2). -->
+            @for (other of otherOpenRounds(); track other.id) {
+              <a class="round-sublink d-flex" [routerLink]="['/rounds', other.id, 'predictions']">
+                <app-icon name="pencil" [size]="16" />
+                {{
+                  'dashboard.alsoOpen'
+                    | translate: { round: (other.number | roundLabel: other.part) }
+                }}
+              </a>
+            }
+          </div>
         </div>
       }
       @if (liveRound(); as lr) {
-        <div class="card live-card" [class.h-100]="!openRound()">
+        <div class="card round-card">
           <div class="card-body">
-            <span class="badge badge-soft mb-2">{{ 'rounds.liveStatus' | translate }}</span>
-            <h2 class="h5 fw-bold mb-1">
+            <div class="round-card__top">
+              <span class="round-card__state round-card__state--live">{{
+                'rounds.liveStatus' | translate
+              }}</span>
+              @if (live(); as l) {
+                <span class="small text-muted">{{
+                  'dashboard.liveProgress'
+                    | translate: { done: l.computedMatches, total: liveTotal() }
+                }}</span>
+              }
+            </div>
+            <h2 class="round-card__title">
               {{ 'dashboard.round' | translate }} {{ lr.number | roundLabel: lr.part }}
               @if (lr.title) {
                 · {{ lr.title }}
               }
             </h2>
-            @if (live(); as l) {
-              <div class="small text-muted mb-3">
-                {{
-                  'dashboard.liveProgress'
-                    | translate: { done: l.computedMatches, total: liveTotal() }
-                }}
-              </div>
-              <div class="row g-2 mb-3 text-center">
-                <div class="col-6">
-                  <div class="surface-note py-2">
-                    <div class="h4 fw-bold mb-0">{{ myLive()?.roundTemporaryPoints ?? '—' }}</div>
-                    <div class="small text-muted">{{ 'dashboard.livePoints' | translate }}</div>
-                  </div>
+            @if (live()) {
+              <div class="stat-strip mb-3">
+                <div>
+                  <div class="stat-strip__value">{{ myLive()?.roundTemporaryPoints ?? '—' }}</div>
+                  <div class="stat-strip__label">{{ 'dashboard.livePoints' | translate }}</div>
                 </div>
-                <div class="col-6">
-                  <div class="surface-note py-2">
-                    <div class="h4 fw-bold mb-0">
-                      {{ myLive() ? '#' + myLive()!.position : '—' }}
-                    </div>
-                    <div class="small text-muted">{{ 'dashboard.livePosition' | translate }}</div>
+                <div>
+                  <div class="stat-strip__value">
+                    {{ myLive() ? myLive()!.position + 'º' : '—' }}
                   </div>
+                  <div class="stat-strip__label">{{ 'dashboard.livePosition' | translate }}</div>
                 </div>
               </div>
             }
@@ -175,7 +136,7 @@
               >{{ 'dashboard.viewPartial' | translate }}</a
             >
             <a class="round-sublink" [routerLink]="['/rounds', lr.id, 'mirror']">
-              <app-icon name="eye" [size]="15" /> {{ 'predictionsMirror.view' | translate }}
+              <app-icon name="eye" [size]="16" /> {{ 'predictionsMirror.view' | translate }}
             </a>
           </div>
         </div>
@@ -193,107 +154,72 @@
       }
     </div>
 
-    <!-- Right: stats + standings -->
-    <div class="col-lg-5">
-      <div class="row g-2 mb-3">
-        <div class="col-6">
-          <div class="card stat-card h-100">
-            <div class="card-body">
-              <span class="icon-tile icon-tile--amber mb-2"
-                ><app-icon name="star" [size]="20"
-              /></span>
-              <div class="stat-card__value">{{ myStanding()?.totalPoints ?? '—' }}</div>
-              <div class="stat-card__label">{{ 'dashboard.points' | translate }}</div>
-            </div>
+    <!-- Right: my season in one row, then the top of the table. -->
+    <div class="col-lg-5 vstack gap-3">
+      <div class="card">
+        <div class="card-body stat-strip">
+          <div>
+            <div class="stat-strip__value">{{ myStanding()?.totalPoints ?? '—' }}</div>
+            <div class="stat-strip__label">{{ 'dashboard.points' | translate }}</div>
           </div>
-        </div>
-        <div class="col-6">
-          <div class="card stat-card h-100">
-            <div class="card-body">
-              <span class="icon-tile icon-tile--violet mb-2"
-                ><app-icon name="trophy" [size]="20"
-              /></span>
-              <div class="stat-card__value">
-                {{ myStanding() ? '#' + myStanding()!.position : '—' }}
-              </div>
-              <div class="stat-card__label">{{ 'dashboard.positionGeneral' | translate }}</div>
-              @if (leaderGap() !== null) {
-                <div
-                  class="small mt-1"
-                  [class.text-muted]="leaderGap()"
-                  [class.text-success]="!leaderGap()"
-                >
-                  {{
-                    leaderGap()
-                      ? ('dashboard.behindLeader' | translate: { gap: leaderGap() })
-                      : ('dashboard.leading' | translate)
-                  }}
-                </div>
+          <div>
+            <div class="stat-strip__value">
+              {{ myStanding() ? myStanding()!.position + 'º' : '—' }}
+            </div>
+            <div class="stat-strip__label">
+              @if (leaderGap() === null) {
+                {{ 'dashboard.positionGeneral' | translate }}
+              } @else if (leaderGap()) {
+                {{ 'dashboard.behindLeader' | translate: { gap: leaderGap() } }}
+              } @else {
+                {{ 'dashboard.leading' | translate }}
               }
             </div>
           </div>
+          @if (lastRound(); as last) {
+            <a class="stat-strip__link" [routerLink]="['/rounds', last.id, 'results']">
+              <div class="stat-strip__value">
+                {{ lastPoints() ?? '—' }}
+              </div>
+              <div class="stat-strip__label">
+                {{ 'dashboard.round' | translate }} {{ last.number | roundLabel: last.part }}
+                <app-icon name="chevron-right" [size]="16" />
+              </div>
+            </a>
+          }
         </div>
       </div>
 
-      @if (lastRound(); as last) {
-        <a
-          class="card card-link mb-3 text-decoration-none"
-          [routerLink]="['/rounds', last.id, 'results']"
-        >
-          <div class="card-body d-flex align-items-center gap-3 py-2">
-            <span class="icon-tile icon-tile--amber"><app-icon name="flag" [size]="18" /></span>
-            <div class="flex-grow-1">
-              <div class="small text-muted">
-                {{ 'dashboard.lastRound' | translate }} · {{ 'dashboard.round' | translate }}
-                {{ last.number | roundLabel: last.part }}
-              </div>
-              <div class="fw-bold">
-                @if (lastPoints() !== null) {
-                  {{ lastPoints() }} {{ 'dashboard.pts' | translate }}
-                } @else {
-                  {{ 'dashboard.viewResults' | translate }}
-                }
-              </div>
-            </div>
-            <app-icon name="chevron-right" [size]="18" class="text-muted" />
-          </div>
-        </a>
-      }
-
-      <div class="card">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="h6 fw-bold mb-0">
-              <app-icon name="trophy" [size]="18" /> {{ 'nav.standings' | translate }}
-            </h2>
-            <a class="small text-decoration-none" routerLink="/standings">{{
-              'dashboard.viewAll' | translate
-            }}</a>
-          </div>
-          @if (topStandings().length === 0) {
-            <div class="small text-muted">—</div>
-          } @else {
-            <div class="vstack gap-1">
-              @for (s of topStandings(); track s.userId) {
-                <div class="rank-row" [class.rank-row--me]="s.userId === currentUserId()">
-                  <span class="rank-pos">{{ s.position }}</span>
-                  <span class="rank-avatar" [style.background]="avatarColor(s.name)">{{
-                    initials(s.name)
-                  }}</span>
-                  <span class="rank-name text-truncate">
-                    {{ s.name }}
-                    @if (s.userId === currentUserId()) {
-                      <span class="badge text-bg-primary ms-1">{{ 'common.you' | translate }}</span>
-                    }
-                  </span>
-                  <span class="rank-pts"
-                    >{{ s.totalPoints }} <small>{{ 'dashboard.pts' | translate }}</small></span
-                  >
-                </div>
-              }
-            </div>
-          }
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="section-label mb-0">{{ 'nav.standings' | translate }}</h2>
+          <a class="small text-decoration-none fw-semibold" routerLink="/standings">{{
+            'dashboard.viewAll' | translate
+          }}</a>
         </div>
+        @if (topStandings().length === 0) {
+          <div class="small text-muted">—</div>
+        } @else {
+          <div class="list-card">
+            @for (s of topStandings(); track s.userId) {
+              <div class="list-row" [class.list-row--me]="s.userId === currentUserId()">
+                <span class="rank-pos">{{ s.position }}</span>
+                <span class="rank-avatar" [style.background]="avatarColor(s.name)">{{
+                  initials(s.name)
+                }}</span>
+                <span class="flex-grow-1 text-truncate fw-semibold">
+                  {{ s.name }}
+                  @if (s.userId === currentUserId()) {
+                    <span class="badge text-bg-primary ms-1">{{ 'common.you' | translate }}</span>
+                  }
+                </span>
+                <span class="rank-pts"
+                  >{{ s.totalPoints }} <small>{{ 'dashboard.pts' | translate }}</small></span
+                >
+              </div>
+            }
+          </div>
+        }
       </div>
     </div>
   </div>
@@ -301,36 +227,25 @@
   <!-- Next matches -->
   @if (openRound()) {
     <div class="section-label mt-4 mb-2">{{ 'dashboard.nextMatches' | translate }}</div>
-    <div class="row g-2">
+    <div class="list-card">
       @for (m of nextMatches(); track m.id) {
-        <div class="col-12 col-md-6">
-          <div class="card h-100">
-            <div class="card-body py-3 px-3">
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <app-competition-badge [competition]="m.competition" />
-                <small class="text-muted"
-                  ><app-icon name="clock" [size]="13" />
-                  {{ m.startsAt | localDate: 'EEE, dd/MM HH:mm' }}</small
-                >
-              </div>
-              <div class="fw-semibold">
-                {{ m.homeTeamName }} <span class="text-muted">×</span> {{ m.awayTeamName }}
-              </div>
-              <hr class="my-2" />
-              @if (predictionFor(m.id); as p) {
-                <small class="text-success"
-                  ><app-icon name="check" [size]="14" />
-                  {{ 'dashboard.yourPrediction' | translate }}: {{ p.predictedHomeScore }} ×
-                  {{ p.predictedAwayScore }}</small
-                >
-              } @else {
-                <small class="text-warning-emphasis"
-                  ><app-icon name="triangle-alert" [size]="14" />
-                  {{ 'dashboard.missingYours' | translate }}</small
-                >
-              }
+        <div class="list-row">
+          <div class="flex-grow-1" style="min-width: 0">
+            <div class="fw-semibold">
+              {{ m.homeTeamName }} <span class="text-muted">×</span> {{ m.awayTeamName }}
+            </div>
+            <div class="small text-muted">
+              {{ m.startsAt | localDate: 'EEE, dd/MM HH:mm' }} ·
+              {{ competitionLabel(m.competition) }}
             </div>
           </div>
+          @if (predictionFor(m.id); as p) {
+            <span class="score-pill num"
+              >{{ p.predictedHomeScore }} × {{ p.predictedAwayScore }}</span
+            >
+          } @else {
+            <span class="badge text-bg-warning">{{ 'dashboard.missingYours' | translate }}</span>
+          }
         </div>
       }
     </div>
