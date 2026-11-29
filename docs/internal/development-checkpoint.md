@@ -117,10 +117,29 @@ overall standings update.
   in `index.html`, dark token overrides + a navbar sun/moon toggle.
 - **Lucide icons** via `<app-icon name="…">` (registered in `app.config.ts`) replacing emoji across the
   **whole UI** — shell, state components, dashboards, participant **and** admin screens (`.icon-tile`
-  accent flows to the icon via `currentColor`). Only brand `⚽` logos, WhatsApp message content
+  accent flows to the icon via `currentColor`). Only WhatsApp message content
   (`*-message.util.ts`) and a `<select>` `✓` remain as text by design.
 - **Predictions local draft**: edits persist to `localStorage` (per round) and restore on return; a
   sticky status bar shows remaining/all-filled + an unsaved badge; draft cleared on successful save.
+
+**Design refresh (2026-11-29, #87–#90)**
+- **Foundation:** one accent (brand green replaces the blue), flat surfaces, soft badges and alerts,
+  a three-step radius scale and a seven-step type scale, `<app-brand-mark>` SVG instead of the emoji
+  logo; new global `.list-card` / `.list-row`, `.stat-strip` and `.tab-strip` patterns.
+- **Shell and menus:** light top bar, phone back arrow inside the bar, version in the account menu,
+  `theme-color` following the theme; admin menu in four areas (Panel · Rounds · Participants ·
+  Settings, the latter a new `/admin/settings` page) with requests and OCR aliases under
+  Participants; breadcrumbs through `app-page-header` `crumbs`; translated browser tab titles.
+- **Participant screens:** home without the gradient hero (round card, one summary strip, lists),
+  rounds and standings as lists, predictions grouped by day with one notice block, results with a
+  summary strip and outcome icons.
+- **Admin screens:** round page in `?tab=` tabs (Summary · Matches · Predictions · Messages) backed
+  by `round-detail.store.ts`, with a "more actions" menu; list-first seasons / participants /
+  matches; per-participant actions menu.
+- **Fixed along the way:** the score field accepted letters; a network error on the mirror read as
+  "not released yet"; standings with exactly three players showed a "no match" message; a failed
+  group load read as "no groups"; the audit filter used an unregistered icon; `round-message.e2e.ts`
+  was flaky because it left two panels unmocked.
 
 **OCR + admin flow smoothing (this session)**
 - **OCR review**: image preview beside the candidates (sticky on desktop), client-side file guard

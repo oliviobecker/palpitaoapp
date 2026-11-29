@@ -146,10 +146,29 @@ change. See `frontend/README.md`.
 
 UX conventions (mirror existing patterns rather than inventing new ones):
 
+- **Visual language:** flat and quiet. **One accent** — the brand green (`--bs-primary`) is the
+  action, link, focus and selection colour; amber means "worth more / attention", red means live,
+  eliminated, destructive or error; everything else is neutral. No gradients, no shadow on resting
+  surfaces (`--shadow` is for floating layers only), sentence-case labels. Use the tokens in
+  `styles.scss` (`--radius-sm/--radius/--radius-lg`, `--fs-2xs…--fs-2xl`, `--accent-soft`,
+  `--inverse`) instead of literal colours, radii and font sizes. Badges are soft tints: the
+  Bootstrap `text-bg-*` classes are remapped globally, `badge-solid` is the loud exception.
+- **Lists and tabs:** a list is **one surface with divided rows** (`.list-card` + `.list-row`), not
+  a stack of cards; a row of numbers is a `.stat-strip`; tabs are the underlined `.tab-strip`
+  (`.tab-strip--sub` for a second level). Admin screens show the list first and open the form from
+  a header button.
+- **Navigation:** the participant has three tabs. The admin menu has four areas (Panel · Rounds ·
+  Participants · Settings); the active one comes from the URL (`adminAreaOf`), and a new admin page
+  must be placed in one of them. The round page is split into `?tab=` tabs (`round-detail.util.ts`);
+  link to the tab that holds what the user is going back to. Breadcrumbs go through
+  `app-page-header`'s `crumbs` (ancestors only, every item a link, no "Admin" root) and every
+  route sets a `title` i18n key (`TranslatedTitleStrategy`).
 - **Icons:** never use emoji as UI icons — use the `<app-icon name="…">` wrapper over Lucide. Icons
   must be registered in `provideLucideIcons(...)` in `app.config.ts` (a `Lucide*` import that isn't
-  in the provider list = an unused-import lint error). Emoji are reserved for the brand `⚽` logo and
-  **WhatsApp message content** in `shared/utils/*-message.util.ts` (that emoji is sent text, keep it).
+  in the provider list = an unused-import lint error; a name that isn't registered renders nothing
+  and logs a console error). The logo is the `<app-brand-mark>` SVG, not an emoji. Emoji are
+  reserved for **WhatsApp message content** in `shared/utils/*-message.util.ts` (that emoji is sent
+  text, keep it).
 - **Loading / empty / error:** use the shared `app-skeleton`/`app-skeleton-list`, `app-empty-state`,
   `app-error-state` (with `(retry)`), and `app-page-header`. Standard order: `loading → error → empty
   → content`. Animations honour `prefers-reduced-motion`.
