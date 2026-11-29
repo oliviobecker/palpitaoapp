@@ -16,9 +16,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Dashboard: live round countdown, prediction progress and a standings preview" width="32%">
-  <img src="docs/screenshots/predictions.png" alt="Predictions: per-match score entry with competition and multiplier badges" width="32%">
-  <img src="docs/screenshots/standings.png" alt="Standings: podium, points, absences, penalties and eliminations" width="32%">
+  <img src="docs/screenshots/dashboard.png" alt="Home: the open round with its deadline and progress, the season at a glance and a standings preview" width="32%">
+  <img src="docs/screenshots/predictions.png" alt="Predictions: matches grouped by day, score entry and multiplier badges" width="32%">
+  <img src="docs/screenshots/standings.png" alt="Standings: podium, points, the gap to the leader, absences and penalties" width="32%">
 </p>
 
 **FanPicks** (English) / **Palpitão** (Portuguese) runs prediction pools: an admin publishes a round of

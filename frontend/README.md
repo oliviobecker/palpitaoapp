@@ -67,8 +67,12 @@ src/app/
   the component (or in `shared/utils`) and gets a spec.
 - **Screens:** `loading → error → empty → content`, with the shared `app-skeleton-list`,
   `app-error-state` (`(retry)`), `app-empty-state` and `app-page-header`.
-- **Icons:** `<app-icon name="…">`, registered in `provideLucideIcons(...)` in `app.config.ts`. Emoji
-  only for the ⚽ logo and inside the WhatsApp messages the app generates.
+- **Icons:** `<app-icon name="…">`, registered in `provideLucideIcons(...)` in `app.config.ts`. The
+  logo is `<app-brand-mark>`; emoji only inside the WhatsApp messages the app generates.
+- **Look:** one accent (the brand green), flat surfaces, soft badges. Lists are one surface with
+  divided rows (`.list-card` / `.list-row`), numbers go in a `.stat-strip`, tabs are a
+  `.tab-strip`. Use the tokens in `styles.scss` rather than literal colours, radii or font sizes.
+- **Headers and titles:** `app-page-header` with `crumbs` (ancestors only) and a route `title` key.
 - **Styles:** component styles stay small (the `anyComponentStyle` budget is 4 kB); shared and
   heavy CSS, dark-mode tokens and keyframes live in `src/styles.scss`.
 - **i18n:** every string in both `pt-BR.json` and `en-US.json` — the key sets must stay identical.
