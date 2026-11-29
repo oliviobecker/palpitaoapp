@@ -26,6 +26,41 @@
 } @else if (error()) {
   <app-error-state (retry)="load()" />
 } @else {
+  <!-- What is waiting on the admin comes first; the counters are context. -->
+  <div class="section-label mb-2">{{ 'adminDash.needsYou' | translate }}</div>
+  @if (todos().length === 0) {
+    <div class="card mb-4">
+      <div class="card-body d-flex align-items-center gap-3">
+        <span class="icon-tile icon-tile--green"><app-icon name="circle-check" [size]="20" /></span>
+        <div>
+          <div class="fw-semibold">{{ 'adminDash.allClear' | translate }}</div>
+          <a class="small" routerLink="/admin/rounds/new">{{
+            'adminDash.createRound' | translate
+          }}</a>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="vstack gap-2 mb-4 todo-list">
+      @for (todo of todos(); track todo.link + todo.text) {
+        <a class="action-card" [routerLink]="todo.link">
+          <span class="icon-tile {{ todo.tile }}"><app-icon [name]="todo.icon" [size]="20" /></span>
+          <div class="action-card__title">
+            {{
+              todo.text
+                | translate
+                  : {
+                      count: todo.count,
+                      round: todo.round ? (todo.round.number | roundLabel: todo.round.part) : '',
+                    }
+            }}
+          </div>
+          <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
+        </a>
+      }
+    </div>
+  }
+
   <div class="section-label mb-2">{{ 'nav.rounds' | translate }}</div>
   <div class="row g-2 mb-3">
     @for (s of statCards(); track s.label) {
@@ -61,29 +96,7 @@
     </div>
   </div>
 
-  <!-- Every open round: a week played in parts can have 10.1 and 10.2 open together. -->
-  @for (open of openRounds(); track open.id) {
-    <a class="action-card mb-3" routerLink="/admin/rounds/{{ open.id }}">
-      <span class="icon-tile icon-tile--green"><app-icon name="play" [size]="20" /></span>
-      <div>
-        <div class="action-card__title">
-          {{ 'adminDash.openRound' | translate }}: {{ 'dashboard.round' | translate }}
-          {{ open.number | roundLabel: open.part }}
-        </div>
-      </div>
-      <span class="action-card__arrow"><app-icon name="arrow-right" [size]="18" /></span>
-    </a>
-  }
-
   <div class="section-label mb-2">{{ 'adminDash.shortcuts' | translate }}</div>
-
-  <a class="cta-hero mb-3" routerLink="/admin/seasons">
-    <span class="cta-hero__icon"><app-icon name="calendar-days" [size]="24" /></span>
-    <div>
-      <div class="cta-hero__title">{{ 'adminDash.createSeason' | translate }}</div>
-      <div class="cta-hero__sub">{{ 'adminDash.createSeasonSub' | translate }}</div>
-    </div>
-  </a>
 
   <div class="row g-2">
     @for (a of actionCards; track a.link) {
