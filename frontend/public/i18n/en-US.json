@@ -610,6 +610,8 @@
     "updated": "Round updated!",
     "groupMessage": "Message for the group",
     "copy": "Copy",
+    "copyTemplate": "Copy reply template only",
+    "copyTemplateHint": "The template runs from the title to the last match: send it as a separate message so everyone can copy it, fill it in and reply in a single screenshot.",
     "copied": "Message copied!",
     "copyFailed": "Could not copy. Select the text and copy manually."
   },

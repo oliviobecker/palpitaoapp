@@ -104,7 +104,7 @@ test.describe('Round group message', () => {
     await expect(page.getByText('Mensagem para o grupo')).toBeVisible();
     const pre = page.locator('pre');
     await expect(pre).toContainText('*Palpitão England 2025/2026*');
-    await expect(pre).toContainText('*Nome*, Rodada 41');
+    await expect(pre).toContainText('______, Rodada 41');
     await expect(pre).toContainText('*Premier League*');
     await expect(pre).toContainText('Arsenal x Chelsea (×2)');
     // The full names come from the API; the message prints them short.
@@ -118,11 +118,32 @@ test.describe('Round group message', () => {
     await expect(pre).toContainText('Palpites até');
     await expect(pre).toContainText('*REGRA FLÁVIO:* @Murilo Nery tem até 24 horas para palpitar');
 
-    await page.getByRole('button', { name: /Copiar/ }).click();
+    await page.getByRole('button', { name: 'Copiar', exact: true }).click();
     await expect(page.locator('.toast-body')).toHaveText('Mensagem copiada!');
 
     const clip = await page.evaluate(() => navigator.clipboard.readText());
-    expect(clip).toContain('*Nome*, Rodada 41');
+    expect(clip).toContain('______, Rodada 41');
     expect(clip).toContain('Arsenal x Chelsea (×2)');
+    expect(clip).toContain('Palpites até');
+  });
+
+  test('copies the reply template alone, without the notice', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await seedAuth(page, 'pt-BR');
+    await installApi(page, [
+      { method: 'GET', match: path('/rounds/r7'), respond: () => ({ json: roundWithMatches }) },
+    ]);
+
+    await page.goto('/admin/rounds/r7');
+
+    await page.getByRole('button', { name: 'Copiar só o modelo' }).click();
+    await expect(page.locator('.toast-body')).toHaveText('Mensagem copiada!');
+
+    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    // The template opens on the title; the Windows clipboard hands lines back as \r\n.
+    expect(clip).toMatch(/^\*Palpitão England 2025\/2026\*\r?\n______, Rodada 41/);
+    expect(clip).toContain('Bolton x Stockport (×2)');
+    expect(clip).not.toContain('Palpites até');
+    expect(clip).not.toContain('REGRA FLÁVIO');
   });
 });

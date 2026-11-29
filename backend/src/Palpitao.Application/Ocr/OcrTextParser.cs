@@ -65,7 +65,8 @@ public static partial class OcrTextParser
     [GeneratedRegex(@"[*_~""“”'‘’]")]
     private static partial Regex NameDecoration();
 
-    // The "Nome" placeholder the round message prints where the participant writes their name.
+    // The "Nome" placeholder older round messages printed where the participant writes their name.
+    // The current one prints a "______" blank instead, which NameDecoration already strips.
     [GeneratedRegex(@"^nome\b[\s,.;:\-–—]*", RegexOptions.IgnoreCase)]
     private static partial Regex TemplatePlaceholder();
 
