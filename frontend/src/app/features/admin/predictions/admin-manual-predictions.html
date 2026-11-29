@@ -1,13 +1,4 @@
-<div class="mb-3">
-  <div class="page-trail">
-    <a routerLink="/admin/rounds">{{ 'nav.rounds' | translate }}</a> ·
-    <a [routerLink]="['/admin/rounds', roundId]"
-      >{{ 'dashboard.round' | translate }} {{ round()?.number | roundLabel: round()?.part }}</a
-    >
-    · {{ 'manual.crumb' | translate }}
-  </div>
-  <h1 class="h4 fw-bold mb-0">{{ 'manual.title' | translate }}</h1>
-</div>
+<app-page-header [title]="'manual.title' | translate" [crumbs]="crumbs()" />
 
 @if (loading()) {
   <app-loading />

@@ -1,6 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { take } from 'rxjs';
 
 export const LANG_STORAGE_KEY = 'palpitao.lang';
 export type Lang = 'pt-BR' | 'en-US';
@@ -45,15 +44,6 @@ export class LanguageService {
     this.translate.use(lang);
     this.current.set(lang);
     document.documentElement.lang = lang;
-    // Keep the document title on the product name in the active language
-    // (Palpitão in pt-BR, FanPicks in en-US). Resolves once translations load.
-    this.translate
-      .get('app.name')
-      .pipe(take(1))
-      .subscribe((name: string) => {
-        if (name && name !== 'app.name') {
-          document.title = name;
-        }
-      });
+    // The tab title follows the language too: TranslatedTitleStrategy owns it.
   }
 }

@@ -5,11 +5,8 @@
 } @else if (round(); as r) {
   <app-page-header
     [title]="('dashboard.round' | translate) + ' ' + (r.number | roundLabel: r.part)"
+    [crumbs]="[{ label: 'nav.rounds', link: '/rounds' }]"
   >
-    <div trail class="page-trail">
-      <a routerLink="/rounds">{{ 'nav.rounds' | translate }}</a> ·
-      {{ 'dashboard.round' | translate }} {{ r.number | roundLabel: r.part }}
-    </div>
     @if (editable()) {
       <span
         class="badge"

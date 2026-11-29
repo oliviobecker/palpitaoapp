@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { installApi, path, seedAuth } from './support';
+import { ApiHandler, installApi, path, seedAuth } from './support';
 
 const roundWithMatches = {
   id: 'r7',
@@ -91,12 +91,39 @@ const roundWithMatches = {
   ],
 };
 
+/**
+ * The round page also loads its coverage and Flávio panels. Left unmocked they get `{}`,
+ * their templates throw on a missing list, and the broken change-detection pass can
+ * swallow the toast this spec waits for.
+ */
+const panelMocks: ApiHandler[] = [
+  {
+    method: 'GET',
+    match: path('/admin/rounds/r7/predictions/coverage'),
+    respond: () => ({
+      json: {
+        roundId: 'r7',
+        matchCount: 6,
+        totalParticipants: 0,
+        completeParticipants: 0,
+        missing: [],
+      },
+    }),
+  },
+  {
+    method: 'GET',
+    match: path('/admin/rounds/r7/flavio-overrides'),
+    respond: () => ({ json: { roundId: 'r7', applies: false, participants: [] } }),
+  },
+];
+
 test.describe('Round group message', () => {
   test('shows the copy-ready message and copies it', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await seedAuth(page, 'pt-BR');
     await installApi(page, [
       { method: 'GET', match: path('/rounds/r7'), respond: () => ({ json: roundWithMatches }) },
+      ...panelMocks,
     ]);
 
     await page.goto('/admin/rounds/r7');
@@ -132,6 +159,7 @@ test.describe('Round group message', () => {
     await seedAuth(page, 'pt-BR');
     await installApi(page, [
       { method: 'GET', match: path('/rounds/r7'), respond: () => ({ json: roundWithMatches }) },
+      ...panelMocks,
     ]);
 
     await page.goto('/admin/rounds/r7');

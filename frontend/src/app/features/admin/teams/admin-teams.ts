@@ -8,7 +8,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Competition } from '@core/models/enums';
 import { Team, TeamSyncResponse } from '@core/models';
@@ -26,7 +25,6 @@ import { TEAM_DIVISIONS, filterTeams, groupTeams, diffTotals } from './admin-tea
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin-teams',
   imports: [
-    RouterLink,
     TranslatePipe,
     CompetitionBadge,
     EmptyState,

@@ -64,8 +64,9 @@ test.describe('Multi-group login', () => {
     await page.getByText('Palpitão England').click();
     await expect(page).toHaveURL(/\/admin$/);
 
-    // The current group header chip is visible.
-    await expect(page.getByRole('button', { name: /Palpitão England/ })).toBeVisible();
+    // The current group is named in the account menu.
+    await page.getByRole('button', { name: 'Conta' }).click();
+    await expect(page.locator('.app-account-menu')).toContainText('Palpitão England');
 
     // A platform admin (role "Admin") sees the Super Admin badge in the header.
     await expect(page.getByText('Super Admin')).toBeVisible();

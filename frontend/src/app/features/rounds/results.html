@@ -1,9 +1,7 @@
-<div class="mb-3">
-  <div class="page-trail">
-    <a routerLink="/rounds">{{ 'nav.rounds' | translate }}</a> · {{ 'results.title' | translate }}
-  </div>
-  <h1 class="h4 fw-bold mb-0">{{ 'results.title' | translate }}</h1>
-</div>
+<app-page-header
+  [title]="'results.title' | translate"
+  [crumbs]="[{ label: 'nav.rounds', link: '/rounds' }]"
+/>
 
 @if (loading()) {
   <app-skeleton-list />

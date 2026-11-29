@@ -3,6 +3,9 @@ import { Injectable, signal } from '@angular/core';
 export const THEME_STORAGE_KEY = 'palpitao.theme';
 export type Theme = 'light' | 'dark';
 
+/** Top-bar colour per theme, mirrored by the inline script in index.html. */
+export const THEME_COLOR: Record<Theme, string> = { light: '#ffffff', dark: '#161f30' };
+
 /** The explicit user override, or null when none was chosen (follow the OS). */
 export function storedTheme(): Theme | null {
   const v = localStorage.getItem(THEME_STORAGE_KEY);
@@ -48,5 +51,7 @@ export class ThemeService {
   private apply(theme: Theme): void {
     this.current.set(theme);
     document.documentElement.setAttribute('data-bs-theme', theme);
+    // The browser chrome follows the top bar, which follows the theme.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
   }
 }

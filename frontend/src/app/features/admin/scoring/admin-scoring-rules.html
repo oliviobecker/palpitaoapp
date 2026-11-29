@@ -1,6 +1,8 @@
 <!-- Header -->
-<app-page-header [title]="'scoringRules.title' | translate">
-  <div trail class="page-trail">{{ 'adminDash.panel' | translate }} · Admin</div>
+<app-page-header
+  [title]="'scoringRules.title' | translate"
+  [crumbs]="[{ label: 'adminNav.settings', link: '/admin/settings' }]"
+>
   <div class="season-box">
     <div class="season-box__label">
       <span class="dot"></span> {{ 'scoringRules.season' | translate }}

@@ -84,6 +84,7 @@
     "noMemberships": "Você não tem solicitações de grupo. Cadastre-se em um grupo ou fale com o administrador."
   },
   "common": {
+    "breadcrumb": "Trilha de navegação",
     "save": "Salvar",
     "cancel": "Cancelar",
     "confirm": "Confirmar",
@@ -238,6 +239,7 @@
     "continueProgress": "Continuar palpites ({{done}}/{{total}})"
   },
   "predictions": {
+    "title": "Palpites",
     "round": "Rodada",
     "closesIn": "Fecha em",
     "progress": "Progresso dos palpites",
@@ -352,7 +354,6 @@
   },
   "adminDash": {
     "title": "Administração",
-    "panel": "Painel",
     "activeSeason": "Temporada ativa",
     "none": "Nenhuma",
     "drafts": "Rascunhos",
@@ -369,30 +370,8 @@
     "todoDraft": "Rodada {{round}} em rascunho — falta publicar",
     "todoNoSeason": "Nenhuma temporada ativa — crie uma para começar",
     "allClear": "Tudo em dia",
-    "open": "Abrir",
-    "shortcuts": "Atalhos",
     "createRound": "Criar rodada",
-    "createRoundSub": "Monte uma nova rodada de palpites",
-    "registerResult": "Cadastrar resultado",
-    "registerResultSub": "Lança placares finais",
-    "seasons": "Temporadas",
-    "seasonsSub": "Gerir campeonatos",
-    "participants": "Participantes",
-    "participantsSub": "Jogadores da temporada",
-    "teams": "Catálogo de times",
-    "teamsSub": "Revise divisões e sincronize elencos",
-    "aliases": "Apelidos do OCR",
-    "aliasesSub": "Nomes que a importação por imagem já sabe reconhecer",
-    "scoringRules": "Regras de pontuação",
-    "scoringRulesSub": "Multiplicadores e categorias",
-    "registrationRequests": "Solicitações de cadastro",
-    "registrationRequestsSub": "Aprovar novos jogadores",
-    "standings": "Classificação",
-    "standingsSub": "Ranking geral",
-    "audit": "Auditoria",
-    "auditSub": "Histórico de ações",
-    "groupSettings": "Configurações do grupo",
-    "groupSettingsSub": "Visibilidade de palpites e mais"
+    "summary": "Resumo"
   },
   "audit": {
     "scoringTitle": "Auditoria de pontos"
@@ -560,7 +539,6 @@
   },
   "roundDetail": {
     "title": "Detalhe da rodada",
-    "crumb": "Detalhe",
     "number": "Número",
     "name": "Nome",
     "save": "Salvar",
@@ -785,14 +763,12 @@
   },
   "adminNav": {
     "panel": "Painel",
-    "seasons": "Temporadas",
     "rounds": "Rodadas",
-    "scoring": "Pontuação",
-    "teams": "Times",
     "participants": "Participantes",
     "aliases": "Apelidos",
     "requests": "Solicitações",
-    "audit": "Auditoria"
+    "settings": "Ajustes",
+    "list": "Lista"
   },
   "adminTeams": {
     "title": "Catálogo de times",
@@ -820,7 +796,6 @@
   },
   "manual": {
     "title": "Registrar palpites",
-    "crumb": "Registrar",
     "participant": "Participante",
     "selectParticipant": "Selecione o participante...",
     "hasPredictions": "Este participante já possui palpites.",
@@ -844,7 +819,6 @@
   },
   "ocr": {
     "title": "Importar palpites por imagem",
-    "crumb": "Importar",
     "subtitle": "Envie uma foto da tabela de palpites e deixe o OCR preencher os placares.",
     "imageLabel": "Imagem dos palpites",
     "dropClick": "Clique para enviar",
@@ -930,7 +904,6 @@
   },
   "ocrHistory": {
     "title": "Histórico de importações",
-    "crumb": "Histórico de importações",
     "subtitle": "Imagens importadas nesta rodada, da mais recente para a mais antiga.",
     "empty": "Nenhuma imagem foi importada nesta rodada ainda.",
     "uploadedBy": "Enviada por",
@@ -989,7 +962,6 @@
   },
   "group": {
     "switch": "Trocar grupo",
-    "switchTo": "Trocar grupo (atual: {{name}})",
     "current": "Grupo atual",
     "noApprovedAccess": "Você ainda não tem acesso aprovado a nenhum grupo. Aguarde a aprovação do administrador do grupo.",
     "noAccess": "Você não tem acesso a este grupo."
@@ -1070,5 +1042,17 @@
     "save": "Salvar",
     "recalculated": "Dispensa atualizada e temporada recalculada.",
     "saved": "Dispensa atualizada."
+  },
+  "adminSettings": {
+    "title": "Ajustes",
+    "subtitle": "Configurações da temporada e do grupo.",
+    "seasons": "Temporadas",
+    "seasonsSub": "Criar, ativar e configurar campeonatos",
+    "scoring": "Regras de pontuação",
+    "scoringSub": "Pontos, multiplicadores e times clássicos",
+    "teams": "Catálogo de times",
+    "teamsSub": "Revisar divisões e sincronizar elencos",
+    "audit": "Auditoria",
+    "auditSub": "Histórico de ações dos administradores"
   }
 }

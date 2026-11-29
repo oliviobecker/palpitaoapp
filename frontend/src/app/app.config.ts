@@ -3,7 +3,7 @@ import localeEn from '@angular/common/locales/en';
 import localePt from '@angular/common/locales/pt';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { TitleStrategy, provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import {
@@ -78,6 +78,7 @@ import { groupInterceptor } from '@core/interceptors/group.interceptor';
 import { languageInterceptor } from '@core/interceptors/language.interceptor';
 import { loadingInterceptor } from '@core/interceptors/loading.interceptor';
 import { LANG_STORAGE_KEY, pickLanguage } from '@core/i18n/language.service';
+import { TranslatedTitleStrategy } from '@core/i18n/translated-title.strategy';
 
 registerLocaleData(localePt);
 registerLocaleData(localeEn);
@@ -92,6 +93,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
+    // Route titles are i18n keys: "<page> · <brand>", re-applied on a language switch.
+    { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
     provideHttpClient(
       withInterceptors([
         authInterceptor,

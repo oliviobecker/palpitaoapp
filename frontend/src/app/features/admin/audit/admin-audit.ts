@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuditFilter, AuditLog } from '@core/models';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
@@ -26,7 +25,6 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
   imports: [
     FormsModule,
     LocalDatePipe,
-    RouterLink,
     TranslatePipe,
     EmptyState,
     ErrorState,
@@ -35,16 +33,15 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
     SkeletonList,
   ],
   template: `
-    <app-page-header [title]="'adminAudit.title' | translate">
-      <div trail class="page-trail">
-        <a routerLink="/admin">Admin</a> · {{ 'adminAudit.title' | translate }}
-      </div>
-    </app-page-header>
+    <app-page-header
+      [title]="'adminAudit.title' | translate"
+      [crumbs]="[{ label: 'adminNav.settings', link: '/admin/settings' }]"
+    />
 
     <div class="card mb-3">
       <div class="card-body p-4 vstack gap-3">
         <div class="input-group input-group-lg">
-          <span class="input-group-text"><app-icon name="folder" [size]="16" /></span>
+          <span class="input-group-text"><app-icon name="scroll-text" [size]="16" /></span>
           <select class="form-select" [(ngModel)]="entityName">
             <option value="">{{ 'adminAudit.allEntities' | translate }}</option>
             @for (e of entities; track e) {

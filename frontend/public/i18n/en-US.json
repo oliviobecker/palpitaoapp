@@ -84,6 +84,7 @@
     "noMemberships": "You have no group requests. Sign up for a group or contact the administrator."
   },
   "common": {
+    "breadcrumb": "Breadcrumb",
     "save": "Save",
     "cancel": "Cancel",
     "confirm": "Confirm",
@@ -238,6 +239,7 @@
     "continueProgress": "Continue predictions ({{done}}/{{total}})"
   },
   "predictions": {
+    "title": "Predictions",
     "round": "Round",
     "closesIn": "Closes in",
     "progress": "Predictions progress",
@@ -352,7 +354,6 @@
   },
   "adminDash": {
     "title": "Administration",
-    "panel": "Panel",
     "activeSeason": "Active season",
     "none": "None",
     "drafts": "Drafts",
@@ -369,30 +370,8 @@
     "todoDraft": "Round {{round}} is a draft — publish it",
     "todoNoSeason": "No active season — create one to get started",
     "allClear": "All caught up",
-    "open": "Open",
-    "shortcuts": "Shortcuts",
     "createRound": "Create round",
-    "createRoundSub": "Build a new predictions round",
-    "registerResult": "Register result",
-    "registerResultSub": "Enter final scores",
-    "seasons": "Seasons",
-    "seasonsSub": "Manage competitions",
-    "participants": "Participants",
-    "participantsSub": "Season players",
-    "teams": "Team catalogue",
-    "teamsSub": "Review divisions and sync rosters",
-    "aliases": "OCR aliases",
-    "aliasesSub": "Names the image import already knows how to read",
-    "scoringRules": "Scoring rules",
-    "scoringRulesSub": "Multipliers and categories",
-    "registrationRequests": "Registration requests",
-    "registrationRequestsSub": "Approve new players",
-    "standings": "Standings",
-    "standingsSub": "Overall ranking",
-    "audit": "Audit",
-    "auditSub": "Action history",
-    "groupSettings": "Group settings",
-    "groupSettingsSub": "Prediction visibility and more"
+    "summary": "Summary"
   },
   "audit": {
     "scoringTitle": "Points audit"
@@ -560,7 +539,6 @@
   },
   "roundDetail": {
     "title": "Round detail",
-    "crumb": "Details",
     "number": "Number",
     "name": "Name",
     "save": "Save",
@@ -785,14 +763,12 @@
   },
   "adminNav": {
     "panel": "Panel",
-    "seasons": "Seasons",
     "rounds": "Rounds",
-    "scoring": "Scoring",
-    "teams": "Teams",
     "participants": "Participants",
     "aliases": "Aliases",
     "requests": "Requests",
-    "audit": "Audit"
+    "settings": "Settings",
+    "list": "List"
   },
   "adminTeams": {
     "title": "Team catalogue",
@@ -820,7 +796,6 @@
   },
   "manual": {
     "title": "Register predictions",
-    "crumb": "Register",
     "participant": "Participant",
     "selectParticipant": "Select the participant...",
     "hasPredictions": "This participant already has predictions.",
@@ -844,7 +819,6 @@
   },
   "ocr": {
     "title": "Import predictions from image",
-    "crumb": "Import",
     "subtitle": "Upload a photo of the predictions table and let OCR fill in the scores.",
     "imageLabel": "Predictions image",
     "dropClick": "Click to upload",
@@ -930,7 +904,6 @@
   },
   "ocrHistory": {
     "title": "Import history",
-    "crumb": "Import history",
     "subtitle": "Images imported for this round, newest first.",
     "empty": "No image has been imported for this round yet.",
     "uploadedBy": "Sent by",
@@ -989,7 +962,6 @@
   },
   "group": {
     "switch": "Switch group",
-    "switchTo": "Switch group (current: {{name}})",
     "current": "Current group",
     "noApprovedAccess": "You do not have approved access to any group yet. Please wait for the group administrator approval.",
     "noAccess": "You do not have access to this group."
@@ -1070,5 +1042,17 @@
     "save": "Save",
     "recalculated": "Exemption updated and season recalculated.",
     "saved": "Exemption updated."
+  },
+  "adminSettings": {
+    "title": "Settings",
+    "subtitle": "Season and group configuration.",
+    "seasons": "Seasons",
+    "seasonsSub": "Create, activate and configure competitions",
+    "scoring": "Scoring rules",
+    "scoringSub": "Points, multipliers and classic teams",
+    "teams": "Team catalogue",
+    "teamsSub": "Review divisions and sync rosters",
+    "audit": "Audit",
+    "auditSub": "History of admin actions"
   }
 }

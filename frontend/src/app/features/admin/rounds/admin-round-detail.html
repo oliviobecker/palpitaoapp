@@ -1,9 +1,7 @@
-<app-page-header [title]="'roundDetail.title' | translate">
-  <div trail class="page-trail">
-    <a routerLink="/admin">Admin</a> ·
-    <a routerLink="/admin/rounds">{{ 'nav.rounds' | translate }}</a> ·
-    {{ 'roundDetail.crumb' | translate }}
-  </div>
+<app-page-header
+  [title]="'roundDetail.title' | translate"
+  [crumbs]="[{ label: 'nav.rounds', link: '/admin/rounds' }]"
+>
   @if (round(); as r) {
     @if (r.allowParticipantsToSubmitPredictions === false) {
       <span class="badge text-bg-secondary align-self-center">{{

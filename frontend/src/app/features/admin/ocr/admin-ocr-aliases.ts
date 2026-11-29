@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
 import { OcrParticipantAlias, Participant } from '@core/models';
@@ -31,7 +30,6 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
   imports: [
     LocalDatePipe,
     FormsModule,
-    RouterLink,
     TranslatePipe,
     EmptyState,
     ErrorState,
