@@ -47,7 +47,10 @@
         <div class="card">
           <div class="card-body" [formGroup]="group(i)">
             <div class="d-flex align-items-center gap-2 mb-3">
-              <app-competition-badge [competition]="m.competition" />
+              <app-competition-badge
+                [competition]="m.competition"
+                [matchday]="m.competitionMatchday"
+              />
               <small class="text-muted">{{ m.homeTeamName }} x {{ m.awayTeamName }}</small>
             </div>
             <div class="d-flex align-items-center gap-2">

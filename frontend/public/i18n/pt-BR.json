@@ -161,6 +161,11 @@
     "WorldCupThirdPlace": "Decisão de 3º lugar",
     "WorldCupFinal": "Final"
   },
+  "matchday": {
+    "league": "Rodada {{n}}",
+    "cup": "{{n}}ª fase",
+    "summary": "Rodadas da competição"
+  },
   "category": {
     "ColumnOnly": "Coluna",
     "Traditional": "Tradicional",
@@ -510,6 +515,8 @@
     "clear": "Limpar seleção",
     "allCompetitions": "Todas as competições",
     "filterByCompetition": "Filtrar por competição",
+    "allMatchdays": "Todas as rodadas",
+    "filterByMatchday": "Filtrar pela rodada da competição",
     "searchTeam": "Buscar time...",
     "classic": "Clássico",
     "alreadyAdded": "Já adicionado",
@@ -657,6 +664,12 @@
     "datetime": "Data e hora",
     "manualMultiplier": "Multiplicador (opcional)",
     "multiplierPlaceholder": "ex.: 2",
+    "matchday": "Rodada da competição (opcional)",
+    "matchdayPlaceholder": "ex.: 15",
+    "setMatchday": "Rodada da competição",
+    "setMatchdayPrompt": "De que rodada da competição é {{home}} x {{away}}? Deixe em branco para tirar.",
+    "matchdayInvalid": "Informe um número de 1 a 99.",
+    "matchdaySaved": "Rodada da competição salva.",
     "justification": "Justificativa do override",
     "leagueOneWarning": "⚠️ Já existe um jogo da League One. É preciso multiplicador manual com justificativa.",
     "save": "Salvar jogo",

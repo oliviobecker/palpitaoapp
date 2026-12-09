@@ -46,6 +46,12 @@ describe('MatchList', () => {
     expect(text).not.toContain(' - ');
   });
 
+  it('names the competition round beside the competition when it is known', () => {
+    expect(render(match({ competitionMatchday: 15 }))).toContain('matchday.league');
+    TestBed.resetTestingModule();
+    expect(render(match())).not.toContain('matchday.');
+  });
+
   it('tolerates a match from an API response that carries no status', () => {
     const text = render(match());
 

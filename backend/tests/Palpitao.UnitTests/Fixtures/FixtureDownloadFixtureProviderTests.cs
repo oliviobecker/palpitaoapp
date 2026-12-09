@@ -57,6 +57,7 @@ public class FixtureDownloadFixtureProviderTests
         Assert.Equal("Bournemouth", first.AwayTeamName);
         Assert.Equal("FixtureDownload", first.Source);
         Assert.Equal(new DateTime(2025, 8, 15, 19, 0, 0, DateTimeKind.Utc), first.StartsAt);
+        Assert.Equal(1, first.CompetitionMatchday); // the feed's RoundNumber
     }
 
     [Fact]

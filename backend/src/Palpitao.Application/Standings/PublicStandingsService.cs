@@ -248,6 +248,7 @@ public class PublicStandingsService : IPublicStandingsService
                     RoundMatchId = m.Id,
                     Competition = m.Competition,
                     Phase = m.Phase,
+                    CompetitionMatchday = m.CompetitionMatchday,
                     HomeTeamName = m.HomeTeam?.Name ?? string.Empty,
                     AwayTeamName = m.AwayTeam?.Name ?? string.Empty,
                     HomeScore = m.HomeScore,

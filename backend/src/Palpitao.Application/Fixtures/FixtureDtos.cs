@@ -34,6 +34,9 @@ public class FixtureCandidateDto
     public string ExternalId { get; set; } = string.Empty;
     public Competition Competition { get; set; }
     public MatchPhase Phase { get; set; } = MatchPhase.Regular;
+
+    /// <summary>The competition's own round ("Matchday 15" → 15), when the provider says.</summary>
+    public int? CompetitionMatchday { get; set; }
     public string HomeTeamName { get; set; } = string.Empty;
     public string AwayTeamName { get; set; } = string.Empty;
     public DateTime StartsAt { get; set; }
@@ -59,6 +62,9 @@ public class ImportFixtureItem
     public Competition Competition { get; set; }
 
     public MatchPhase Phase { get; set; } = MatchPhase.Regular;
+
+    /// <summary>The competition's own round, echoed back from the candidate.</summary>
+    public int? CompetitionMatchday { get; set; }
 
     public string HomeTeamName { get; set; } = string.Empty;
 

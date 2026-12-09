@@ -21,5 +21,9 @@ public class ImportFixtureItemValidator : AbstractValidator<ImportFixtureItem>
         RuleFor(x => x.ExternalId).NotEmpty().WithMessage("validation.externalId.required");
         RuleFor(x => x.HomeTeamName).NotEmpty().WithMessage("validation.homeTeam.required");
         RuleFor(x => x.AwayTeamName).NotEmpty().WithMessage("validation.awayTeam.required");
+        RuleFor(x => x.CompetitionMatchday)
+            .InclusiveBetween(CompetitionMatchdayParser.Min, CompetitionMatchdayParser.Max)
+            .When(x => x.CompetitionMatchday is not null)
+            .WithMessage("validation.competitionMatchday.range");
     }
 }

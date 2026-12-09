@@ -39,6 +39,7 @@ import {
   competitionLabel,
   computeMultiplier,
   isClassic,
+  matchdayKey,
   phaseLabel,
 } from '@shared/utils/match.util';
 import { shortTeamName } from '@shared/utils/team-name.util';
@@ -80,6 +81,7 @@ export class Predictions implements OnInit, OnDestroy, HasUnsavedChanges {
   protected readonly classic = (m: RoundMatch) => isClassic(m, this.scoringConfig());
   protected readonly phaseLabel = phaseLabel;
   protected readonly competitionLabel = competitionLabel;
+  protected readonly matchdayKey = matchdayKey;
 
   protected readonly loading = signal(true);
   protected readonly round = signal<Round | null>(null);

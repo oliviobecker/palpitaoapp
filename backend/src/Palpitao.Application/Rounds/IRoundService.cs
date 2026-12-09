@@ -19,5 +19,8 @@ public interface IRoundService
 
     Task<MatchDto> AddMatchAsync(Guid roundId, CreateMatchRequest request, Guid actingUserId, CancellationToken ct);
     Task<MatchDto> UpdateMatchAsync(Guid matchId, UpdateMatchRequest request, Guid actingUserId, CancellationToken ct);
+
+    Task<MatchDto> SetCompetitionMatchdayAsync(
+        Guid matchId, SetCompetitionMatchdayRequest request, Guid actingUserId, CancellationToken ct);
     Task DeleteMatchAsync(Guid matchId, string? overrideLockJustification, Guid actingUserId, CancellationToken ct);
 }

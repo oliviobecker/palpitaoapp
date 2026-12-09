@@ -1,4 +1,5 @@
 using FluentValidation;
+using Palpitao.Application.Fixtures;
 
 namespace Palpitao.Application.Rounds;
 
@@ -29,7 +30,20 @@ public class MatchRequestValidator<T> : AbstractValidator<T> where T : CreateMat
         RuleFor(x => x.HomeTeamId).NotEmpty().WithMessage("validation.homeTeam.required");
         RuleFor(x => x.AwayTeamId).NotEmpty().WithMessage("validation.awayTeam.required");
         RuleFor(x => x.StartsAt).NotNull().WithMessage("validation.startsAt.required");
+        RuleFor(x => x.CompetitionMatchday)
+            .InclusiveBetween(CompetitionMatchdayParser.Min, CompetitionMatchdayParser.Max)
+            .When(x => x.CompetitionMatchday is not null)
+            .WithMessage("validation.competitionMatchday.range");
     }
+}
+
+public class SetCompetitionMatchdayRequestValidator : AbstractValidator<SetCompetitionMatchdayRequest>
+{
+    public SetCompetitionMatchdayRequestValidator()
+        => RuleFor(x => x.CompetitionMatchday)
+            .InclusiveBetween(CompetitionMatchdayParser.Min, CompetitionMatchdayParser.Max)
+            .When(x => x.CompetitionMatchday is not null)
+            .WithMessage("validation.competitionMatchday.range");
 }
 
 public class CreateMatchRequestValidator : MatchRequestValidator<CreateMatchRequest> { }

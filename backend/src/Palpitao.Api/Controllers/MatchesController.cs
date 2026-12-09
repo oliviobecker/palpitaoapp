@@ -25,6 +25,12 @@ public class MatchesController : ControllerBase
     public async Task<ActionResult<MatchDto>> Update(Guid id, UpdateMatchRequest request, CancellationToken ct)
         => Ok(await _rounds.UpdateMatchAsync(id, request, User.GetUserId(), ct));
 
+    /// <summary>Sets only the competition's own round; allowed in any round status.</summary>
+    [HttpPut("{id:guid}/competition-matchday")]
+    public async Task<ActionResult<MatchDto>> SetCompetitionMatchday(
+        Guid id, SetCompetitionMatchdayRequest request, CancellationToken ct)
+        => Ok(await _rounds.SetCompetitionMatchdayAsync(id, request, User.GetUserId(), ct));
+
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(Guid id, [FromQuery] string? justification, CancellationToken ct)

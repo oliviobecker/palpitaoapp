@@ -79,6 +79,7 @@ public class ApiFootballFixtureProviderTests
         Assert.Equal("API-Football", fixture.Source);
         Assert.Equal("apifootball-1035038", fixture.ExternalId);
         Assert.Equal(new DateTime(2026, 8, 15, 13, 30, 0, DateTimeKind.Utc), fixture.StartsAt);
+        Assert.Equal(1, fixture.CompetitionMatchday); // "Regular Season - 1"
     }
 
     [Fact]
@@ -115,7 +116,9 @@ public class ApiFootballFixtureProviderTests
             new[] { Competition.FACup },
             Ct);
 
-        Assert.Equal(MatchPhase.FACupSemiFinal, Assert.Single(result).Phase);
+        var semi = Assert.Single(result);
+        Assert.Equal(MatchPhase.FACupSemiFinal, semi.Phase);
+        Assert.Null(semi.CompetitionMatchday); // a stage, not a numbered round
     }
 
     [Fact]

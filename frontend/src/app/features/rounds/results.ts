@@ -23,7 +23,7 @@ import {
 import { ScoringConfigService } from '@core/services/scoring-config.service';
 import { RoundsService } from '@core/services/rounds.service';
 import { PredictionsService } from '@core/services/predictions.service';
-import { competitionLabel, phaseLabel } from '@shared/utils/match.util';
+import { competitionLabel, matchdayKey, phaseLabel } from '@shared/utils/match.util';
 import { roundLabel } from '@shared/utils/round-name.util';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ErrorState } from '@shared/components/error-state/error-state';
@@ -109,6 +109,7 @@ export class Results implements OnInit {
   protected readonly matches = computed<RoundResultMatch[]>(() => this.results()?.matches ?? []);
   protected readonly phaseLabel = phaseLabel;
   protected readonly competitionLabel = competitionLabel;
+  protected readonly matchdayKey = matchdayKey;
   /** "12" or "10.2": known once the round itself arrives (it follows the results). */
   protected readonly roundNo = signal('');
   /** The season's base points, for the "how it's scored" note (hidden when unavailable). */

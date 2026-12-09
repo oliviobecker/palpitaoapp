@@ -205,6 +205,91 @@ export function phaseLabel(phase: MatchPhase): string {
   }
 }
 
+/**
+ * The i18n key that names a match's round of its own competition — not the pool's round. A
+ * cup counts rounds ("3ª fase"), a league matchdays ("Rodada 15"). Read with `{ n }`:
+ * `{{ matchdayKey(m.competition) | translate: { n: m.competitionMatchday } }}`.
+ */
+export function matchdayKey(competition: Competition): string {
+  return competition === Competition.FACup ? 'matchday.cup' : 'matchday.league';
+}
+
+/** Anything that carries a competition and, maybe, the round of it. */
+export interface MatchdayCarrier {
+  competition: Competition;
+  competitionMatchday?: number | null;
+}
+
+/** One competition and the distinct rounds of it a set of matches belongs to, ascending. */
+export interface CompetitionMatchdays {
+  competition: Competition;
+  matchdays: number[];
+}
+
+/** The order competitions are listed in wherever the app groups matches by competition. */
+export const COMPETITION_ORDER: readonly Competition[] = [
+  Competition.PremierLeague,
+  Competition.Championship,
+  Competition.FACup,
+  Competition.LeagueOne,
+  Competition.FifaWorldCup,
+];
+
+/**
+ * Which rounds of which competitions a set of matches comes from — "Premier League 15,
+ * Championship 21" — in {@link COMPETITION_ORDER}. Matches without a known round are left
+ * out, and so is a competition none of whose matches has one.
+ */
+export function competitionMatchdays(matches: readonly MatchdayCarrier[]): CompetitionMatchdays[] {
+  const byCompetition = new Map<Competition, Set<number>>();
+  for (const m of matches) {
+    if (m.competitionMatchday == null) continue;
+    const set = byCompetition.get(m.competition) ?? new Set<number>();
+    set.add(m.competitionMatchday);
+    byCompetition.set(m.competition, set);
+  }
+  return COMPETITION_ORDER.filter((c) => byCompetition.has(c)).map((competition) => ({
+    competition,
+    matchdays: [...byCompetition.get(competition)!].sort((a, b) => a - b),
+  }));
+}
+
+/** How {@link formatCompetitionMatchdays} words its parts. */
+export interface MatchdayWording {
+  /** A cup round on its own: 3 → "3ª fase". */
+  cupRound: (n: number) => string;
+  /** Several items as one phrase: ["15", "16"] → "15 e 16". */
+  list: (items: string[]) => string;
+  /** A competition's name; defaults to {@link competitionLabel}. */
+  label?: (competition: Competition) => string;
+}
+
+/**
+ * "Premier League 15 · Championship 21 e 22 · FA Cup 3ª fase": a league reads as its bare
+ * matchday numbers (the name already says it is a league), a cup as its worded rounds.
+ * Empty when no match has a known round.
+ */
+export function formatCompetitionMatchdays(
+  matches: readonly MatchdayCarrier[],
+  wording: MatchdayWording,
+): string {
+  const label = wording.label ?? competitionLabel;
+  return competitionMatchdays(matches)
+    .map(({ competition, matchdays }) => {
+      const items =
+        competition === Competition.FACup
+          ? matchdays.map(wording.cupRound)
+          : matchdays.map((n) => `${n}`);
+      return `${label(competition)} ${wording.list(items)}`;
+    })
+    .join(' · ');
+}
+
+/** A conjunction list in a locale: ["15", "16", "17"] → "15, 16 e 17" in pt-BR. */
+export function listInLocale(items: string[], locale: string): string {
+  return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(items);
+}
+
 /** Display name of a competition (proper nouns: the same in every language). */
 export function competitionLabel(competition: Competition): string {
   switch (competition) {

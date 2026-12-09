@@ -41,16 +41,38 @@
             </div>
           </app-form-field>
 
-          <app-form-field [label]="'adminMatches.phase' | translate" forId="m-phase">
-            <div class="input-group input-group-lg">
-              <span class="input-group-text"><app-icon name="shuffle" [size]="16" /></span>
-              <select id="m-phase" class="form-select" formControlName="phase">
-                @for (p of phases(); track p) {
-                  <option [value]="p">{{ 'phase.' + p | translate }}</option>
-                }
-              </select>
+          <div class="row g-3">
+            <div class="col-md-8">
+              <app-form-field [label]="'adminMatches.phase' | translate" forId="m-phase">
+                <div class="input-group input-group-lg">
+                  <span class="input-group-text"><app-icon name="shuffle" [size]="16" /></span>
+                  <select id="m-phase" class="form-select" formControlName="phase">
+                    @for (p of phases(); track p) {
+                      <option [value]="p">{{ 'phase.' + p | translate }}</option>
+                    }
+                  </select>
+                </div>
+              </app-form-field>
             </div>
-          </app-form-field>
+            <div class="col-md-4">
+              <app-form-field
+                [label]="'adminMatches.matchday' | translate"
+                forId="m-matchday"
+                [control]="form.controls.competitionMatchday"
+                [errors]="{ default: 'adminMatches.matchdayInvalid' | translate }"
+              >
+                <input
+                  id="m-matchday"
+                  type="number"
+                  min="1"
+                  max="99"
+                  class="form-control form-control-lg"
+                  formControlName="competitionMatchday"
+                  [placeholder]="'adminMatches.matchdayPlaceholder' | translate"
+                />
+              </app-form-field>
+            </div>
+          </div>
 
           <div class="d-flex align-items-end gap-2">
             <app-form-field
@@ -255,15 +277,20 @@
     </div>
   }
 
-  <h2 class="h6 fw-bold mb-2">
-    {{ 'adminMatches.games' | translate }}
-    <span class="badge badge-soft ms-1">{{ r.matches.length }}</span>
-  </h2>
+  <div class="mb-2">
+    <h2 class="h6 fw-bold mb-0">
+      {{ 'adminMatches.games' | translate }}
+      <span class="badge badge-soft ms-1">{{ r.matches.length }}</span>
+    </h2>
+    <app-matchday-summary [matches]="r.matches" />
+  </div>
   <app-match-list
     [matches]="r.matches"
     [config]="scoringConfig()"
     [editable]="editable()"
+    [matchdayEditable]="!editable()"
     (edit)="edit($event)"
     (remove)="remove($event)"
+    (editMatchday)="editMatchday($event)"
   />
 }

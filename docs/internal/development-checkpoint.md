@@ -554,6 +554,18 @@ and `verify.sql` asserts the result (`reset-scoring.sql` undoes the scoring).
 
 ## 9. Files changed this session (highlights)
 
+**Competition matchday on matches (branch `claude/rodada-numero-listagem-b2f1e6`).** Backend:
+`RoundMatch.CompetitionMatchday` (`int?`, migration `20261209213739_AddRoundMatchCompetitionMatchday`),
+pure `Fixtures/CompetitionMatchdayParser` ("Matchday 15", "Regular Season - 15", "Third round" → 3;
+"Round of 16" → null), OneFootball `VisitCards` overload carrying the nearest `sectionHeader`, the
+other providers read `RoundNumber` / `intRound` / `league.round`; carried through import, match
+create/update, `MatchDto`, `RoundResultMatchDto` and the public link; the results refresh fills an
+empty value (`??=`, never overwrites); new `PUT matches/{id}/competition-matchday` (any round status,
+audited). Frontend: badge "Premier League · Rodada 15" in the picker, match list and participant
+screens; picker matchday filter (`fixture-selection.util.ts`); `app-matchday-summary` on the Jogos tab;
+form field + inline edit for locked/scored rounds; WhatsApp **notice** line "Rodadas: …" (the reply
+template is unchanged for the OCR). i18n 926/926 keys.
+
 **Restore and delete rounds (branch `claude/rodada-delete-cancel-f71491`).** Backend:
 `RoundWeekPlanner.PlanDelete` (`Build` now takes the target explicitly), new
 `Services/Rounds/RoundLifecycle.cs` (`RestoreTarget`, `HasScoringRowsAsync`),

@@ -42,7 +42,10 @@ import { MatchPivotRow, categoryLabelKey } from './public-standings.util';
                 {{ short(row.match.awayTeamName) }}</span
               >
               <span class="d-flex align-items-center gap-1 flex-wrap small">
-                <app-competition-badge [competition]="row.match.competition" />
+                <app-competition-badge
+                  [competition]="row.match.competition"
+                  [matchday]="row.match.competitionMatchday"
+                />
                 <app-multiplier-badge [multiplier]="row.match.multiplier" />
                 @if (row.match.isClassic) {
                   <span class="badge text-bg-primary">{{ 'predictions.classic' | translate }}</span>

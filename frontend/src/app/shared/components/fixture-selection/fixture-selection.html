@@ -20,7 +20,7 @@
   </div>
 
   <div class="row g-2 mb-3">
-    <div class="col-6">
+    <div class="col-6" [class.col-md-4]="matchdays().length > 0">
       <!-- [selected] per option: a [value] on the select lands before the @for options. -->
       <select
         class="form-select form-select-sm"
@@ -37,7 +37,26 @@
         }
       </select>
     </div>
-    <div class="col-6">
+    @if (matchdays().length > 0) {
+      <div class="col-6 col-md-4">
+        <select
+          class="form-select form-select-sm"
+          [attr.aria-label]="'fixtures.filterByMatchday' | translate"
+          (change)="setMatchdayFilter($event)"
+        >
+          <option value="" [selected]="!filterMatchday()">
+            {{ 'fixtures.allMatchdays' | translate }}
+          </option>
+          @for (o of matchdays(); track o.value) {
+            <option [value]="o.value" [selected]="o.value === filterMatchday()">
+              {{ competitionLabel(o.competition) }} ·
+              {{ matchdayKey(o.competition) | translate: { n: o.matchday } }}
+            </option>
+          }
+        </select>
+      </div>
+    }
+    <div [class]="matchdays().length > 0 ? 'col-12 col-md-4' : 'col-6'">
       <input
         class="form-control form-control-sm"
         [placeholder]="'fixtures.searchTeam' | translate"
@@ -48,8 +67,8 @@
     </div>
   </div>
 
-  @for (group of groups(); track group.date) {
-    <div class="section-label mt-2 mb-1">{{ group.date }}</div>
+  @for (group of groups(); track group.day) {
+    <div class="section-label mt-2 mb-1">{{ group.startsAt | localDate: 'EEE, dd/MM' }}</div>
     @for (f of group.fixtures; track f.externalId) {
       <div
         class="card mb-2"
@@ -68,9 +87,13 @@
             />
             <div class="flex-grow-1">
               <div class="d-flex flex-wrap gap-1 mb-1">
-                <span class="badge text-bg-secondary">{{
-                  'fixtures.comp.' + f.competition | translate
-                }}</span>
+                <span class="badge text-bg-secondary"
+                  >{{ 'fixtures.comp.' + f.competition | translate }}
+                  @if (f.competitionMatchday) {
+                    ·
+                    {{ matchdayKey(f.competition) | translate: { n: f.competitionMatchday } }}
+                  }
+                </span>
                 @if (f.suggestedMultiplier > 1) {
                   <span class="badge text-bg-warning">x{{ f.suggestedMultiplier }}</span>
                 }

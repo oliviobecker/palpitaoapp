@@ -17,6 +17,7 @@ function match(partial: Partial<RoundMatch>): RoundMatch {
     order: partial.order ?? 0,
     isFinished: false,
     manualMultiplierOverride: partial.manualMultiplierOverride ?? null,
+    competitionMatchday: partial.competitionMatchday ?? null,
   };
 }
 
@@ -308,6 +309,27 @@ describe('buildRoundMessage', () => {
     expect(buildRoundMessage(mixed(), 'Palpitão England 2026/2027')).toBe(
       `${notice}\n\n${template}`,
     );
+  });
+
+  it('names the competitions’ own rounds in the notice and leaves the OCR template alone', () => {
+    const matches = [
+      match({ id: '1', competition: Competition.PremierLeague, competitionMatchday: 15 }),
+      match({ id: '2', competition: Competition.PremierLeague, competitionMatchday: 16 }),
+      match({ id: '3', competition: Competition.Championship, competitionMatchday: 21 }),
+      match({ id: '4', competition: Competition.FACup, competitionMatchday: 3 }),
+      match({ id: '5', competition: Competition.LeagueOne }),
+    ];
+    const withRounds = buildRoundMessageParts(round(matches), 'Palpitão');
+    const without = buildRoundMessageParts(
+      round(matches.map((m) => ({ ...m, competitionMatchday: null }))),
+      'Palpitão',
+    );
+
+    expect(withRounds.notice).toContain(
+      'Rodadas: Premier League 15 e 16 · Championship 21 · FA Cup 3ª fase',
+    );
+    expect(withRounds.template).toBe(without.template);
+    expect(without.notice).not.toContain('Rodadas:');
   });
 
   it('has no notice when the round has no matches', () => {

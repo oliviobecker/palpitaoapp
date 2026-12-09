@@ -79,6 +79,9 @@
                 <div class="match-meta">
                   <span class="text-muted">
                     {{ m.startsAt | localDate: 'HH:mm' }} · {{ competitionLabel(m.competition) }}
+                    @if (m.competitionMatchday; as n) {
+                      · {{ matchdayKey(m.competition) | translate: { n } }}
+                    }
                     @if (m.phase !== 'Regular') {
                       · {{ 'phase.' + m.phase | translate }}
                     }

@@ -9,7 +9,10 @@
   <div class="list-card mb-3">
     <a class="list-row" [routerLink]="['/admin/rounds', r.id, 'matches']">
       <app-icon name="goal" [size]="18" class="text-muted" />
-      <span class="flex-grow-1 fw-semibold">{{ 'roundDetail.manageGames' | translate }}</span>
+      <span class="flex-grow-1 d-flex flex-column" style="min-width: 0">
+        <span class="fw-semibold">{{ 'roundDetail.manageGames' | translate }}</span>
+        <app-matchday-summary [matches]="r.matches" />
+      </span>
       <app-icon name="chevron-right" [size]="16" class="text-muted" />
     </a>
     @if (r.status === RoundStatus.Published || r.status === RoundStatus.Locked) {

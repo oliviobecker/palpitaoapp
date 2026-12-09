@@ -274,6 +274,7 @@ public class FixtureImportService : IFixtureImportService
                 RoundId = round.Id,
                 Competition = item.Competition,
                 Phase = item.Phase,
+                CompetitionMatchday = item.CompetitionMatchday,
                 HomeTeamId = home.Id,
                 AwayTeamId = away.Id,
                 StartsAt = startsAt,

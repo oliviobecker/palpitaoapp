@@ -116,6 +116,7 @@ public static class DomainMessages
             ["validation.roundNumber.min"] = ("O número da rodada deve ser maior que zero.", "The round number must be greater than zero."),
             ["validation.competition.required"] = ("A competição é obrigatória.", "The competition is required."),
             ["validation.phase.required"] = ("A fase é obrigatória.", "The phase is required."),
+            ["validation.competitionMatchday.range"] = ("A rodada da competição deve estar entre 1 e 99.", "The competition matchday must be between 1 and 99."),
             ["validation.homeTeam.required"] = ("O mandante é obrigatório.", "The home team is required."),
             ["validation.awayTeam.required"] = ("O visitante é obrigatório.", "The away team is required."),
             ["validation.startsAt.required"] = ("A data/hora do jogo é obrigatória.", "The match date/time is required."),

@@ -28,9 +28,11 @@ alternatives. Switch via `Fixtures:Provider`.
    only asks the provider for the competitions that season's certame runs — an England season never
    queries the World Cup, and the FA Cup is left out when the season has it disabled ([Overview](../domain-rules.md#overview)). Without
    either id the search falls back to every tracked competition.
-3. The matches appear **grouped by date**, with a **checkbox**, filters (competition and search by
-   team), **select all**, **clear selection** and a **counter** of selected ones. Each card shows
-   the competition, date/time, home × away, classic/suggested-multiplier badges and the source.
+3. The matches appear **grouped by day** (in the viewer's timezone), with a **checkbox**, filters
+   (competition, the [competition's own round](#the-competitions-own-round) and search by team),
+   **select all**, **clear selection** and a **counter** of selected ones. Each card shows the
+   competition with its round ("Premier League · Rodada 15"), date/time, home × away,
+   classic/suggested-multiplier badges and the source.
 4. On save, the system creates the round and imports only the marked matches as `RoundMatch`
    (`POST /api/admin/rounds/{roundId}/matches/import`).
 
@@ -53,8 +55,11 @@ available (draft/published rounds).
 
 Once the round has matches, the **round detail** screen shows a **"Message for the group"** card
 with a ready WhatsApp-style text in two halves. On top, the **notice** the group only reads: the
-**deadline (one minute before the first kickoff)**, the Flávio Rule line when it applies and the
-`×2/×3` legend when a match carries a multiplier. Below it, the **reply template** each participant
+**deadline (one minute before the first kickoff)**, a `Rodadas: Premier League 15 · Championship 21`
+line naming the [competitions' own rounds](#the-competitions-own-round) when any match carries one,
+the Flávio Rule line when it applies and the `×2/×3` legend when a match carries a multiplier. The
+competition rounds stay out of the template on purpose: the OCR recognises a competition heading by
+its exact name and reads `Rodada N` as the participant's name line. Below it, the **reply template** each participant
 sends back: the group title, a `______, Rodada N` blank for their name, and the matches grouped by
 competition with their multipliers/phases, the competitions back to back with no blank line between
 them. The split exists so the reply — title down to the last match — fits **one screenshot** for
@@ -95,6 +100,32 @@ a justification. Competitions outside the system's four are ignored.
 
 > In June/July (off-season) the "next days" pre-search usually comes back **empty** — that's
 > expected, since there are no published matches. Pick a period within the season (Aug–May).
+
+### The competition's own round
+
+Every match can carry `RoundMatch.CompetitionMatchday` (`int?`): the round **of its real
+competition** — Premier League matchday 15, FA Cup third round → `15`, `3`. It is not the pool's
+round number (`Round.Number`, which is what "Rodada N" means everywhere else in the app), and it is
+**informational only**: nothing scores, locks or multiplies on it.
+
+- **Where it comes from.** Each fixture provider reads its source's label through
+  `CompetitionMatchdayParser`: OneFootball's `sectionHeader.subtitle` ("Matchday 15", "Third
+  round" — a sibling of the `matchCards` list, so `OneFootballApi.VisitCards` hands each card the
+  title of the section it sits in), fixturedownload's `RoundNumber`, TheSportsDB's `intRound` and
+  API-Football's `league.round` ("Regular Season - 15"). A stage rather than a numbered round
+  ("Round of 16", "Quarter-finals", "Group C") reads as null — the stage lives on the phase.
+- **Import.** The candidate carries it, the admin's selection echoes it back, and the import stores it.
+- **Backfill.** The results refresh fills it on a match that has none (`??=`, never overwriting),
+  so the open rounds imported before the field existed fill themselves. OneFootball's results tab
+  only goes a few matchdays back, so older rounds are filled by hand.
+- **By hand.** The match form has an optional "Rodada da competição" (1–99). On a round closed to
+  match edits (Locked/Scored/Cancelled), the match list offers just that field through
+  `PUT /api/matches/{id}/competition-matchday`, allowed in any status with no lock justification
+  because the number changes nothing.
+- **Where it shows.** The fixture picker (badge and filter), the round's match list and a
+  "Rodadas da competição" summary line (admin), the predictions, results and dashboard rows, the
+  public link and the audit — always next to the competition name, and absent when unknown. A cup
+  reads as "3ª fase" / "Round 3", a league as "Rodada 15" / "Matchday 15".
 
 ### OneFootball provider (default, free, the four competitions)
 

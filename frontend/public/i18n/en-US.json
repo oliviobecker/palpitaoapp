@@ -161,6 +161,11 @@
     "WorldCupThirdPlace": "Third-place match",
     "WorldCupFinal": "Final"
   },
+  "matchday": {
+    "league": "Matchday {{n}}",
+    "cup": "Round {{n}}",
+    "summary": "Competition matchdays"
+  },
   "category": {
     "ColumnOnly": "Column",
     "Traditional": "Traditional",
@@ -510,6 +515,8 @@
     "clear": "Clear selection",
     "allCompetitions": "All competitions",
     "filterByCompetition": "Filter by competition",
+    "allMatchdays": "All matchdays",
+    "filterByMatchday": "Filter by competition matchday",
     "searchTeam": "Search team...",
     "classic": "Classic",
     "alreadyAdded": "Already added",
@@ -657,6 +664,12 @@
     "datetime": "Date and time",
     "manualMultiplier": "Multiplier (optional)",
     "multiplierPlaceholder": "e.g. 2",
+    "matchday": "Competition matchday (optional)",
+    "matchdayPlaceholder": "e.g. 15",
+    "setMatchday": "Competition matchday",
+    "setMatchdayPrompt": "Which matchday of its competition is {{home}} x {{away}}? Leave it blank to clear it.",
+    "matchdayInvalid": "Enter a number from 1 to 99.",
+    "matchdaySaved": "Competition matchday saved.",
     "justification": "Override justification",
     "leagueOneWarning": "⚠️ There is already a League One match. A justified manual multiplier is required.",
     "save": "Save match",

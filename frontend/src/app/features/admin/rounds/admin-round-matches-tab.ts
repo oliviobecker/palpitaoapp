@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { RoundStatus } from '@core/models/enums';
 import { Icon } from '@shared/components/icon/icon';
 import { MatchList } from '@shared/components/match-list/match-list';
+import { MatchdaySummary } from '@shared/components/matchday-summary/matchday-summary';
 import { RoundResultsEditor } from '@shared/components/round-results-editor/round-results-editor';
 import { RoundDetailStore } from './round-detail.store';
 
@@ -14,7 +15,7 @@ import { RoundDetailStore } from './round-detail.store';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-admin-round-matches-tab',
-  imports: [RouterLink, TranslatePipe, Icon, MatchList, RoundResultsEditor],
+  imports: [RouterLink, TranslatePipe, Icon, MatchList, MatchdaySummary, RoundResultsEditor],
   templateUrl: './admin-round-matches-tab.html',
   styles: `
     /* A row that is a button: drop the native chrome, keep the list-row hairline between rows. */

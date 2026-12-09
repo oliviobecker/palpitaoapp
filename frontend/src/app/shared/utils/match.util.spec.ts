@@ -1,7 +1,65 @@
 import { describe, expect, it } from 'vitest';
 import { Competition, MatchPhase, TournamentType } from '@core/models/enums';
 import { RoundMatch, ScoringConfig } from '@core/models';
-import { computeMultiplier, isClassic } from './match.util';
+import {
+  competitionMatchdays,
+  computeMultiplier,
+  formatCompetitionMatchdays,
+  isClassic,
+  listInLocale,
+  matchdayKey,
+} from './match.util';
+
+describe('match.util — the competition’s own round', () => {
+  const pl = Competition.PremierLeague;
+  const ch = Competition.Championship;
+  const fa = Competition.FACup;
+
+  it('words a cup round apart from a league matchday', () => {
+    expect(matchdayKey(pl)).toBe('matchday.league');
+    expect(matchdayKey(Competition.LeagueOne)).toBe('matchday.league');
+    expect(matchdayKey(fa)).toBe('matchday.cup');
+  });
+
+  it('groups the distinct rounds per competition, in the usual competition order', () => {
+    const groups = competitionMatchdays([
+      { competition: ch, competitionMatchday: 21 },
+      { competition: pl, competitionMatchday: 16 },
+      { competition: pl, competitionMatchday: 15 },
+      { competition: pl, competitionMatchday: 15 },
+      { competition: Competition.LeagueOne, competitionMatchday: null },
+      { competition: fa },
+    ]);
+
+    expect(groups).toEqual([
+      { competition: pl, matchdays: [15, 16] },
+      { competition: ch, matchdays: [21] },
+    ]);
+  });
+
+  it('formats a summary line, empty when no round is known', () => {
+    const wording = {
+      cupRound: (n: number) => `${n}ª fase`,
+      list: (items: string[]) => listInLocale(items, 'pt-BR'),
+    };
+    expect(
+      formatCompetitionMatchdays(
+        [
+          { competition: fa, competitionMatchday: 3 },
+          { competition: pl, competitionMatchday: 16 },
+          { competition: pl, competitionMatchday: 15 },
+        ],
+        wording,
+      ),
+    ).toBe('Premier League 15 e 16 · FA Cup 3ª fase');
+    expect(formatCompetitionMatchdays([{ competition: pl }], wording)).toBe('');
+  });
+
+  it('lists in the given locale', () => {
+    expect(listInLocale(['15', '16', '17'], 'pt-BR')).toBe('15, 16 e 17');
+    expect(listInLocale(['15', '16'], 'en-US')).toBe('15 and 16');
+  });
+});
 
 function match(partial: Partial<RoundMatch>): RoundMatch {
   return {

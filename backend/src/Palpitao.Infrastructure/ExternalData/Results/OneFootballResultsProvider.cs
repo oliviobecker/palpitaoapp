@@ -97,10 +97,10 @@ public class OneFootballResultsProvider : IResultsProvider
             return;
         }
 
-        var cards = new List<JsonElement>();
-        OneFootballApi.VisitCards(root, OneFootballApi.HasHomeAndAwayNames, cards.Add);
+        var cards = new List<(JsonElement Card, string? Section)>();
+        OneFootballApi.VisitCards(root, OneFootballApi.HasHomeAndAwayNames, (card, section) => cards.Add((card, section)));
 
-        foreach (var card in cards)
+        foreach (var (card, section) in cards)
         {
             var home = card.GetProperty("homeTeam").GetProperty("name").GetString();
             var away = card.GetProperty("awayTeam").GetProperty("name").GetString();
@@ -121,6 +121,7 @@ public class OneFootballResultsProvider : IResultsProvider
                 ExternalMatchId = externalId,
                 ExternalMatchUrl = OneFootballApi.GetString(card, "link"),
                 Competition = competition,
+                CompetitionMatchday = CompetitionMatchdayParser.Parse(section),
                 HomeTeamName = home!.Trim(),
                 AwayTeamName = away!.Trim(),
                 HomeScore = homeScore,
@@ -128,9 +129,20 @@ public class OneFootballResultsProvider : IResultsProvider
                 Status = ReadStatus(card, homeScore, awayScore),
             };
 
-            if (!acc.TryGetValue(key, out var existing) || IsBetterInformed(candidate, existing))
+            if (!acc.TryGetValue(key, out var existing))
             {
                 acc[key] = candidate;
+            }
+            else if (IsBetterInformed(candidate, existing))
+            {
+                // A thin "next match" card sits outside the matchday sections: keep the number
+                // the other card for the same game was read under.
+                candidate.CompetitionMatchday ??= existing.CompetitionMatchday;
+                acc[key] = candidate;
+            }
+            else
+            {
+                existing.CompetitionMatchday ??= candidate.CompetitionMatchday;
             }
         }
     }

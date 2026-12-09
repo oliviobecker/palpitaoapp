@@ -1,7 +1,12 @@
 import { Competition } from '@core/models/enums';
 import { Round, ScoringConfig } from '@core/models';
 import { predictionDeadlineIso } from './deadline.util';
-import { computeMultiplier, phaseLabel } from './match.util';
+import {
+  computeMultiplier,
+  formatCompetitionMatchdays,
+  listInLocale,
+  phaseLabel,
+} from './match.util';
 import { roundLabel } from './round-name.util';
 import { shortTeamName } from './team-name.util';
 
@@ -40,8 +45,9 @@ export interface RoundMessageParts {
 }
 
 /**
- * Builds the WhatsApp-style group message for a round: the notice (deadline, Flávio rule,
- * multiplier legend) on top, then the template each participant sends back — the group
+ * Builds the WhatsApp-style group message for a round: the notice (deadline, the competitions'
+ * own rounds, Flávio rule, multiplier legend) on top, then the template each participant sends
+ * back — the group
  * title, a name blank with the round number and the matches grouped by competition with
  * their multipliers/phases annotated. Ready to copy — the `*…*` around the headings is
  * WhatsApp's bold syntax, rendered on paste.
@@ -113,6 +119,17 @@ export function buildRoundMessageParts(
   const deadline = predictionDeadlineIso(round);
   if (deadline) {
     notice.push(`Palpites até ${formatDeadline(deadline)}:`);
+  }
+  // Which rounds of the real competitions these are. Up here in the notice and never in the
+  // template: the template comes back as a screenshot, and the OCR reads its competition
+  // headings by their exact names and a "Rodada N" as the participant's name line.
+  const matchdays = formatCompetitionMatchdays(matches, {
+    cupRound: (n) => `${n}ª fase`,
+    list: (items) => listInLocale(items, 'pt-BR'),
+    label: (c) => COMP_LABEL[c],
+  });
+  if (matchdays) {
+    notice.push(`Rodadas: ${matchdays}`);
   }
   const flavio = flavioLine(round);
   if (flavio) {

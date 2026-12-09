@@ -450,6 +450,21 @@ public class FixtureImportServiceTests
         Assert.Equal("onefootball-2693565", match.ExternalMatchId);
     }
 
+    [Fact]
+    public async Task Import_keeps_the_competition_matchday_on_the_match()
+    {
+        using var db = CreateContext();
+        var roundId = CreateDraftRound(db);
+        var service = CreateService(db, new FakeFixtureProvider());
+        var item = ToImport(Fixture("Arsenal", "Chelsea", new DateTime(2026, 8, 15, 13, 30, 0, DateTimeKind.Utc)));
+        item.CompetitionMatchday = 15;
+
+        await service.ImportAsync(roundId, new ImportFixturesRequest { Fixtures = { item } }, Admin, Ct);
+
+        var match = await db.RoundMatches.FirstAsync(m => m.RoundId == roundId);
+        Assert.Equal(15, match.CompetitionMatchday);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
