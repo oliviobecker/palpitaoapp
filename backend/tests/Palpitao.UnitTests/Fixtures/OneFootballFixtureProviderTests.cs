@@ -86,6 +86,95 @@ public class OneFootballFixtureProviderTests
         Assert.Equal(new DateTime(2025, 8, 16, 14, 0, 0, DateTimeKind.Utc), fixture.StartsAt);
     }
 
+    // The live shape (checked against the API on 09/12/2026): each matchday is a container
+    // whose "matchCards" list sits beside a "sectionHeader" naming the round. A thin card
+    // outside any section carries no round.
+    private static string SectionedPayload => """
+    {
+      "containers": [
+        {
+          "fullWidth": {
+            "component": {
+              "matchCardsList": {
+                "sections": [
+                  {
+                    "matchCards": [
+                      { "matchId": 501, "kickoff": "2026-12-13T15:00:00Z", "homeTeam": { "name": "Liverpool" }, "awayTeam": { "name": "Manchester United" } }
+                    ],
+                    "sectionHeader": { "subtitle": "Matchday 15" }
+                  },
+                  {
+                    "matchCards": [
+                      { "matchId": 502, "kickoff": "2026-12-19T12:30:00Z", "homeTeam": { "name": "Brentford" }, "awayTeam": { "name": "Newcastle United" } }
+                    ],
+                    "sectionHeader": { "subtitle": "Matchday 16" }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "nextMatch": { "matchId": 503, "kickoff": "2026-12-14T16:30:00Z", "homeTeam": { "name": "Chelsea" }, "awayTeam": { "name": "Everton" } }
+        }
+      ]
+    }
+    """;
+
+    [Fact]
+    public async Task Search_reads_the_competition_matchday_from_the_section_header()
+    {
+        var handler = new StubHttpMessageHandler(EmptyContainers)
+        {
+            Respond = url => url.Contains("premier-league-9")
+                ? (HttpStatusCode.OK, SectionedPayload)
+                : (HttpStatusCode.OK, EmptyContainers),
+        };
+        var provider = CreateProvider(handler);
+
+        var result = await provider.SearchFixturesAsync(
+            new DateTime(2026, 12, 13, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2026, 12, 21, 0, 0, 0, DateTimeKind.Utc),
+            new[] { Competition.PremierLeague },
+            Ct);
+
+        Assert.Equal(15, result.Single(f => f.HomeTeamName == "Liverpool").CompetitionMatchday);
+        Assert.Equal(16, result.Single(f => f.HomeTeamName == "Brentford").CompetitionMatchday);
+        Assert.Null(result.Single(f => f.HomeTeamName == "Chelsea").CompetitionMatchday);
+    }
+
+    [Fact]
+    public async Task Search_reads_an_fa_cup_round_name_as_its_number()
+    {
+        const string payload = """
+        {
+          "containers": [
+            {
+              "matchCards": [
+                { "matchId": 601, "kickoff": "2027-01-09T15:00:00Z", "homeTeam": { "name": "Wrexham" }, "awayTeam": { "name": "Nottingham Forest" } }
+              ],
+              "sectionHeader": { "subtitle": "Third round" }
+            }
+          ]
+        }
+        """;
+        var handler = new StubHttpMessageHandler(EmptyContainers)
+        {
+            Respond = url => url.Contains("fa-cup-17")
+                ? (HttpStatusCode.OK, payload)
+                : (HttpStatusCode.OK, EmptyContainers),
+        };
+        var provider = CreateProvider(handler);
+
+        var result = await provider.SearchFixturesAsync(
+            new DateTime(2027, 1, 9, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2027, 1, 10, 0, 0, 0, DateTimeKind.Utc),
+            new[] { Competition.FACup },
+            Ct);
+
+        Assert.Equal(3, Assert.Single(result).CompetitionMatchday);
+    }
+
     [Fact]
     public async Task Search_requests_the_competition_slug()
     {

@@ -12,6 +12,13 @@ public class RoundMatch
 
     public MatchPhase Phase { get; set; } = MatchPhase.Regular;
 
+    /// <summary>
+    /// The competition's own round the match belongs to ("Premier League matchday 15", "FA Cup
+    /// third round" → 15, 3) — not the pool's <see cref="Entities.Round.Number"/>. Informational
+    /// only: scoring never reads it. Null when the source did not say and no admin typed it in.
+    /// </summary>
+    public int? CompetitionMatchday { get; set; }
+
     public Guid HomeTeamId { get; set; }
 
     public Guid AwayTeamId { get; set; }

@@ -77,6 +77,9 @@
           <div class="d-flex align-items-center flex-wrap gap-1 small text-muted mt-1">
             <span>
               {{ competitionLabel(m.competition) }}
+              @if (m.competitionMatchday; as n) {
+                · {{ matchdayKey(m.competition) | translate: { n } }}
+              }
               @if (phaseLabel(m.phase); as ph) {
                 · {{ ph }}
               }

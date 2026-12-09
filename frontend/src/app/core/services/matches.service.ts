@@ -13,6 +13,13 @@ export class MatchesService {
     return this.http.put<RoundMatch>(`${this.base}/${id}`, request);
   }
 
+  /** Sets (or clears, with null) only the competition's own round; allowed in any round status. */
+  setCompetitionMatchday(id: string, competitionMatchday: number | null): Observable<RoundMatch> {
+    return this.http.put<RoundMatch>(`${this.base}/${id}/competition-matchday`, {
+      competitionMatchday,
+    });
+  }
+
   remove(id: string, justification?: string): Observable<void> {
     const query = justification ? `?justification=${encodeURIComponent(justification)}` : '';
     return this.http.delete<void>(`${this.base}/${id}${query}`);

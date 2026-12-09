@@ -43,6 +43,7 @@ export interface RoundResultMatch {
   roundMatchId: string;
   competition: Competition;
   phase: MatchPhase;
+  competitionMatchday?: number | null;
   homeTeamName: string;
   awayTeamName: string;
   homeScore?: number | null;

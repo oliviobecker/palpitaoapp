@@ -177,6 +177,7 @@ public class TheSportsDbFixtureProvider : IFixtureProvider
                 ExternalId = $"thesportsdb-{id}",
                 Competition = competition,
                 Phase = MatchPhase.Regular,
+                CompetitionMatchday = CompetitionMatchdayParser.Parse(GetString(item, "intRound")),
                 HomeTeamName = home!.Trim(),
                 AwayTeamName = away!.Trim(),
                 StartsAt = startsAt,

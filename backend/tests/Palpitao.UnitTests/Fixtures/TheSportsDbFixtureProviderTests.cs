@@ -78,6 +78,7 @@ public class TheSportsDbFixtureProviderTests
         Assert.Equal("TheSportsDB", fixture.Source);
         Assert.Equal("thesportsdb-2267073", fixture.ExternalId);
         Assert.Equal(new DateTime(2025, 8, 15, 19, 0, 0, DateTimeKind.Utc), fixture.StartsAt);
+        Assert.Equal(1, fixture.CompetitionMatchday); // the feed's intRound
     }
 
     [Fact]

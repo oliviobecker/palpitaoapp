@@ -14,6 +14,9 @@ public class ExternalMatchResultDto
     /// </summary>
     public Competition? Competition { get; set; }
 
+    /// <summary>The competition's own round ("Matchday 15" → 15), when the provider says.</summary>
+    public int? CompetitionMatchday { get; set; }
+
     public string HomeTeamName { get; set; } = string.Empty;
     public string AwayTeamName { get; set; } = string.Empty;
     public int? HomeScore { get; set; }

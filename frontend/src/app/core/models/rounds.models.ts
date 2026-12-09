@@ -7,6 +7,8 @@ export interface RoundMatch {
   roundId: string;
   competition: Competition;
   phase: MatchPhase;
+  /** The competition's own round (Premier League matchday 15), not the pool's round number. */
+  competitionMatchday?: number | null;
   homeTeamId: string;
   homeTeamName: string;
   awayTeamId: string;

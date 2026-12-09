@@ -37,6 +37,7 @@ public class RoundResultMatchDto
     public Guid RoundMatchId { get; set; }
     public Competition Competition { get; set; }
     public MatchPhase Phase { get; set; }
+    public int? CompetitionMatchday { get; set; }
     public string HomeTeamName { get; set; } = string.Empty;
     public string AwayTeamName { get; set; } = string.Empty;
     public int? HomeScore { get; set; }

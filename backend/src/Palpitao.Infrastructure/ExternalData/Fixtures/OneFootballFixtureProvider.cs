@@ -101,10 +101,10 @@ public class OneFootballFixtureProvider : IFixtureProvider
             return;
         }
 
-        var cards = new List<JsonElement>();
-        OneFootballApi.VisitCards(root, IsMatchCard, cards.Add);
+        var cards = new List<(JsonElement Card, string? Section)>();
+        OneFootballApi.VisitCards(root, IsMatchCard, (card, section) => cards.Add((card, section)));
 
-        foreach (var card in cards)
+        foreach (var (card, section) in cards)
         {
             if (!TryParseDate(OneFootballApi.GetString(card, "kickoff"), out var startsAt) || startsAt < start || startsAt > end)
             {
@@ -132,6 +132,7 @@ public class OneFootballFixtureProvider : IFixtureProvider
                 ExternalId = id,
                 Competition = competition,
                 Phase = ResolvePhase(card, competition),
+                CompetitionMatchday = CompetitionMatchdayParser.Parse(section),
                 HomeTeamName = home!.Trim(),
                 AwayTeamName = away!.Trim(),
                 StartsAt = startsAt,

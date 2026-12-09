@@ -396,6 +396,42 @@ public class ResultsServiceTests
         Assert.Equal(2, match.HomeScore);
     }
 
+    /// <summary>
+    /// The refresh backfills the competition's own round onto matches imported before the field
+    /// existed — whether or not the result moved — and never overwrites a number already set.
+    /// </summary>
+    [Fact]
+    public async Task Refresh_fills_a_missing_competition_matchday_and_keeps_an_existing_one()
+    {
+        using var db = CreateContext();
+        var kit = Build(db, providerEnabled: true);
+        var round = await PublishedRound(kit, 1,
+            (Competition.PremierLeague, MatchPhase.Regular), (Competition.PremierLeague, MatchPhase.Regular));
+        await SetExternalId(db, round.Matches[0].Id, "onefootball-901");
+        await SetExternalId(db, round.Matches[1].Id, "onefootball-902");
+        var typed = await db.RoundMatches.FirstAsync(m => m.Id == round.Matches[1].Id);
+        typed.CompetitionMatchday = 7;
+        await db.SaveChangesAsync();
+        foreach (var id in new[] { "onefootball-901", "onefootball-902" })
+        {
+            kit.Provider.Results.Add(new ExternalMatchResultDto
+            {
+                ExternalMatchId = id,
+                HomeTeamName = "x",
+                AwayTeamName = "y",
+                CompetitionMatchday = 15,
+                Status = MatchStatus.NotStarted,
+            });
+        }
+
+        var response = await kit.Refresh.RefreshAsync(round.Id, Admin, Ct);
+
+        Assert.Equal(0, response.UpdatedMatches); // no result moved: the number is not a result
+        var matches = await db.RoundMatches.Where(m => m.RoundId == round.Id).ToListAsync();
+        Assert.Equal(15, matches.Single(m => m.Id == round.Matches[0].Id).CompetitionMatchday);
+        Assert.Equal(7, matches.Single(m => m.Id == round.Matches[1].Id).CompetitionMatchday);
+    }
+
     /// <summary>The same two clubs meet in the league and in the cup; the names alone would put
     /// the cup result on the league fixture.</summary>
     [Fact]

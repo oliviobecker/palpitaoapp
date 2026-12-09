@@ -38,7 +38,7 @@ import { RoundLabelPipe } from '@shared/pipes/round-label.pipe';
 import { compareRounds } from '@shared/utils/round-name.util';
 import { deadlinePassed, predictionDeadlineIso } from '@shared/utils/deadline.util';
 import { avatarColor, initials } from '@shared/utils/avatar.util';
-import { competitionLabel } from '@shared/utils/match.util';
+import { competitionLabel, matchdayKey } from '@shared/utils/match.util';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
 
 @Component({
@@ -154,6 +154,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
   protected readonly initials = initials;
   protected readonly competitionLabel = competitionLabel;
+  protected readonly matchdayKey = matchdayKey;
 
   /** First name only: the greeting is a hello, not a label. */
   protected readonly firstName = computed(

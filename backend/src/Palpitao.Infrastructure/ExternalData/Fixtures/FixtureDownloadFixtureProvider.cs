@@ -181,12 +181,30 @@ public class FixtureDownloadFixtureProvider : IFixtureProvider
                 ExternalId = id,
                 Competition = competition,
                 Phase = MatchPhase.Regular,
+                CompetitionMatchday = ReadRoundNumber(item),
                 HomeTeamName = home!.Trim(),
                 AwayTeamName = away!.Trim(),
                 StartsAt = startsAt,
                 Source = SourceName,
             });
         }
+    }
+
+    /// <summary>The feed's <c>RoundNumber</c> (the league's matchday), a number or a numeric string.</summary>
+    private static int? ReadRoundNumber(JsonElement item)
+    {
+        if (!item.TryGetProperty("RoundNumber", out var round))
+        {
+            return null;
+        }
+
+        return round.ValueKind switch
+        {
+            JsonValueKind.Number when round.TryGetInt32(out var n) => CompetitionMatchdayParser.Parse(
+                n.ToString(CultureInfo.InvariantCulture)),
+            JsonValueKind.String => CompetitionMatchdayParser.Parse(round.GetString()),
+            _ => null,
+        };
     }
 
     private static string? GetString(JsonElement element, string property)

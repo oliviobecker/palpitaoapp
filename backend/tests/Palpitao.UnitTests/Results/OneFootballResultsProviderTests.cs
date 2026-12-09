@@ -110,6 +110,30 @@ public class OneFootballResultsProviderTests
         Assert.Contains(handler.Requests, r => r.Contains("fifa-world-cup-12/fixtures"));
     }
 
+    [Fact]
+    public async Task Reads_the_competition_matchday_from_the_section_header()
+    {
+        // The results tab groups the cards by matchday, like the fixtures tab; the thin card the
+        // other tab carries for the same game sits outside any section and must not erase it.
+        const string sectioned = $$"""
+        { "containers": [{ "c": { "matchCards": [ {{FinishedCard}} ], "sectionHeader": { "subtitle": "Matchday 14" } } }] }
+        """;
+        const string thin = """
+        { "containers": [{ "nextMatch": { "matchId": "901", "period": "PRE_MATCH",
+          "homeTeam": { "name": "Brazil" }, "awayTeam": { "name": "Scotland" } } }] }
+        """;
+        var handler = new StubHttpMessageHandler()
+        {
+            Respond = url => url.Contains("/results") ? (HttpStatusCode.OK, sectioned) : (HttpStatusCode.OK, thin),
+        };
+
+        var results = await CreateProvider(handler).GetResultsForRoundAsync(WorldCupRound(), Ct);
+
+        var match = Assert.Single(results, r => r.ExternalMatchId == "onefootball-901");
+        Assert.Equal(14, match.CompetitionMatchday);
+        Assert.Equal(MatchStatus.Finished, match.Status);
+    }
+
     /// <summary>
     /// The regression test for the reported bug: a match being played was read as "not started",
     /// so the admin refresh reported "Em andamento: 0" with the live scoreline already in hand.

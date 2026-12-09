@@ -103,18 +103,42 @@ internal static class OneFootballApi
     /// to <paramref name="visit"/>, descending into cards as well (a card can embed others).
     /// </summary>
     public static void VisitCards(JsonElement node, Func<JsonElement, bool> isCard, Action<JsonElement> visit)
+        => VisitCards(node, isCard, (card, _) => visit(card));
+
+    /// <summary>
+    /// The same walk, also handing over the title of the section a card sits in. OneFootball
+    /// groups a competition's cards in containers whose <c>sectionHeader.subtitle</c> names the
+    /// competition's own round ("Matchday 15", "Third round"), a sibling of the
+    /// <c>matchCards</c> list rather than a field of the card; null for a card outside any
+    /// titled section.
+    /// </summary>
+    public static void VisitCards(
+        JsonElement node, Func<JsonElement, bool> isCard, Action<JsonElement, string?> visit)
+        => Walk(node, isCard, visit, section: null);
+
+    private static void Walk(
+        JsonElement node, Func<JsonElement, bool> isCard, Action<JsonElement, string?> visit, string? section)
     {
         switch (node.ValueKind)
         {
             case JsonValueKind.Object:
+                if (node.TryGetProperty("sectionHeader", out var header) && header.ValueKind == JsonValueKind.Object)
+                {
+                    var title = GetString(header, "subtitle") ?? GetString(header, "title");
+                    if (!string.IsNullOrWhiteSpace(title))
+                    {
+                        section = title.Trim();
+                    }
+                }
+
                 if (isCard(node))
                 {
-                    visit(node);
+                    visit(node, section);
                 }
 
                 foreach (var prop in node.EnumerateObject())
                 {
-                    VisitCards(prop.Value, isCard, visit);
+                    Walk(prop.Value, isCard, visit, section);
                 }
 
                 break;
@@ -122,7 +146,7 @@ internal static class OneFootballApi
             case JsonValueKind.Array:
                 foreach (var item in node.EnumerateArray())
                 {
-                    VisitCards(item, isCard, visit);
+                    Walk(item, isCard, visit, section);
                 }
 
                 break;

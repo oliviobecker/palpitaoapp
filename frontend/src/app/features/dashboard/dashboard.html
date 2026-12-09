@@ -237,6 +237,9 @@
             <div class="small text-muted">
               {{ m.startsAt | localDate: 'EEE, dd/MM HH:mm' }} ·
               {{ competitionLabel(m.competition) }}
+              @if (m.competitionMatchday; as n) {
+                · {{ matchdayKey(m.competition) | translate: { n } }}
+              }
             </div>
           </div>
           @if (predictionFor(m.id); as p) {

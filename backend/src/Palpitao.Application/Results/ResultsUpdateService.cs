@@ -187,6 +187,10 @@ public class ResultsUpdateService : IResultsUpdateService
 
             matched.Add(match.Id);
 
+            // The competition's own round fills a gap and nothing more: a number the import or an
+            // admin already set stays. Ahead of the manual-result guard, since it is not a result.
+            match.CompetitionMatchday ??= result.CompetitionMatchday;
+
             // A result an admin typed in is the pool's source of truth. The feed can lag behind it
             // or join the wrong game, and the background refresh runs every five minutes.
             if (match.ResultSource == RoundMatch.ManualResultSource && match.Status == MatchStatus.Finished)

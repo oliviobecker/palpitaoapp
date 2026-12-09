@@ -9,10 +9,11 @@ import { MultiplierBadge } from '../multiplier-badge/multiplier-badge';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
 
 /**
- * Presentational list of a round's matches: competition/multiplier badges, classic
- * and League One markers, kickoff time, the teams, and the score once the match is
- * under way. When `editable` is set it shows edit/remove actions and emits the
- * corresponding match.
+ * Presentational list of a round's matches: competition, competition-round and multiplier
+ * badges, classic and League One markers, kickoff time, the teams, and the score once the
+ * match is under way. When `editable` is set it shows edit/remove actions and emits the
+ * corresponding match; `matchdayEditable` alone offers just the competition-round edit, which
+ * a closed round still allows.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,7 +32,10 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
         <div class="card">
           <div class="card-body py-2 px-3">
             <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
-              <app-competition-badge [competition]="m.competition" />
+              <app-competition-badge
+                [competition]="m.competition"
+                [matchday]="m.competitionMatchday"
+              />
               <app-match-status-badge [status]="m.status" />
               <app-multiplier-badge [multiplier]="multiplier(m)" />
               @if (classic(m)) {
@@ -57,6 +61,15 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
                     <app-icon name="trash-2" [size]="14" /> {{ 'common.remove' | translate }}
                   </button>
                 </span>
+              } @else if (matchdayEditable()) {
+                <button
+                  class="btn btn-sm btn-outline-secondary"
+                  style="flex: none"
+                  (click)="editMatchday.emit(m)"
+                >
+                  <app-icon name="pencil" [size]="14" />
+                  {{ 'adminMatches.setMatchday' | translate }}
+                </button>
               }
             </div>
           </div>
@@ -68,10 +81,13 @@ import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
 export class MatchList {
   readonly matches = input<RoundMatch[]>([]);
   readonly editable = input(false);
+  /** Offers only the competition-round edit (for a round whose matches are otherwise closed). */
+  readonly matchdayEditable = input(false);
   /** Optional season ruleset so badges reflect a custom config (defaults when absent). */
   readonly config = input<ScoringConfig | null>(null);
   readonly edit = output<RoundMatch>();
   readonly remove = output<RoundMatch>();
+  readonly editMatchday = output<RoundMatch>();
 
   protected readonly multiplier = (m: RoundMatch) => computeMultiplier(m, this.config());
   protected readonly classic = (m: RoundMatch) => isClassic(m, this.config());

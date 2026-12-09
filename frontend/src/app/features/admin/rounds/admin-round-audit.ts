@@ -84,7 +84,10 @@ import { adminRoundCrumbs } from '../shared/admin-crumbs.util';
                         {{ m.awayTeamName }}</span
                       >
                       <span class="d-flex align-items-center gap-1 flex-wrap">
-                        <app-competition-badge [competition]="m.competition" />
+                        <app-competition-badge
+                          [competition]="m.competition"
+                          [matchday]="m.competitionMatchday"
+                        />
                         <app-multiplier-badge [multiplier]="m.multiplier" />
                         @if (m.isClassic) {
                           <span class="badge text-bg-primary">{{

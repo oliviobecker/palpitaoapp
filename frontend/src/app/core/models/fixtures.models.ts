@@ -5,6 +5,8 @@ export interface FixtureCandidate {
   externalId: string;
   competition: Competition;
   phase: MatchPhase;
+  /** The competition's own round ("Matchday 15" → 15), when the provider says. */
+  competitionMatchday?: number | null;
   homeTeamName: string;
   awayTeamName: string;
   startsAt: string;
@@ -41,6 +43,7 @@ export interface ImportFixtureItem {
   externalId: string;
   competition: Competition;
   phase: MatchPhase;
+  competitionMatchday?: number | null;
   homeTeamName: string;
   awayTeamName: string;
   startsAt: string;

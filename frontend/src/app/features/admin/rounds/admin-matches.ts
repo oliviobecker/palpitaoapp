@@ -36,9 +36,11 @@ import { FormField } from '@shared/components/form-field/form-field';
 import { Icon } from '@shared/components/icon/icon';
 import { Loading } from '@shared/components/loading/loading';
 import { MatchList } from '@shared/components/match-list/match-list';
+import { MatchdaySummary } from '@shared/components/matchday-summary/matchday-summary';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { isoDateFromToday, toImportItem } from '@shared/utils/fixture.util';
 import { adminRoundCrumbs } from '../shared/admin-crumbs.util';
+import { parseMatchday } from './admin-matches.util';
 import { FixtureSearchStore, isRangeInvalid } from './fixture-search.store';
 
 @Component({
@@ -54,6 +56,7 @@ import { FixtureSearchStore, isRangeInvalid } from './fixture-search.store';
     Icon,
     Loading,
     MatchList,
+    MatchdaySummary,
     PageHeader,
   ],
   templateUrl: './admin-matches.html',
@@ -159,6 +162,8 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
     homeTeamId: ['', Validators.required],
     awayTeamId: ['', Validators.required],
     startsAt: ['', Validators.required],
+    /** The competition's own round (Premier League matchday 15) — informational, optional. */
+    competitionMatchday: [null as number | null, [Validators.min(1), Validators.max(99)]],
     manualMultiplierOverride: [null as number | null],
     manualMultiplierJustification: [''],
   });
@@ -380,6 +385,7 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
       homeTeamId: m.homeTeamId,
       awayTeamId: m.awayTeamId,
       startsAt: m.startsAt.substring(0, 16),
+      competitionMatchday: m.competitionMatchday ?? null,
       manualMultiplierOverride: m.manualMultiplierOverride ?? null,
       manualMultiplierJustification: m.manualMultiplierJustification ?? '',
     });
@@ -393,6 +399,7 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
       homeTeamId: '',
       awayTeamId: '',
       startsAt: '',
+      competitionMatchday: null,
       manualMultiplierOverride: null,
       manualMultiplierJustification: '',
     });
@@ -431,6 +438,7 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
       homeTeamId: v.homeTeamId,
       awayTeamId: v.awayTeamId,
       startsAt: v.startsAt,
+      competitionMatchday: v.competitionMatchday ?? null,
       manualMultiplierOverride: v.manualMultiplierOverride,
       manualMultiplierJustification: v.manualMultiplierJustification || null,
     };
@@ -449,6 +457,40 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
       },
       error: () => this.saving.set(false),
     });
+  }
+
+  /**
+   * Sets only the competition's own round of a match, for a round whose matches are closed to
+   * a full edit (the scored rounds predate the field). Blank clears it.
+   */
+  async editMatchday(m: RoundMatch): Promise<void> {
+    const typed = await this.confirm.askWithInput(
+      this.translate.instant('adminMatches.setMatchdayPrompt', {
+        home: m.homeTeamName,
+        away: m.awayTeamName,
+      }),
+      {
+        title: this.translate.instant('adminMatches.setMatchday'),
+        confirmText: this.translate.instant('common.save'),
+        inputLabel: this.translate.instant('adminMatches.setMatchday'),
+        required: false,
+      },
+    );
+    if (typed === null) return;
+    const matchday = parseMatchday(typed);
+    if (matchday === undefined) {
+      this.toast.error(this.translate.instant('adminMatches.matchdayInvalid'));
+      return;
+    }
+    this.matchesApi
+      .setCompetitionMatchday(m.id, matchday)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.toast.success(this.translate.instant('adminMatches.matchdaySaved'));
+          this.reload();
+        },
+      });
   }
 
   async remove(m: RoundMatch): Promise<void> {

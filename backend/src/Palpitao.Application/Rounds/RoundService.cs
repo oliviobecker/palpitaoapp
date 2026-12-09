@@ -435,6 +435,7 @@ public class RoundService : IRoundService
             RoundId = round.Id,
             Competition = competition,
             Phase = phase,
+            CompetitionMatchday = request.CompetitionMatchday,
             HomeTeamId = request.HomeTeamId,
             AwayTeamId = request.AwayTeamId,
             StartsAt = startsAt,
@@ -472,6 +473,7 @@ public class RoundService : IRoundService
 
         match.Competition = competition;
         match.Phase = phase;
+        match.CompetitionMatchday = request.CompetitionMatchday;
         match.HomeTeamId = request.HomeTeamId;
         match.AwayTeamId = request.AwayTeamId;
         match.StartsAt = startsAt;
@@ -484,6 +486,28 @@ public class RoundService : IRoundService
         _audit.Add(actingUserId, "MatchUpdated", nameof(RoundMatch), match.Id.ToString(),
             new { round = round.Id, competition, phase, startsAt, overrideLock = usedOverride });
         await _db.SaveChangesAsync(ct);
+
+        return await GetMatchDto(match.Id, ct);
+    }
+
+    /// <summary>
+    /// Sets (or clears) only the competition's own round of a match. Unlike a full edit it is
+    /// allowed in any round status, with no lock justification: the number is informational —
+    /// nothing scores, locks or multiplies on it — and the rounds already scored are exactly the
+    /// ones whose matches predate the field.
+    /// </summary>
+    public async Task<MatchDto> SetCompetitionMatchdayAsync(
+        Guid matchId, SetCompetitionMatchdayRequest request, Guid actingUserId, CancellationToken ct)
+    {
+        var (_, match) = await LoadMatchWithRound(matchId, ct);
+
+        if (match.CompetitionMatchday != request.CompetitionMatchday)
+        {
+            _audit.Add(actingUserId, "MatchCompetitionMatchdaySet", nameof(RoundMatch), match.Id.ToString(),
+                new { from = match.CompetitionMatchday, to = request.CompetitionMatchday });
+            match.CompetitionMatchday = request.CompetitionMatchday;
+            await _db.SaveChangesAsync(ct);
+        }
 
         return await GetMatchDto(match.Id, ct);
     }
@@ -727,6 +751,7 @@ public class RoundService : IRoundService
         RoundId = m.RoundId,
         Competition = m.Competition,
         Phase = m.Phase,
+        CompetitionMatchday = m.CompetitionMatchday,
         HomeTeamId = m.HomeTeamId,
         HomeTeamName = m.HomeTeam?.Name ?? string.Empty,
         AwayTeamId = m.AwayTeamId,

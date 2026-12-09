@@ -197,6 +197,7 @@ public class ApiFootballFixtureProvider : IFixtureProvider
                 ExternalId = $"apifootball-{id}",
                 Competition = competition,
                 Phase = MapPhase(competition, round),
+                CompetitionMatchday = CompetitionMatchdayParser.Parse(round),
                 HomeTeamName = home!.Trim(),
                 AwayTeamName = away!.Trim(),
                 StartsAt = startsAt,

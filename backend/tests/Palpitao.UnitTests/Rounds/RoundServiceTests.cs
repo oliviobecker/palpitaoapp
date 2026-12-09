@@ -386,6 +386,72 @@ public class RoundServiceTests
     }
 
     [Fact]
+    public async Task Add_and_update_match_carry_the_competition_matchday()
+    {
+        using var db = CreateContext();
+        var service = CreateService(db);
+        var round = await CreateDraftRound(service);
+        var request = Match(SeedIds.Arsenal, SeedIds.Chelsea, new DateTime(2025, 8, 10, 14, 0, 0, DateTimeKind.Utc));
+        request.CompetitionMatchday = 15;
+
+        var added = await service.AddMatchAsync(round.Id, request, ActingUser, Ct);
+        Assert.Equal(15, added.CompetitionMatchday);
+
+        var update = new UpdateMatchRequest
+        {
+            Competition = request.Competition,
+            Phase = request.Phase,
+            HomeTeamId = request.HomeTeamId,
+            AwayTeamId = request.AwayTeamId,
+            StartsAt = request.StartsAt,
+            CompetitionMatchday = null,
+        };
+        var updated = await service.UpdateMatchAsync(added.Id, update, ActingUser, Ct);
+        Assert.Null(updated.CompetitionMatchday);
+    }
+
+    /// <summary>
+    /// The rounds already scored are the ones whose matches predate the field, so setting just
+    /// the competition's round is allowed there with no lock justification: it scores nothing.
+    /// </summary>
+    [Fact]
+    public async Task Competition_matchday_can_be_set_on_a_scored_round_without_justification()
+    {
+        using var db = CreateContext();
+        var service = CreateService(db);
+        var round = await CreateDraftRound(service);
+        var match = await service.AddMatchAsync(round.Id, Match(SeedIds.Arsenal, SeedIds.Chelsea, new DateTime(2025, 8, 10, 14, 0, 0, DateTimeKind.Utc)), ActingUser, Ct);
+        await service.PublishAsync(round.Id, ActingUser, Ct);
+        await service.LockAsync(round.Id, ActingUser, Ct);
+        db.Rounds.Single(r => r.Id == round.Id).Status = RoundStatus.Scored;
+        await db.SaveChangesAsync(Ct);
+
+        var set = await service.SetCompetitionMatchdayAsync(
+            match.Id, new SetCompetitionMatchdayRequest { CompetitionMatchday = 3 }, ActingUser, Ct);
+
+        Assert.Equal(3, set.CompetitionMatchday);
+        Assert.Equal(3, db.RoundMatches.Single(m => m.Id == match.Id).CompetitionMatchday);
+        Assert.Equal(RoundStatus.Scored, db.Rounds.Single(r => r.Id == round.Id).Status);
+        Assert.Contains(db.AuditLogs, a => a.Action == "MatchCompetitionMatchdaySet");
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    [InlineData(99, true)]
+    [InlineData(100, false)]
+    public void Competition_matchday_must_be_between_1_and_99(int value, bool valid)
+    {
+        Assert.Equal(valid, new SetCompetitionMatchdayRequestValidator()
+            .Validate(new SetCompetitionMatchdayRequest { CompetitionMatchday = value }).IsValid);
+        var request = Match(SeedIds.Arsenal, SeedIds.Chelsea, DateTime.UtcNow);
+        request.CompetitionMatchday = value;
+        Assert.Equal(valid, new CreateMatchRequestValidator().Validate(request).IsValid);
+        Assert.True(new SetCompetitionMatchdayRequestValidator()
+            .Validate(new SetCompetitionMatchdayRequest { CompetitionMatchday = null }).IsValid);
+    }
+
+    [Fact]
     public async Task Cannot_add_match_with_same_home_and_away()
     {
         using var db = CreateContext();

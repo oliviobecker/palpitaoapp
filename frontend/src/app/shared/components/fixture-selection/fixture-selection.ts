@@ -12,11 +12,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Competition } from '@core/models/enums';
 import { FixtureCandidate } from '@core/models';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
-
-interface FixtureGroup {
-  date: string;
-  fixtures: FixtureCandidate[];
-}
+import { competitionLabel, matchdayKey } from '@shared/utils/match.util';
+import {
+  FixtureDay,
+  filterFixtures,
+  groupFixturesByDay,
+  matchdayOptions,
+} from './fixture-selection.util';
 
 export interface FixtureSelectionState {
   items: FixtureCandidate[];
@@ -27,8 +29,8 @@ export interface FixtureSelectionState {
 
 /**
  * Presentational panel that renders searched fixtures with multi-select:
- * checkbox per match, select all / clear, a counter, competition + team filters,
- * grouping by date and the League One justification input. Emits the current
+ * checkbox per match, select all / clear, a counter, competition + competition-round + team
+ * filters, grouping by day and the League One justification input. Emits the current
  * selection so the parent decides what to do (create a round then import, or
  * import into an existing round).
  */
@@ -46,8 +48,12 @@ export class FixtureSelection implements OnChanges {
   private readonly fixtureSignal = signal<FixtureCandidate[]>([]);
   protected readonly selected = signal<Set<string>>(new Set());
   protected readonly filterCompetition = signal<string>('');
+  /** `Competition:matchday` of the competition round to show, or '' for all. */
+  protected readonly filterMatchday = signal<string>('');
   protected readonly filterTeam = signal<string>('');
   protected readonly leagueOneJustification = signal<string>('');
+  protected readonly matchdayKey = matchdayKey;
+  protected readonly competitionLabel = competitionLabel;
 
   ngOnChanges(): void {
     // A new search result resets the selection and filters.
@@ -55,6 +61,7 @@ export class FixtureSelection implements OnChanges {
     this.selected.set(new Set());
     this.leagueOneJustification.set('');
     this.filterCompetition.set('');
+    this.filterMatchday.set('');
     this.filterTeam.set('');
     this.emit();
   }
@@ -69,37 +76,32 @@ export class FixtureSelection implements OnChanges {
     return Object.values(Competition).filter((c) => present.has(c));
   });
 
-  private readonly filtered = computed(() => {
-    const comp = this.filterCompetition();
-    const team = this.filterTeam().trim().toLowerCase();
-    return this.fixtureSignal().filter((f) => {
-      if (comp && f.competition !== comp) return false;
-      if (
-        team &&
-        !f.homeTeamName.toLowerCase().includes(team) &&
-        !f.awayTeamName.toLowerCase().includes(team)
-      ) {
-        return false;
-      }
-      return true;
-    });
-  });
+  /** The competition rounds the results cover, within the chosen competition. Hidden when empty. */
+  protected readonly matchdays = computed(() =>
+    matchdayOptions(this.fixtureSignal(), this.filterCompetition()),
+  );
 
-  protected readonly groups = computed<FixtureGroup[]>(() => {
-    const byDate = new Map<string, FixtureCandidate[]>();
-    for (const f of this.filtered()) {
-      const date = f.startsAt.slice(0, 10);
-      const list = byDate.get(date) ?? [];
-      list.push(f);
-      byDate.set(date, list);
-    }
-    return [...byDate.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, fx]) => ({ date, fixtures: fx }));
-  });
+  private readonly filtered = computed(() =>
+    filterFixtures(this.fixtureSignal(), {
+      competition: this.filterCompetition(),
+      matchday: this.filterMatchday(),
+      team: this.filterTeam(),
+    }),
+  );
+
+  protected readonly groups = computed<FixtureDay[]>(() => groupFixturesByDay(this.filtered()));
 
   protected setCompetitionFilter(event: Event): void {
-    this.filterCompetition.set((event.target as HTMLSelectElement).value);
+    const competition = (event.target as HTMLSelectElement).value;
+    this.filterCompetition.set(competition);
+    // A round of another competition would leave the list empty with no visible reason.
+    if (competition && !this.filterMatchday().startsWith(`${competition}:`)) {
+      this.filterMatchday.set('');
+    }
+  }
+
+  protected setMatchdayFilter(event: Event): void {
+    this.filterMatchday.set((event.target as HTMLSelectElement).value);
   }
 
   protected setTeamFilter(event: Event): void {
