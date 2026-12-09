@@ -38,6 +38,13 @@ Participants stop submitting at the deadline whatever the status; the lock is th
 cancelled round goes back to the status it was cancelled from, and a Scored round has to be reopened
 before it can be cancelled.
 
+**A match is in one round per season.** The same fixture (same provider id, or the same
+competition, phase, home and away — the kickoff is ignored, so a rescheduled match is still the
+same) can't be imported or added into a second round of the season, nor twice into one round
+(`match.alreadyInSeason`); editing a match into one held elsewhere is refused too. Cancelled rounds
+don't hold their matches, so a cancelled round's fixture can go into another one. The reverse
+fixture (away × home) is a different match.
+
 ### Tournament types (certames)
 
 Each **season** runs a `TournamentType` — **Palpitão England** or **FIFA World Cup** — chosen on

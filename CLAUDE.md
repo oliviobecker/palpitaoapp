@@ -153,6 +153,9 @@ UX conventions (mirror existing patterns rather than inventing new ones):
   `styles.scss` (`--radius-sm/--radius/--radius-lg`, `--fs-2xs…--fs-2xl`, `--accent-soft`,
   `--inverse`) instead of literal colours, radii and font sizes. Badges are soft tints: the
   Bootstrap `text-bg-*` classes are remapped globally, `badge-solid` is the loud exception.
+  The one **categorical palette** is the competition colour (`--comp-*` in `styles.scss`, light and
+  dark), used only by the period calendar's lanes, legend and round list — always beside a text
+  label ("PL 16"), never as the only signal.
 - **Lists and tabs:** a list is **one surface with divided rows** (`.list-card` + `.list-row`), not
   a stack of cards; a row of numbers is a `.stat-strip`; tabs are the underlined `.tab-strip`
   (`.tab-strip--sub` for a second level). Admin screens show the list first and open the form from

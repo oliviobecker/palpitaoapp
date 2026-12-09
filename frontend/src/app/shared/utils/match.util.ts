@@ -254,6 +254,14 @@ export function competitionMatchdays(matches: readonly MatchdayCarrier[]): Compe
   }));
 }
 
+/**
+ * The competitions a set of matches takes from more than one round — Premier League 16 and 17
+ * picked together. Rounds the source did not name are left out, as in {@link competitionMatchdays}.
+ */
+export function mixedMatchdays(matches: readonly MatchdayCarrier[]): CompetitionMatchdays[] {
+  return competitionMatchdays(matches).filter((g) => g.matchdays.length > 1);
+}
+
 /** How {@link formatCompetitionMatchdays} words its parts. */
 export interface MatchdayWording {
   /** A cup round on its own: 3 → "3ª fase". */

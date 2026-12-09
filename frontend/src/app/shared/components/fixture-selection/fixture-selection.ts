@@ -5,19 +5,30 @@ import {
   Input,
   OnChanges,
   Output,
+  SimpleChanges,
   computed,
+  inject,
   signal,
 } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '@core/i18n/language.service';
 import { Competition } from '@core/models/enums';
 import { FixtureCandidate } from '@core/models';
 import { LocalDatePipe } from '@shared/pipes/local-date.pipe';
-import { competitionLabel, matchdayKey } from '@shared/utils/match.util';
+import { RoundLabelPipe } from '@shared/pipes/round-label.pipe';
+import {
+  MatchdayCarrier,
+  competitionLabel,
+  listInLocale,
+  matchdayKey,
+} from '@shared/utils/match.util';
 import {
   FixtureDay,
   filterFixtures,
   groupFixturesByDay,
+  isLockedElsewhere,
   matchdayOptions,
+  mixedMatchdaysLabel,
 } from './fixture-selection.util';
 
 export interface FixtureSelectionState {
@@ -25,6 +36,11 @@ export interface FixtureSelectionState {
   leagueOneJustification: string | null;
   /** False when more than one League One match is selected without a justification. */
   canSave: boolean;
+  /**
+   * The competition rounds the selection (with the round's own matches) mixes — "Premier League
+   * 16 e 17" — for the parent to confirm before saving; empty when there is no mix.
+   */
+  mixedMatchdays: string;
 }
 
 /**
@@ -37,15 +53,20 @@ export interface FixtureSelectionState {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-fixture-selection',
-  imports: [TranslatePipe, LocalDatePipe],
+  imports: [TranslatePipe, LocalDatePipe, RoundLabelPipe],
   templateUrl: './fixture-selection.html',
 })
 export class FixtureSelection implements OnChanges {
   @Input() fixtures: FixtureCandidate[] = [];
   @Input() source = '';
+  /** The matches already in the round, so a mix of rounds counts them too. */
+  @Input() existing: readonly MatchdayCarrier[] = [];
   @Output() readonly selectionChange = new EventEmitter<FixtureSelectionState>();
 
+  private readonly translate = inject(TranslateService);
+  private readonly language = inject(LanguageService);
   private readonly fixtureSignal = signal<FixtureCandidate[]>([]);
+  private readonly existingSignal = signal<readonly MatchdayCarrier[]>([]);
   protected readonly selected = signal<Set<string>>(new Set());
   protected readonly filterCompetition = signal<string>('');
   /** `Competition:matchday` of the competition round to show, or '' for all. */
@@ -54,17 +75,35 @@ export class FixtureSelection implements OnChanges {
   protected readonly leagueOneJustification = signal<string>('');
   protected readonly matchdayKey = matchdayKey;
   protected readonly competitionLabel = competitionLabel;
+  protected readonly lockedElsewhere = isLockedElsewhere;
 
-  ngOnChanges(): void {
-    // A new search result resets the selection and filters.
-    this.fixtureSignal.set(this.fixtures);
-    this.selected.set(new Set());
-    this.leagueOneJustification.set('');
-    this.filterCompetition.set('');
-    this.filterMatchday.set('');
-    this.filterTeam.set('');
+  ngOnChanges(changes: SimpleChanges): void {
+    this.existingSignal.set(this.existing);
+    if (changes['fixtures']) {
+      // Another period keeps what is still on the list (the admin widening the days doesn't
+      // lose the picks); a round filter that no longer applies is dropped.
+      const available = new Set(
+        this.fixtures.filter((f) => !isLockedElsewhere(f)).map((f) => f.externalId),
+      );
+      this.fixtureSignal.set(this.fixtures);
+      this.selected.set(new Set([...this.selected()].filter((id) => available.has(id))));
+      if (
+        this.filterMatchday() &&
+        !this.matchdays().some((o) => o.value === this.filterMatchday())
+      ) {
+        this.filterMatchday.set('');
+      }
+    }
     this.emit();
   }
+
+  /** The mix of competition rounds in the selection, worded; empty when none. */
+  protected readonly mixedLabel = computed(() =>
+    mixedMatchdaysLabel([...this.existingSignal(), ...this.selectedFixtures()], {
+      cupRound: (n) => this.translate.instant('matchday.cup', { n }),
+      list: (items) => listInLocale(items, this.language.current()),
+    }),
+  );
 
   /**
    * Only the competitions the results actually contain, in the enum's canonical order —
@@ -124,7 +163,7 @@ export class FixtureSelection implements OnChanges {
   protected selectAll(): void {
     const next = new Set(this.selected());
     for (const f of this.filtered()) {
-      if (!f.isAlreadyAddedToRound) next.add(f.externalId);
+      if (!f.isAlreadyAddedToRound && !isLockedElsewhere(f)) next.add(f.externalId);
     }
     this.selected.set(next);
     this.emit();
@@ -152,6 +191,7 @@ export class FixtureSelection implements OnChanges {
       items,
       leagueOneJustification: justification || null,
       canSave: !this.leagueOneConflict() || !!justification,
+      mixedMatchdays: this.mixedLabel(),
     });
   }
 }

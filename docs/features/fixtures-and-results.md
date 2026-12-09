@@ -18,12 +18,14 @@ alternatives. Switch via `Fixtures:Provider`.
 
 ### How it works
 
-1. In **/admin/rounds/new**, the admin enters name/number, **start date** and **end date**. For the
+1. In **/admin/rounds/new**, the admin enters name/number and picks the **period** on a
+   [calendar of competition rounds](#the-period-calendar). For the
    second list of a week, **Same week as round N** creates it as the next part of the previous
    round (`10.2`, which counts as one round with `10.1` for absences — [Absences](../domain-rules.md#absences)); the preview shows the
    label it will get, and warns when the previous round is already scored (the season is replayed).
-2. Clicks **"Search matches"** → the backend queries the external provider
-   (`POST /api/admin/fixtures/search`) and returns the matches in the period. The request carries
+2. The calendar fetches the matches of the weeks it shows from the external provider
+   (`POST /api/admin/fixtures/search`, silent, once per month shown) and the list under it is the
+   matches of the chosen period — no search button; changing the period re-filters at once. The request carries
    the target season (`seasonId` while creating a round, `roundId` when editing one), so the search
    only asks the provider for the competitions that season's certame runs — an England season never
    queries the World Cup, and the FA Cup is left out when the season has it disabled ([Overview](../domain-rules.md#overview)). Without
@@ -32,8 +34,13 @@ alternatives. Switch via `Fixtures:Provider`.
    (competition, the [competition's own round](#the-competitions-own-round) and search by team),
    **select all**, **clear selection** and a **counter** of selected ones. Each card shows the
    competition with its round ("Premier League · Rodada 15"), date/time, home × away,
-   classic/suggested-multiplier badges and the source.
-4. On save, the system creates the round and imports only the marked matches as `RoundMatch`
+   classic/suggested-multiplier badges and the source. A match **another round of the season
+   already holds** is listed locked, badged "Already in round 9" (the search returns
+   `existingRoundNumber`/`existingRoundPart`): a match goes in [one round per season](../domain-rules.md#round-lifecycle).
+4. When the chosen matches (plus, on the matches screen, those already in the round) mix rounds of
+   one competition — Premier League 16 and 17 — an amber notice names them, and saving or importing
+   asks for confirmation first.
+5. On save, the system creates the round and imports only the marked matches as `RoundMatch`
    (`POST /api/admin/rounds/{roundId}/matches/import`).
 
 The same search/selection panel is available when **editing** an existing round
@@ -41,10 +48,32 @@ The same search/selection panel is available when **editing** an existing round
 as such, and "Add selected matches" imports directly into the round. The `FixtureSelection`
 component is reused on both screens.
 
-On that matches screen the search already runs **automatically on open** (pre-search): the period is
-pre-filled with the round's window when defined, otherwise with the **next 8 days**, and the list is
-ready for selection **if there are matches**. The pre-search is silent — if the external source is
-unavailable, it shows no error toast and the admin proceeds with manual entry.
+On that matches screen the import panel uses the same calendar: the period starts as the round's
+window when defined, otherwise the **next 8 days**, and the list is ready for selection **if there
+are matches**. Fetching is silent — if the external source is unavailable, it shows no error toast
+and the admin proceeds with manual entry.
+
+### The period calendar
+
+`app-period-calendar` (`shared/components/period-calendar`, logic in `period-calendar.util.ts`)
+draws a month with **one lane per competition**; each competition round is a block labelled
+"PL 16" (from [the competition's own round](#the-competitions-own-round); without it, a round is
+inferred — a club playing again starts a new one). Rounds the pool already has are marked on their
+days ("R9").
+
+- **First tap** snaps the period to the rounds played that day: tapping Thursday when the PL 16 and
+  the Championship 21 started on Tuesday starts the period on Tuesday, and the **end is suggested**
+  at the last match of those rounds. "Use Thursday only" undoes the snap.
+- **Second tap** moves an edge: before the start it moves the start (snapped), otherwise the end
+  goes to the last match of that day's rounds. The next tap starts over.
+- **Suggestions** offer the next windows of matches (overlapping rounds merged), and the new-round
+  screen **pre-selects** the first window after the season's last round — the common case is zero taps.
+- Under the calendar, each round of the period shows how many of its matches fall outside it, with
+  **Include** to stretch the period over it; a period spanning two rounds of one competition is flagged.
+- **Type the dates** keeps the native date inputs as a fallback.
+
+`FixtureSearchStore` keeps a pool of the fetched weeks (deduplicating requests in flight) and
+filters it by local day for the chosen period.
 
 **When no match is found**, the new-round screen shows a notice and the button becomes
 **"Create round and add matches manually"** — it creates the round and takes you straight to the
@@ -196,8 +225,9 @@ deduplication, League One limit, `FirstMatchStartsAt`, auditing). `OneFootballFi
 `FixtureDownloadFixtureProviderTests`, `TheSportsDbFixtureProviderTests` and
 `ApiFootballFixtureProviderTests` use an **`HttpMessageHandler` stub** (slug/league, extraction of
 nested match cards, period filter, resilience to partial failure, error handling) — **no test
-touches the network**. On the frontend, `fixtures-import.e2e.ts` exercises search → multi-selection →
-save/import with the API mocked.
+touches the network**. On the frontend, `fixtures-import.e2e.ts` exercises the
+calendar (pre-selected window, tap snapping, locked match, mixed-round confirmation) → multi-selection
+→ save/import with the API mocked.
 
 ## Refreshing results and temporary standings
 

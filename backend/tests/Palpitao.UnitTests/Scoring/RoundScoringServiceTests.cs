@@ -76,25 +76,18 @@ public partial class RoundScoringServiceTests
         return id;
     }
 
-    /// <summary>Big Seven pairs — a classic wherever the ruleset gives classics a value.</summary>
-    private static readonly (Guid Home, Guid Away)[] ClassicPairs =
-    {
-        (SeedIds.Arsenal, SeedIds.Chelsea),
-        (SeedIds.Liverpool, SeedIds.Newcastle),
-    };
-
     /// <summary>A round of neutral (non-classic) pairs: the multiplier comes from the phase alone.</summary>
     private static Task<RoundDto> PublishedRound(
         Kit kit, int number, params (Competition Competition, MatchPhase Phase)[] specs)
-        => PublishedRound(kit, number, TestSeed.NeutralPairs, specs);
+        => PublishedRound(kit, number, TestSeed.NeutralPairFor, specs);
 
     /// <summary>A round of Big Seven pairs, for the classic-multiplier cases.</summary>
     private static Task<RoundDto> PublishedClassicRound(
         Kit kit, int number, params (Competition Competition, MatchPhase Phase)[] specs)
-        => PublishedRound(kit, number, ClassicPairs, specs);
+        => PublishedRound(kit, number, TestSeed.BigSevenPairFor, specs);
 
     private static async Task<RoundDto> PublishedRound(
-        Kit kit, int number, (Guid Home, Guid Away)[] pairs,
+        Kit kit, int number, Func<int, int, (Guid Home, Guid Away)> pairFor,
         (Competition Competition, MatchPhase Phase)[] specs)
     {
         if (specs.Length == 0)
@@ -109,8 +102,8 @@ public partial class RoundScoringServiceTests
             {
                 Competition = specs[i].Competition,
                 Phase = specs[i].Phase,
-                HomeTeamId = pairs[i].Home,
-                AwayTeamId = pairs[i].Away,
+                HomeTeamId = pairFor(number, i).Home,
+                AwayTeamId = pairFor(number, i).Away,
                 StartsAt = Future.AddHours(i),
             }, Admin, Ct);
         }
@@ -328,7 +321,7 @@ public partial class RoundScoringServiceTests
         var millwall = await db.Teams.FirstAsync(t => t.Name == "Millwall", Ct);
         var westHam = await db.Teams.FirstAsync(t => t.Name == "West Ham United", Ct);
 
-        var round = await PublishedRound(kit, 1, [(millwall.Id, westHam.Id)],
+        var round = await PublishedRound(kit, 1, (_, _) => (millwall.Id, westHam.Id),
             [(Competition.Championship, MatchPhase.Regular)]);
         await SavePredictions(kit, round, user, (2, 1));
         await kit.Rounds.LockAsync(round.Id, Admin, Ct);
@@ -352,7 +345,7 @@ public partial class RoundScoringServiceTests
 
         // West Ham (Championship group) x Arsenal (Premier League group) in the FA Cup: both
         // are classic-eligible, but not with each other, so the regular value applies.
-        var round = await PublishedRound(kit, 1, [(westHam.Id, SeedIds.Arsenal)],
+        var round = await PublishedRound(kit, 1, (_, _) => (westHam.Id, SeedIds.Arsenal),
             [(Competition.FACup, MatchPhase.Regular)]);
         await SavePredictions(kit, round, user, (2, 1));
         await kit.Rounds.LockAsync(round.Id, Admin, Ct);

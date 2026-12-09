@@ -1082,3 +1082,242 @@ app-form-field.is-invalid .form-select:focus {
     bottom: 1rem;
   }
 }
+
+// --- Period calendar (shared/components/period-calendar) ----------------------------------
+// The one categorical palette of the app: a colour per competition, used only for the
+// calendar lanes, their legend and the round list under it. The lane's position and its
+// "PL 16" label carry the same meaning, so colour is never the only signal.
+:root {
+  --comp-ink: #ffffff;
+  --comp-PremierLeague: #6d5fd3;
+  --comp-Championship: #0f7a62;
+  --comp-LeagueOne: #c2502a;
+  --comp-FACup: #b03f72;
+  --comp-FifaWorldCup: #2f75c0;
+}
+:root[data-bs-theme='dark'] {
+  --comp-ink: #0e1422;
+  --comp-PremierLeague: #a79ef2;
+  --comp-Championship: #4fd1a5;
+  --comp-LeagueOne: #f2926b;
+  --comp-FACup: #ec93b8;
+  --comp-FifaWorldCup: #7db6f2;
+}
+[data-comp='PremierLeague'] {
+  --comp: var(--comp-PremierLeague);
+}
+[data-comp='Championship'] {
+  --comp: var(--comp-Championship);
+}
+[data-comp='LeagueOne'] {
+  --comp: var(--comp-LeagueOne);
+}
+[data-comp='FACup'] {
+  --comp: var(--comp-FACup);
+}
+[data-comp='FifaWorldCup'] {
+  --comp: var(--comp-FifaWorldCup);
+}
+
+.pc__month {
+  min-width: 9rem;
+  text-align: center;
+  font-weight: 600;
+}
+.pc__chips {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.pc__chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: none;
+  gap: 0.1rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+.pc__chip:hover {
+  border-color: var(--border-strong);
+}
+.pc__chip--on {
+  border-color: var(--bs-primary);
+  background: var(--accent-soft);
+}
+.pc__chip-sub {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.pc__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.pc__swatch {
+  display: inline-block;
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.35rem;
+  border-radius: 2px;
+  background: var(--comp);
+}
+.pc__mark {
+  display: inline-block;
+  margin-right: 0.25rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font-size: var(--fs-2xs);
+  line-height: 1.3;
+  color: var(--muted);
+}
+.pc__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.pc__head {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  padding: 0 0.35rem 0.25rem;
+  border-bottom: 1px solid var(--border);
+  text-transform: lowercase;
+}
+.pc__body--loading {
+  opacity: 0.6;
+}
+.pc__day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 4.5rem;
+  padding: 0.25rem 0 0.4rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+.pc__day:hover {
+  background: var(--surface-2);
+}
+.pc__day:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+.pc__day--past,
+.pc__day--out {
+  color: var(--muted);
+}
+.pc__day--in {
+  background: var(--accent-soft);
+}
+.pc__num {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.375rem;
+  padding: 0 0.35rem;
+  overflow: hidden;
+}
+.pc__n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+}
+.pc__n--today {
+  border: 1px solid var(--border-strong);
+}
+.pc__n--edge {
+  background: var(--bs-primary);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.pc__bar {
+  display: block;
+  height: 1rem;
+  margin-top: 3px;
+  background: var(--comp);
+  color: var(--comp-ink);
+  font-size: var(--fs-2xs);
+  line-height: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pc__bar--empty {
+  background: transparent;
+}
+.pc__bar--first {
+  margin-left: 4px;
+  padding-left: 4px;
+  border-top-left-radius: 3px;
+  border-bottom-left-radius: 3px;
+}
+.pc__bar--last {
+  margin-right: 4px;
+  border-top-right-radius: 3px;
+  border-bottom-right-radius: 3px;
+}
+.pc__bar--faded {
+  opacity: 0.35;
+}
+.pc__bar-label {
+  font-weight: 600;
+}
+.pc__note {
+  min-height: 1.25rem;
+  margin: 0.6rem 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.pc__summary {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.pc__round {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+.pc__round:first-of-type {
+  margin-top: 0.4rem;
+}
+.pc__warn {
+  color: var(--amber-ink);
+  font-size: var(--fs-xs);
+}
+// A phone has no room for labels: the lanes shrink to thin stripes.
+@media (max-width: 575.98px) {
+  .pc__day {
+    min-height: 3.25rem;
+  }
+  .pc__bar {
+    height: 4px;
+    margin-top: 2px;
+  }
+  .pc__bar-label {
+    display: none;
+  }
+  .pc__mark,
+  .pc__mark-legend {
+    display: none;
+  }
+}

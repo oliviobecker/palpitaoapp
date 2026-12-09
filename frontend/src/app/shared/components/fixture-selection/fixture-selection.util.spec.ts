@@ -4,7 +4,9 @@ import { Competition, MatchPhase } from '@core/models/enums';
 import {
   filterFixtures,
   groupFixturesByDay,
+  isLockedElsewhere,
   matchdayOptions,
+  mixedMatchdaysLabel,
   matchdayValue,
 } from './fixture-selection.util';
 
@@ -71,5 +73,25 @@ describe('fixture-selection.util', () => {
 
     expect(groups.map((g) => g.fixtures.map((f) => f.externalId))).toEqual([['a', 'b'], ['e']]);
     expect(groups[0].startsAt).toBe(pl15.startsAt);
+  });
+});
+
+describe('mixed rounds and matches held elsewhere', () => {
+  const wording = {
+    cupRound: (n: number) => `${n}ª fase`,
+    list: (items: string[]) => new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(items),
+  };
+
+  it('names only the competitions that mix rounds', () => {
+    expect(mixedMatchdaysLabel([pl15, pl16, ch21], wording)).toBe('Premier League 15 e 16');
+    expect(mixedMatchdaysLabel([pl15, ch21], wording)).toBe('');
+    // A match whose round is unknown mixes nothing.
+    expect(mixedMatchdaysLabel([pl15, fixture({ externalId: 'z' })], wording)).toBe('');
+  });
+
+  it('locks a fixture another round of the season holds', () => {
+    expect(isLockedElsewhere({ existingRoundNumber: 9 })).toBe(true);
+    expect(isLockedElsewhere({ existingRoundNumber: null })).toBe(false);
+    expect(isLockedElsewhere({})).toBe(false);
   });
 });

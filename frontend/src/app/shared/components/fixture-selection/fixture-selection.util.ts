@@ -1,7 +1,13 @@
 import { FixtureCandidate } from '@core/models';
 import { Competition } from '@core/models/enums';
 import { localIsoDate } from '@shared/utils/fixture.util';
-import { COMPETITION_ORDER } from '@shared/utils/match.util';
+import {
+  COMPETITION_ORDER,
+  MatchdayCarrier,
+  MatchdayWording,
+  formatCompetitionMatchdays,
+  mixedMatchdays,
+} from '@shared/utils/match.util';
 
 /** One entry of the "which round of the competition" filter. */
 export interface MatchdayOption {
@@ -57,6 +63,28 @@ export function matchdayOptions(
       COMPETITION_ORDER.indexOf(a.competition) - COMPETITION_ORDER.indexOf(b.competition) ||
       a.matchday - b.matchday,
   );
+}
+
+/** True when another round of the season already holds the fixture: it can't be picked. */
+export function isLockedElsewhere(f: Pick<FixtureCandidate, 'existingRoundNumber'>): boolean {
+  return f.existingRoundNumber != null;
+}
+
+/**
+ * The rounds of the competitions a set of matches mixes — "Premier League 16 e 17" — worded for
+ * the warning and the confirmation; empty when every competition sticks to one round.
+ */
+export function mixedMatchdaysLabel(
+  matches: readonly MatchdayCarrier[],
+  wording: MatchdayWording,
+): string {
+  const mixed = new Set(mixedMatchdays(matches).map((g) => g.competition));
+  return mixed.size === 0
+    ? ''
+    : formatCompetitionMatchdays(
+        matches.filter((m) => mixed.has(m.competition)),
+        wording,
+      );
 }
 
 /** The fixtures that pass every filter set. */

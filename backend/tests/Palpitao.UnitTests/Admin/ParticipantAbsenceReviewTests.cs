@@ -73,8 +73,8 @@ public class ParticipantAbsenceReviewTests
         {
             Competition = Competition.Championship,
             Phase = MatchPhase.Regular,
-            HomeTeamId = TestSeed.NeutralPairs[0].Home,
-            AwayTeamId = TestSeed.NeutralPairs[0].Away,
+            HomeTeamId = TestSeed.NeutralPairFor(number, 0).Home,
+            AwayTeamId = TestSeed.NeutralPairFor(number, 0).Away,
             StartsAt = Future,
         }, Admin, Ct);
         return await rounds.PublishAsync(round.Id, Admin, Ct);

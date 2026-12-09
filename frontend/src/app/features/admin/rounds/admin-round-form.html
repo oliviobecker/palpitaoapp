@@ -85,54 +85,54 @@
         </div>
       </app-form-field>
 
-      <div class="row g-3">
-        <div class="col-6">
-          <app-form-field
-            [label]="'roundForm.startDate' | translate"
-            forId="rf-startDate"
-            [control]="form.controls.startDate"
-            [errors]="{ default: 'validation.required' | translate }"
-          >
-            <div class="input-group input-group-lg">
-              <span class="input-group-text"><app-icon name="calendar-days" [size]="16" /></span>
+      <app-period-calendar
+        [fixtures]="pool()"
+        [start]="startDate()"
+        [end]="endDate()"
+        [rounds]="seasonRounds()"
+        [loading]="searching()"
+        (rangeChange)="onPeriod($event)"
+        (visibleChange)="onVisible($event)"
+      />
+
+      <details class="small">
+        <summary class="text-muted">{{ 'fixtures.typeDates' | translate }}</summary>
+        <div class="row g-3 mt-0">
+          <div class="col-6">
+            <app-form-field
+              [label]="'roundForm.startDate' | translate"
+              forId="rf-startDate"
+              [control]="form.controls.startDate"
+              [errors]="{ default: 'validation.required' | translate }"
+            >
               <input
                 id="rf-startDate"
                 type="date"
                 class="form-control"
                 formControlName="startDate"
+                (input)="onTypedDate()"
               />
-            </div>
-          </app-form-field>
+            </app-form-field>
+          </div>
+          <div class="col-6">
+            <app-form-field
+              [label]="'roundForm.endDate' | translate"
+              forId="rf-endDate"
+              [control]="form.controls.endDate"
+              [errors]="{ default: 'validation.required' | translate }"
+              [forceError]="dateRangeInvalid() ? ('fixtures.endBeforeStart' | translate) : ''"
+            >
+              <input
+                id="rf-endDate"
+                type="date"
+                class="form-control"
+                formControlName="endDate"
+                (input)="onTypedDate()"
+              />
+            </app-form-field>
+          </div>
         </div>
-        <div class="col-6">
-          <app-form-field
-            [label]="'roundForm.endDate' | translate"
-            forId="rf-endDate"
-            [control]="form.controls.endDate"
-            [errors]="{ default: 'validation.required' | translate }"
-            [forceError]="dateRangeInvalid() ? ('fixtures.endBeforeStart' | translate) : ''"
-          >
-            <div class="input-group input-group-lg">
-              <span class="input-group-text"><app-icon name="calendar-days" [size]="16" /></span>
-              <input id="rf-endDate" type="date" class="form-control" formControlName="endDate" />
-            </div>
-          </app-form-field>
-        </div>
-      </div>
-
-      <hr class="my-1" />
-
-      <button
-        type="button"
-        class="btn btn-soft-primary btn-lg w-100"
-        [disabled]="!canSearch() || searching()"
-        (click)="search()"
-      >
-        @if (searching()) {
-          <span class="spinner-border spinner-border-sm me-2"></span>
-        }
-        <app-icon name="search" [size]="16" /> {{ 'fixtures.searchButton' | translate }}
-      </button>
+      </details>
     </form>
   </div>
 </div>

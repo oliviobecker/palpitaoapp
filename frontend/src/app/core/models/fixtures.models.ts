@@ -15,6 +15,13 @@ export interface FixtureCandidate {
   isClassicMatch: boolean;
   suggestedMultiplier: number;
   isAlreadyAddedToRound: boolean;
+  /**
+   * Another round of the same season already holds this match ("Rodada 9"): a match can be in
+   * one round per season only, so the picker locks it. Null/absent when free.
+   */
+  existingRoundNumber?: number | null;
+  /** The part of that round ("10.2" → 2), 0 for a standalone round. */
+  existingRoundPart?: number | null;
 }
 
 export interface SearchFixturesResponse {

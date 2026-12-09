@@ -535,6 +535,43 @@
       "Championship": "Championship",
       "LeagueOne": "League One",
       "FifaWorldCup": "FIFA World Cup"
+    },
+    "inOtherRound": "Already in round {{round}}",
+    "mixedWarning": "You picked matches from more than one round of the same competition: {{list}}.",
+    "mixedConfirmTitle": "Mixed rounds",
+    "mixedConfirm": "The matches come from more than one round of the same competition: {{list}}. Save anyway?",
+    "mixedConfirmOk": "Save anyway",
+    "typeDates": "Type the dates"
+  },
+  "periodCalendar": {
+    "title": "Round period",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "suggestions": "Suggestions: next match windows",
+    "games": "{{count}} match(es)",
+    "legendRound": "round already created",
+    "hint": "Tap a day: the period snaps to the rounds played on it.",
+    "loading": "Loading the month’s matches…",
+    "noFixtures": "No matches found in these weeks. Pick the period by tapping the days.",
+    "noteNoGames": "No matches on {{day}}. Tap the last day.",
+    "noteStartsEarlier": "Starts {{day}}, when {{rounds}} start(s).",
+    "noteSuggestedEnd": "Suggested end: {{day}}, the last match of those rounds. Tap another day to change it.",
+    "noteStartMoved": "Start moved to {{day}}.",
+    "noteEndSnapped": "End moved to {{day}}, the last match of {{rounds}}.",
+    "noteEndMoved": "Ends {{day}}.",
+    "onlyThisDay": "Use {{day}} only",
+    "summary": "{{days}} day(s) · {{count}} match(es)",
+    "outside": "{{count}} of {{total}} matches left out ({{days}})",
+    "include": "Include",
+    "mixed": "The period spans more than one {{competition}} round.",
+    "dayGames": "{{round}}: {{count}} match(es)",
+    "noGames": "no matches",
+    "short": {
+      "PremierLeague": "PL",
+      "Championship": "CH",
+      "LeagueOne": "L1",
+      "FACup": "FA",
+      "FifaWorldCup": "WC"
     }
   },
   "roundDetail": {

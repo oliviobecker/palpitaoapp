@@ -38,6 +38,8 @@ import { Loading } from '@shared/components/loading/loading';
 import { MatchList } from '@shared/components/match-list/match-list';
 import { MatchdaySummary } from '@shared/components/matchday-summary/matchday-summary';
 import { PageHeader } from '@shared/components/page-header/page-header';
+import { PeriodCalendar } from '@shared/components/period-calendar/period-calendar';
+import { DayRange } from '@shared/components/period-calendar/period-calendar.util';
 import { isoDateFromToday, toImportItem } from '@shared/utils/fixture.util';
 import { adminRoundCrumbs } from '../shared/admin-crumbs.util';
 import { parseMatchday } from './admin-matches.util';
@@ -58,6 +60,7 @@ import { FixtureSearchStore, isRangeInvalid } from './fixture-search.store';
     MatchList,
     MatchdaySummary,
     PageHeader,
+    PeriodCalendar,
   ],
   templateUrl: './admin-matches.html',
   styles: [
@@ -223,15 +226,29 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
   protected readonly importing = signal(false);
   protected readonly source = this.fixtureSearch.source;
   protected readonly fixtures = this.fixtureSearch.fixtures;
+  protected readonly pool = this.fixtureSearch.pool;
   protected readonly selection = this.fixtureSearch.selection;
 
   protected readonly searchForm = this.fb.nonNullable.group({
     startDate: [''],
     endDate: [''],
   });
+  protected readonly searchStart = toSignal(this.searchForm.controls.startDate.valueChanges, {
+    initialValue: '',
+  });
+  protected readonly searchEnd = toSignal(this.searchForm.controls.endDate.valueChanges, {
+    initialValue: '',
+  });
+  /** The weeks the import calendar shows. */
+  private visible: DayRange | null = null;
 
   ngOnInit(): void {
     this.roundId = this.route.snapshot.paramMap.get('id') ?? '';
+    this.fixtureSearch.setScope({ roundId: this.roundId });
+    // Any period change — calendar or typed — re-filters the list, no search button needed.
+    this.searchForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.applyPeriod());
     this.load();
   }
 
@@ -255,15 +272,14 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
           this.loadScoringConfig(round.seasonId);
           // Apply season-type-aware defaults to the (empty) add form.
           this.resetForm();
-          // Default the fixture-search window to the round's own period when set,
-          // otherwise to the next 8 days, and run a pre-search so the list is ready.
+          // Default the import period to the round's own, otherwise to the next 8 days.
           const start = round.startDate?.slice(0, 10) ?? isoDateFromToday(0);
           const end = round.endDate?.slice(0, 10) ?? isoDateFromToday(8);
           this.searchForm.patchValue({ startDate: start, endDate: end });
           this.loading.set(false);
           if (this.editableStatus(round)) {
             this.panel.set(round.matches.length === 0 ? 'import' : null);
-            this.preSearch();
+            this.applyPeriod();
           } else {
             this.panel.set(null);
           }
@@ -277,19 +293,6 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
 
   private editableStatus(round: Round): boolean {
     return round.status === RoundStatus.Draft || round.status === RoundStatus.Published;
-  }
-
-  /**
-   * Automatic pre-search on load: populates the fixture list silently (no error
-   * toast if the source is down) and only reveals it when there are results.
-   */
-  private preSearch(): void {
-    if (!this.canSearch()) return;
-    this.fixtureSearch.search(
-      this.searchForm.getRawValue(),
-      { roundId: this.roundId },
-      { silent: true },
-    );
   }
 
   reload(): void {
@@ -316,23 +319,44 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
     return isRangeInvalid(startDate, endDate);
   }
 
-  protected canSearch(): boolean {
-    const { startDate, endDate } = this.searchForm.getRawValue();
-    return !!startDate && !!endDate && !this.searchRangeInvalid();
+  /** The import calendar shows other weeks: fetch them (once). */
+  protected onVisible(range: DayRange): void {
+    this.visible = range;
+    this.fixtureSearch.ensureLoaded(range);
   }
 
-  protected searchFixtures(): void {
-    if (!this.canSearch()) return;
-    this.fixtureSearch.search(this.searchForm.getRawValue(), { roundId: this.roundId });
+  protected onPeriod(range: DayRange): void {
+    this.searchForm.patchValue({ startDate: range.start, endDate: range.end });
+  }
+
+  /** Only while the import panel is open: a closed panel fetches nothing. */
+  private applyPeriod(): void {
+    if (this.panel() !== 'import') return;
+    const { startDate, endDate } = this.searchForm.getRawValue();
+    if (startDate && endDate && !isRangeInvalid(startDate, endDate)) {
+      this.fixtureSearch.select({ start: startDate, end: endDate });
+    }
   }
 
   protected onSelection(state: FixtureSelectionState): void {
     this.selection.set(state);
   }
 
-  protected importSelected(): void {
+  protected async importSelected(): Promise<void> {
     const state = this.selection();
     if (state.items.length === 0 || !state.canSave) return;
+    if (
+      state.mixedMatchdays &&
+      !(await this.confirm.ask(
+        this.translate.instant('fixtures.mixedConfirm', { list: state.mixedMatchdays }),
+        {
+          title: this.translate.instant('fixtures.mixedConfirmTitle'),
+          confirmText: this.translate.instant('fixtures.mixedConfirmOk'),
+        },
+      ))
+    ) {
+      return;
+    }
     this.importing.set(true);
     this.fixturesApi
       .importFixtures(this.roundId, {
@@ -350,8 +374,10 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
           );
           this.importing.set(false);
           this.panel.set(null);
-          this.searched.set(false);
-          this.fixtures.set([]);
+          // The "already added" flags are stale now: fetch the weeks again next time.
+          this.fixtureSearch.reset();
+          if (this.visible) this.fixtureSearch.ensureLoaded(this.visible);
+          this.applyPeriod();
           this.reload();
         },
         error: () => this.importing.set(false),
@@ -367,6 +393,7 @@ export class AdminMatches implements OnInit, HasUnsavedChanges {
   protected openImport(): void {
     this.resetForm();
     this.panel.set('import');
+    this.applyPeriod();
   }
 
   protected closePanel(): void {

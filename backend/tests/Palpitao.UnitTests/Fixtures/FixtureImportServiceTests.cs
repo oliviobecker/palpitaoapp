@@ -741,4 +741,104 @@ public class FixtureImportServiceTests
 
         Assert.Equal("round.cannotEditClosed", ex.Key);
     }
+
+    // --- One match, one round per season -----------------------------------
+    [Fact]
+    public async Task Search_flags_a_fixture_already_in_another_round_of_the_season()
+    {
+        using var db = CreateContext();
+        var first = CreateDraftRound(db, 1);
+        var second = CreateDraftRound(db, 2);
+        var provider = new FakeFixtureProvider
+        {
+            Fixtures = { Fixture("Arsenal", "Chelsea", new DateTime(2026, 8, 15, 13, 30, 0, DateTimeKind.Utc)) },
+        };
+        var service = CreateService(db, provider);
+        await service.ImportAsync(first, new ImportFixturesRequest
+        {
+            Fixtures = provider.Fixtures.Select(ToImport).ToList(),
+        }, Admin, Ct);
+
+        var creating = await service.SearchAsync(SearchWindow(seasonId: SeasonId), Admin, Ct);
+        Assert.Equal(1, creating.Fixtures.Single().ExistingRoundNumber);
+        Assert.Equal(0, creating.Fixtures.Single().ExistingRoundPart);
+
+        var other = await service.SearchAsync(SearchWindow(roundId: second), Admin, Ct);
+        Assert.Equal(1, other.Fixtures.Single().ExistingRoundNumber);
+
+        // In its own round it is "already added", not held elsewhere.
+        var own = await service.SearchAsync(SearchWindow(roundId: first), Admin, Ct);
+        Assert.Null(own.Fixtures.Single().ExistingRoundNumber);
+        Assert.True(own.Fixtures.Single().IsAlreadyAddedToRound);
+    }
+
+    [Fact]
+    public async Task Import_refuses_a_fixture_already_in_another_round_even_when_rescheduled()
+    {
+        using var db = CreateContext();
+        var first = CreateDraftRound(db, 1);
+        var second = CreateDraftRound(db, 2);
+        var service = CreateService(db, new FakeFixtureProvider());
+        var original = Fixture("Arsenal", "Chelsea", new DateTime(2026, 8, 15, 13, 30, 0, DateTimeKind.Utc), externalId: "a");
+        await service.ImportAsync(first, new ImportFixturesRequest { Fixtures = { ToImport(original) } }, Admin, Ct);
+
+        // Moved to midweek, under another provider id: still the same league pairing.
+        var moved = Fixture("Arsenal", "Chelsea", new DateTime(2026, 8, 19, 19, 0, 0, DateTimeKind.Utc), externalId: "b");
+        var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => service.ImportAsync(
+            second, new ImportFixturesRequest { Fixtures = { ToImport(moved) } }, Admin, Ct));
+
+        Assert.Equal("match.alreadyInSeason", ex.Key);
+        Assert.Empty(db.RoundMatches.Where(m => m.RoundId == second));
+    }
+
+    [Fact]
+    public async Task Import_refuses_the_same_provider_id_in_another_round()
+    {
+        using var db = CreateContext();
+        var first = CreateDraftRound(db, 1);
+        var second = CreateDraftRound(db, 2);
+        var service = CreateService(db, new FakeFixtureProvider());
+        await service.ImportAsync(first, new ImportFixturesRequest
+        {
+            Fixtures = { ToImport(Fixture("Arsenal", "Chelsea", new DateTime(2026, 8, 15, 13, 30, 0, DateTimeKind.Utc), externalId: "of-1")) },
+        }, Admin, Ct);
+
+        // The feed renamed a club, but it is the same fixture id.
+        var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => service.ImportAsync(second, new ImportFixturesRequest
+        {
+            Fixtures = { ToImport(Fixture("Arsenal FC", "Chelsea FC", new DateTime(2026, 8, 15, 13, 30, 0, DateTimeKind.Utc), externalId: "of-1")) },
+        }, Admin, Ct));
+
+        Assert.Equal("match.alreadyInSeason", ex.Key);
+    }
+
+    [Fact]
+    public async Task Import_allows_the_reverse_fixture_and_a_match_freed_by_a_cancelled_round()
+    {
+        using var db = CreateContext();
+        var first = CreateDraftRound(db, 1);
+        var second = CreateDraftRound(db, 2);
+        var service = CreateService(db, new FakeFixtureProvider());
+        var kickoff = new DateTime(2026, 8, 15, 13, 30, 0, DateTimeKind.Utc);
+        await service.ImportAsync(first, new ImportFixturesRequest
+        {
+            Fixtures = { ToImport(Fixture("Arsenal", "Chelsea", kickoff, externalId: "x1")) },
+        }, Admin, Ct);
+
+        // The return leg is another match.
+        await service.ImportAsync(second, new ImportFixturesRequest
+        {
+            Fixtures = { ToImport(Fixture("Chelsea", "Arsenal", kickoff.AddMonths(4), externalId: "x2")) },
+        }, Admin, Ct);
+
+        // Once its round is cancelled, the first match may be used again.
+        db.Rounds.Single(r => r.Id == first).Status = RoundStatus.Cancelled;
+        db.SaveChanges();
+        var response = await service.ImportAsync(second, new ImportFixturesRequest
+        {
+            Fixtures = { ToImport(Fixture("Arsenal", "Chelsea", kickoff, externalId: "x1")) },
+        }, Admin, Ct);
+
+        Assert.Equal(1, response.ImportedCount);
+    }
 }

@@ -22,7 +22,36 @@ public static class TestSeed
         (Guid.Parse("55555555-5555-5555-5555-555555555504"), "Neutral County"),
         (Guid.Parse("55555555-5555-5555-5555-555555555505"), "Neutral Albion"),
         (Guid.Parse("55555555-5555-5555-5555-555555555506"), "Neutral Town"),
+        (Guid.Parse("55555555-5555-5555-5555-555555555507"), "Neutral Borough"),
+        (Guid.Parse("55555555-5555-5555-5555-555555555508"), "Neutral Harbour"),
     };
+
+    private static readonly Guid[] BigSeven =
+    {
+        SeedIds.Arsenal, SeedIds.Chelsea, SeedIds.Liverpool, SeedIds.ManchesterCity,
+        SeedIds.ManchesterUnited, SeedIds.Newcastle, SeedIds.Tottenham,
+    };
+
+    /// <summary>
+    /// A neutral pair no other (round, slot) of a test season gets. A real match may be in one
+    /// round per season only, so a test that builds several rounds can't reuse one pairing.
+    /// </summary>
+    public static (Guid Home, Guid Away) NeutralPairFor(int round, int slot)
+        => DistinctPair(NeutralTeams.Select(t => t.Id).ToArray(), (round - 1) * 6 + slot);
+
+    /// <summary>A Big Seven pair (so a classic) unique per (round, slot), like <see cref="NeutralPairFor"/>.</summary>
+    public static (Guid Home, Guid Away) BigSevenPairFor(int round, int slot)
+        => DistinctPair(BigSeven, (round - 1) * 4 + slot);
+
+    /// <summary>The k-th ordered pair of distinct clubs from the list (wrapping past the last).</summary>
+    private static (Guid Home, Guid Away) DistinctPair(IReadOnlyList<Guid> teams, int k)
+    {
+        var others = teams.Count - 1;
+        k %= teams.Count * others;
+        var home = k / others;
+        var away = k % others;
+        return (teams[home], teams[away >= home ? away + 1 : away]);
+    }
 
     /// <summary>The <see cref="NeutralTeams"/> as home/away pairs, in declaration order.</summary>
     public static readonly (Guid Home, Guid Away)[] NeutralPairs = NeutralTeams

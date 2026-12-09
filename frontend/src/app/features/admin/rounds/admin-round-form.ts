@@ -4,10 +4,13 @@ import {
   ChangeDetectionStrategy,
   DestroyRef,
   OnInit,
+  computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -15,6 +18,7 @@ import { forkJoin } from 'rxjs';
 import { HasUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { LanguageService } from '@core/i18n/language.service';
 import { RoundSummary, Season } from '@core/models';
+import { ConfirmService } from '@core/notifications/confirm.service';
 import { ToastService } from '@core/notifications/toast.service';
 import { RoundsService } from '@core/services/rounds.service';
 import { SeasonsService } from '@core/services/seasons.service';
@@ -25,8 +29,15 @@ import {
 import { FormField } from '@shared/components/form-field/form-field';
 import { Icon } from '@shared/components/icon/icon';
 import { PageHeader } from '@shared/components/page-header/page-header';
+import { PeriodCalendar } from '@shared/components/period-calendar/period-calendar';
+import {
+  DayRange,
+  buildMatchdays,
+  defaultPeriod,
+  lastRoundEnd,
+} from '@shared/components/period-calendar/period-calendar.util';
 import { RoundLabelPipe } from '@shared/pipes/round-label.pipe';
-import { isoDateFromToday, toImportItem } from '@shared/utils/fixture.util';
+import { isoDateFromToday, localIsoDate, toImportItem } from '@shared/utils/fixture.util';
 import { joinPreview, ordinalRoundName } from '@shared/utils/round-name.util';
 import { FixtureSearchStore, isRangeInvalid } from './fixture-search.store';
 
@@ -41,6 +52,7 @@ import { FixtureSearchStore, isRangeInvalid } from './fixture-search.store';
     FormField,
     Icon,
     PageHeader,
+    PeriodCalendar,
     RoundLabelPipe,
   ],
   templateUrl: './admin-round-form.html',
@@ -50,6 +62,7 @@ export class AdminRoundForm implements OnInit, HasUnsavedChanges {
   private readonly roundsApi = inject(RoundsService);
   private readonly fixturesApi = inject(AdminFixturesService);
   private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmService);
   private readonly fb = inject(FormBuilder);
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
@@ -67,6 +80,7 @@ export class AdminRoundForm implements OnInit, HasUnsavedChanges {
   protected readonly searchError = this.fixtureSearch.searchError;
   protected readonly source = this.fixtureSearch.source;
   protected readonly fixtures = this.fixtureSearch.fixtures;
+  protected readonly pool = this.fixtureSearch.pool;
   protected readonly selection = this.fixtureSearch.selection;
 
   protected readonly form = this.fb.nonNullable.group({
@@ -75,10 +89,29 @@ export class AdminRoundForm implements OnInit, HasUnsavedChanges {
     /** Play the new round as the next part of the previous round ("10.2"). */
     joinPreviousWeek: [false],
     title: [''],
-    // Default the round window to today → +10 days (admin can adjust).
-    startDate: [isoDateFromToday(0), Validators.required],
-    endDate: [isoDateFromToday(10), Validators.required],
+    // Filled by the calendar: the first window of games after the last round, until the admin
+    // picks (or types) another period.
+    startDate: ['', Validators.required],
+    endDate: ['', Validators.required],
   });
+
+  protected readonly startDate = toSignal(this.form.controls.startDate.valueChanges, {
+    initialValue: '',
+  });
+  protected readonly endDate = toSignal(this.form.controls.endDate.valueChanges, {
+    initialValue: '',
+  });
+  private readonly seasonId = toSignal(this.form.controls.seasonId.valueChanges, {
+    initialValue: '',
+  });
+  /** The season's rounds already created, marked on the calendar. */
+  protected readonly seasonRounds = computed(() =>
+    this.rounds().filter((r) => r.seasonId === this.seasonId()),
+  );
+  /** Once the admin picks or types a period, the default no longer moves it. */
+  private periodChosen = false;
+  /** The weeks the calendar shows, fetched whenever the scope (season) changes. */
+  private visible: DayRange | null = null;
 
   constructor() {
     // Keep the name in sync with the number while it's still auto-generated.
@@ -97,7 +130,23 @@ export class AdminRoundForm implements OnInit, HasUnsavedChanges {
     // the search is scoped to the season's certame, so they differ per season.
     this.form.controls.seasonId.valueChanges.pipe(takeUntilDestroyed()).subscribe((seasonId) => {
       this.applyNextNumber(seasonId);
-      this.preSearch();
+      this.fixtureSearch.setScope({ seasonId: seasonId || undefined });
+      if (this.visible) this.fixtureSearch.ensureLoaded(this.visible);
+      this.applyPeriod();
+    });
+    // Any period change — calendar or typed — re-filters the list, no search button needed.
+    this.form.controls.startDate.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.applyPeriod());
+    this.form.controls.endDate.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.applyPeriod());
+    // Until the admin picks, the period follows the first window of games after the last round.
+    effect(() => {
+      const pool = this.pool();
+      const rounds = this.seasonRounds();
+      if (this.fixtureSearch.searching() || this.periodChosen) return;
+      untracked(() => this.applyDefaultPeriod(pool, rounds));
     });
   }
 
@@ -109,13 +158,12 @@ export class AdminRoundForm implements OnInit, HasUnsavedChanges {
         this.rounds.set(Array.isArray(rounds) ? rounds : []);
         const active = seasons.find((s) => s.isActive);
         if (active) {
-          // Cascades: seasonId → next number → auto name → pre-search.
+          // Cascades: seasonId → next number → auto name → the season's fixtures.
           this.form.patchValue({ seasonId: active.id });
         } else {
           this.applyNextNumber('');
-          // No season to scope by, but the default window (today → +10) is still worth
-          // pre-searching so suggestions are ready.
-          this.preSearch();
+          // No season to scope by, but the calendar's weeks are still worth fetching.
+          if (this.visible) this.fixtureSearch.ensureLoaded(this.visible);
         }
       });
   }
@@ -160,36 +208,49 @@ export class AdminRoundForm implements OnInit, HasUnsavedChanges {
     }
   }
 
-  /**
-   * Automatic pre-search on load: populates the fixture list silently (no error
-   * toast if the source is down) and only reveals it when there are results.
-   */
-  private preSearch(): void {
-    if (!this.canSearch()) return;
-    const { startDate, endDate, seasonId } = this.form.getRawValue();
-    this.fixtureSearch.search(
-      { startDate, endDate },
-      { seasonId: seasonId || undefined },
-      { silent: true },
-    );
+  // --- Period -------------------------------------------------------------
+  /** The calendar shows other weeks: fetch them (once). */
+  protected onVisible(range: DayRange): void {
+    this.visible = range;
+    if (this.seasons().length > 0) this.fixtureSearch.ensureLoaded(range);
   }
 
-  // --- Date helpers -------------------------------------------------------
+  /** A tap, a suggestion or an "include" on the calendar. */
+  protected onPeriod(range: DayRange): void {
+    this.periodChosen = true;
+    this.form.patchValue({ startDate: range.start, endDate: range.end });
+    this.form.markAsDirty();
+  }
+
+  /** Typed dates count as the admin's choice too. */
+  protected onTypedDate(): void {
+    this.periodChosen = true;
+  }
+
+  private applyDefaultPeriod(
+    pool: Parameters<typeof buildMatchdays>[0],
+    rounds: readonly RoundSummary[],
+  ): void {
+    if (!this.visible) return;
+    const today = localIsoDate(new Date());
+    const found = defaultPeriod(buildMatchdays(pool), lastRoundEnd(rounds), today);
+    const { startDate, endDate } = this.form.getRawValue();
+    const range = found ?? (startDate ? null : { start: today, end: isoDateFromToday(10) });
+    if (range && (range.start !== startDate || range.end !== endDate)) {
+      this.form.patchValue({ startDate: range.start, endDate: range.end });
+    }
+  }
+
+  private applyPeriod(): void {
+    const { startDate, endDate } = this.form.getRawValue();
+    if (startDate && endDate && !isRangeInvalid(startDate, endDate)) {
+      this.fixtureSearch.select({ start: startDate, end: endDate });
+    }
+  }
+
   protected dateRangeInvalid(): boolean {
     const { startDate, endDate } = this.form.getRawValue();
     return isRangeInvalid(startDate, endDate);
-  }
-
-  protected canSearch(): boolean {
-    const { startDate, endDate } = this.form.getRawValue();
-    return !!startDate && !!endDate && !this.dateRangeInvalid();
-  }
-
-  // --- Search -------------------------------------------------------------
-  protected search(): void {
-    if (!this.canSearch()) return;
-    const { startDate, endDate, seasonId } = this.form.getRawValue();
-    this.fixtureSearch.search({ startDate, endDate }, { seasonId: seasonId || undefined });
   }
 
   protected onSelection(state: FixtureSelectionState): void {
@@ -197,12 +258,13 @@ export class AdminRoundForm implements OnInit, HasUnsavedChanges {
   }
 
   // --- Save ---------------------------------------------------------------
-  protected save(): void {
+  protected async save(): Promise<void> {
     const state = this.selection();
     if (this.form.invalid || this.dateRangeInvalid() || !state.canSave) {
       this.form.markAllAsTouched();
       return;
     }
+    if (state.mixedMatchdays && !(await this.confirmMixed(state.mixedMatchdays))) return;
     this.saving.set(true);
     const { seasonId, number, joinPreviousWeek, title, startDate, endDate } =
       this.form.getRawValue();
@@ -250,5 +312,13 @@ export class AdminRoundForm implements OnInit, HasUnsavedChanges {
         },
         error: () => this.saving.set(false),
       });
+  }
+
+  /** Matches from two rounds of one competition (PL 16 and 17) need the admin's yes. */
+  private confirmMixed(list: string): Promise<boolean> {
+    return this.confirm.ask(this.translate.instant('fixtures.mixedConfirm', { list }), {
+      title: this.translate.instant('fixtures.mixedConfirmTitle'),
+      confirmText: this.translate.instant('fixtures.mixedConfirmOk'),
+    });
   }
 }
