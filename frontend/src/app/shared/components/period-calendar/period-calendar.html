@@ -1,0 +1,182 @@
+<div class="pc">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+    <span class="fw-semibold text-nowrap">{{ 'periodCalendar.title' | translate }}</span>
+    <div class="d-flex align-items-center gap-1">
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        [attr.aria-label]="'periodCalendar.prevMonth' | translate"
+        (click)="shift(-1)"
+      >
+        <app-icon name="chevron-left" [size]="16" />
+      </button>
+      <span class="pc__month" aria-live="polite">{{ monthTitle() }}</span>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        [attr.aria-label]="'periodCalendar.nextMonth' | translate"
+        (click)="shift(1)"
+      >
+        <app-icon name="chevron-right" [size]="16" />
+      </button>
+    </div>
+  </div>
+
+  @if (suggestions().length > 0) {
+    <div class="section-label mb-1">{{ 'periodCalendar.suggestions' | translate }}</div>
+    <div class="pc__chips mb-3">
+      @for (w of suggestions(); track w.range.start) {
+        <button
+          type="button"
+          class="pc__chip"
+          [class.pc__chip--on]="w.active"
+          [attr.aria-pressed]="w.active"
+          (click)="chooseWindow(w.range)"
+        >
+          <span class="fw-semibold">{{ rangeLabel(w.range) }}</span>
+          <span class="pc__chip-sub">
+            @for (b of w.blocks; track b.key; let last = $last) {
+              {{ blockLabel(b) }}{{ last ? '' : ' · ' }}
+            }
+            · {{ 'periodCalendar.games' | translate: { count: w.total } }}
+          </span>
+        </button>
+      }
+    </div>
+  }
+
+  @if (lanes().length > 0 || rounds().length > 0) {
+    <div class="pc__legend mb-1">
+      @for (c of lanes(); track c) {
+        <span><span class="pc__swatch" [attr.data-comp]="c"></span>{{ competitionName(c) }}</span>
+      }
+      @if (rounds().length > 0) {
+        <span class="pc__mark-legend"
+          ><span class="pc__mark">R</span>{{ 'periodCalendar.legendRound' | translate }}</span
+        >
+      }
+    </div>
+  }
+
+  <div class="pc__grid pc__head" aria-hidden="true">
+    @for (w of weekdays(); track $index) {
+      <div>{{ w }}</div>
+    }
+  </div>
+  <div class="pc__body" [class.pc__body--loading]="loading()" role="grid">
+    @for (week of weeks(); track week[0].day) {
+      <div class="pc__grid" role="row">
+        @for (c of week; track c.day) {
+          <button
+            type="button"
+            role="gridcell"
+            class="pc__day"
+            [class.pc__day--out]="!c.inMonth"
+            [class.pc__day--past]="c.past"
+            [class.pc__day--in]="c.inRange"
+            [attr.data-day]="c.day"
+            [attr.aria-label]="c.aria"
+            [attr.aria-selected]="c.inRange"
+            [attr.tabindex]="c.edge || (c.today && !range()) ? 0 : -1"
+            (click)="tap(c.day)"
+            (keydown)="onKey($event, c.day)"
+          >
+            <span class="pc__num">
+              <span
+                class="pc__n"
+                [class.pc__n--edge]="c.edge"
+                [class.pc__n--today]="c.today && !c.edge"
+                >{{ c.label }}</span
+              >
+              @for (m of c.marks; track m) {
+                <span class="pc__mark">{{ m }}</span>
+              }
+            </span>
+            @for (l of c.lanes; track l.competition) {
+              @if (l.block; as b) {
+                <span
+                  class="pc__bar"
+                  [attr.data-comp]="l.competition"
+                  [class.pc__bar--first]="l.first"
+                  [class.pc__bar--last]="l.last"
+                  [class.pc__bar--faded]="l.faded"
+                >
+                  @if (l.first) {
+                    <span class="pc__bar-label">{{ blockLabel(b) }}</span>
+                  }
+                </span>
+              } @else {
+                <span class="pc__bar pc__bar--empty"></span>
+              }
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <p class="pc__note" aria-live="polite">
+    @if (note(); as n) {
+      {{ n }}
+      @if (canUseOnlyDay()) {
+        <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="useOnlyDay()">
+          {{ 'periodCalendar.onlyThisDay' | translate: { day: dayLabel(lastPick()!.day) } }}
+        </button>
+      }
+    } @else if (loading()) {
+      {{ 'periodCalendar.loading' | translate }}
+    } @else if (lanes().length === 0) {
+      {{ 'periodCalendar.noFixtures' | translate }}
+    } @else if (!range()) {
+      {{ 'periodCalendar.hint' | translate }}
+    }
+  </p>
+
+  @if (summary(); as s) {
+    <div class="pc__summary">
+      <div class="d-flex justify-content-between align-items-baseline gap-2">
+        <span class="fw-semibold">{{ rangeLabel(range()!) }}</span>
+        <span class="small text-muted">{{
+          'periodCalendar.summary' | translate: { days: s.days, count: s.games }
+        }}</span>
+      </div>
+      @for (r of s.rounds; track r.block.key) {
+        <div class="pc__round">
+          <span class="pc__swatch" [attr.data-comp]="r.block.competition"></span>
+          <span class="flex-grow-1">{{ roundName(r.block) }}</span>
+          @if (r.outsideDays.length > 0) {
+            <span class="pc__warn">
+              <app-icon name="triangle-alert" [size]="14" />
+              {{
+                'periodCalendar.outside'
+                  | translate
+                    : {
+                        count: r.block.total - r.within,
+                        total: r.block.total,
+                        days: outsideLabel(r.outsideDays),
+                      }
+              }}
+            </span>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary py-0"
+              (click)="include(r.block)"
+            >
+              {{ 'periodCalendar.include' | translate }}
+            </button>
+          } @else {
+            <span class="small text-muted">{{
+              'periodCalendar.games' | translate: { count: r.within }
+            }}</span>
+          }
+        </div>
+      }
+      @for (c of s.mixed; track c) {
+        <div class="pc__warn mt-1">
+          <app-icon name="triangle-alert" [size]="14" />
+          {{ 'periodCalendar.mixed' | translate: { competition: competitionName(c) } }}
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -19,11 +19,6 @@ public class AbsenceServiceTests
     private static readonly CancellationToken Ct = CancellationToken.None;
     private static DateTime Future => DateTime.UtcNow.AddDays(2);
 
-    private static readonly (Guid Home, Guid Away)[] Pairs =
-    {
-        (SeedIds.Arsenal, SeedIds.Chelsea),
-        (SeedIds.Liverpool, SeedIds.Newcastle),
-    };
 
     private static AppDbContext CreateContext()
     {
@@ -71,8 +66,8 @@ public class AbsenceServiceTests
             {
                 Competition = Competition.PremierLeague,
                 Phase = MatchPhase.Regular,
-                HomeTeamId = Pairs[i].Home,
-                AwayTeamId = Pairs[i].Away,
+                HomeTeamId = TestSeed.BigSevenPairFor(number, i).Home,
+                AwayTeamId = TestSeed.BigSevenPairFor(number, i).Away,
                 StartsAt = Future.AddHours(i),
             }, SeedIds.AdminUser, Ct);
         }

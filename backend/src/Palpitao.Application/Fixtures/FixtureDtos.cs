@@ -46,6 +46,15 @@ public class FixtureCandidateDto
     public bool IsClassicMatch { get; set; }
     public int SuggestedMultiplier { get; set; } = 1;
     public bool IsAlreadyAddedToRound { get; set; }
+
+    /// <summary>
+    /// The number of another round of the same season that already holds this match (null when
+    /// none): a match can be in one round per season only, so the picker locks it.
+    /// </summary>
+    public int? ExistingRoundNumber { get; set; }
+
+    /// <summary>The part of that round ("10.2" → 2), 0 for a standalone round.</summary>
+    public int? ExistingRoundPart { get; set; }
 }
 
 public class SearchFixturesResponse

@@ -202,53 +202,43 @@
           </button>
         </div>
         <form [formGroup]="searchForm" class="vstack gap-3">
-          <div class="row g-3">
-            <div class="col-6">
-              <app-form-field [label]="'roundForm.startDate' | translate" forId="m-startDate">
-                <div class="input-group input-group-lg">
-                  <span class="input-group-text"
-                    ><app-icon name="calendar-days" [size]="16"
-                  /></span>
+          <app-period-calendar
+            [fixtures]="pool()"
+            [start]="searchStart()"
+            [end]="searchEnd()"
+            [loading]="searching()"
+            (rangeChange)="onPeriod($event)"
+            (visibleChange)="onVisible($event)"
+          />
+          <details class="small">
+            <summary class="text-muted">{{ 'fixtures.typeDates' | translate }}</summary>
+            <div class="row g-3 mt-0">
+              <div class="col-6">
+                <app-form-field [label]="'roundForm.startDate' | translate" forId="m-startDate">
                   <input
                     id="m-startDate"
                     type="date"
                     class="form-control"
                     formControlName="startDate"
                   />
-                </div>
-              </app-form-field>
-            </div>
-            <div class="col-6">
-              <app-form-field
-                [label]="'roundForm.endDate' | translate"
-                forId="m-endDate"
-                [forceError]="searchRangeInvalid() ? ('fixtures.endBeforeStart' | translate) : ''"
-              >
-                <div class="input-group input-group-lg">
-                  <span class="input-group-text"
-                    ><app-icon name="calendar-days" [size]="16"
-                  /></span>
+                </app-form-field>
+              </div>
+              <div class="col-6">
+                <app-form-field
+                  [label]="'roundForm.endDate' | translate"
+                  forId="m-endDate"
+                  [forceError]="searchRangeInvalid() ? ('fixtures.endBeforeStart' | translate) : ''"
+                >
                   <input
                     id="m-endDate"
                     type="date"
                     class="form-control"
                     formControlName="endDate"
                   />
-                </div>
-              </app-form-field>
+                </app-form-field>
+              </div>
             </div>
-          </div>
-          <button
-            type="button"
-            class="btn btn-soft-primary btn-lg w-100"
-            [disabled]="!canSearch() || searching()"
-            (click)="searchFixtures()"
-          >
-            @if (searching()) {
-              <span class="spinner-border spinner-border-sm me-2"></span>
-            }
-            <app-icon name="search" [size]="16" /> {{ 'fixtures.searchButton' | translate }}
-          </button>
+          </details>
         </form>
 
         @if (searched()) {
@@ -256,6 +246,7 @@
           <app-fixture-selection
             [fixtures]="fixtures()"
             [source]="source()"
+            [existing]="r.matches"
             (selectionChange)="onSelection($event)"
           />
           <button

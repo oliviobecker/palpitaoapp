@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Palpitao.Application.Abstractions;
 using Palpitao.Application.Audit;
 using Palpitao.Application.Common.Exceptions;
+using Palpitao.Application.Fixtures;
 using Palpitao.Application.Flavio;
 using Palpitao.Application.Groups;
 using Palpitao.Application.Scoring;
@@ -428,6 +429,7 @@ public class RoundService : IRoundService
         await ValidateTeams(request.HomeTeamId, request.AwayTeamId, ct);
         ValidateManualMultiplier(request.ManualMultiplierOverride, request.ManualMultiplierJustification);
         ValidateLeagueOneLimit(round, competition, request.ManualMultiplierOverride, request.ManualMultiplierJustification, excludeMatchId: null);
+        await EnsureNotInSeasonAsync(round.SeasonId, competition, phase, request.HomeTeamId, request.AwayTeamId, exceptMatchId: null, ct);
 
         var match = new RoundMatch
         {
@@ -470,6 +472,13 @@ public class RoundService : IRoundService
         await ValidateTeams(request.HomeTeamId, request.AwayTeamId, ct);
         ValidateManualMultiplier(request.ManualMultiplierOverride, request.ManualMultiplierJustification);
         ValidateLeagueOneLimit(round, competition, request.ManualMultiplierOverride, request.ManualMultiplierJustification, excludeMatchId: match.Id);
+        // Only a change of who plays what is checked: editing the multiplier of a match must keep
+        // working even when an older duplicate predates the rule.
+        if (match.Competition != competition || match.Phase != phase ||
+            match.HomeTeamId != request.HomeTeamId || match.AwayTeamId != request.AwayTeamId)
+        {
+            await EnsureNotInSeasonAsync(round.SeasonId, competition, phase, request.HomeTeamId, request.AwayTeamId, exceptMatchId: match.Id, ct);
+        }
 
         match.Competition = competition;
         match.Phase = phase;
@@ -693,6 +702,18 @@ public class RoundService : IRoundService
     // -----------------------------------------------------------------------
     // Loading / mapping helpers
     // -----------------------------------------------------------------------
+    /// <summary>One real match, one round per season (see <see cref="SeasonMatchIndex"/>).</summary>
+    private async Task EnsureNotInSeasonAsync(
+        Guid seasonId, Competition competition, MatchPhase phase, Guid homeTeamId, Guid awayTeamId,
+        Guid? exceptMatchId, CancellationToken ct)
+    {
+        var index = await SeasonMatchIndex.LoadAsync(_db, seasonId, ct);
+        if (index.Find(competition, phase, homeTeamId, awayTeamId, exceptMatchId) is not null)
+        {
+            throw new BusinessRuleException("match.alreadyInSeason");
+        }
+    }
+
     private async Task<Round> LoadRoundWithMatches(Guid roundId, CancellationToken ct)
     {
         var groupId = await _current.GetGroupIdAsync(ct);

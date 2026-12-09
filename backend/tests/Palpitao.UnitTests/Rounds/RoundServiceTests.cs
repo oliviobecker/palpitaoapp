@@ -505,4 +505,62 @@ public class RoundServiceTests
         var roundDto = await service.GetByIdAsync(round.Id, Ct);
         Assert.Equal(2, roundDto.Matches.Count(m => m.Competition == Competition.LeagueOne));
     }
+
+    // --- One match, one round per season -----------------------------------
+    [Fact]
+    public async Task AddMatch_refuses_a_match_already_in_another_round_of_the_season()
+    {
+        using var db = CreateContext();
+        var service = CreateService(db);
+        var first = await CreateDraftRound(service, 1);
+        var second = await CreateDraftRound(service, 2);
+        var kickoff = new DateTime(2025, 8, 10, 14, 0, 0, DateTimeKind.Utc);
+        await service.AddMatchAsync(first.Id, Match(SeedIds.Arsenal, SeedIds.Chelsea, kickoff), ActingUser, Ct);
+
+        var ex = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            service.AddMatchAsync(second.Id, Match(SeedIds.Arsenal, SeedIds.Chelsea, kickoff.AddDays(3)), ActingUser, Ct));
+        Assert.Equal("match.alreadyInSeason", ex.Key);
+
+        // Nor twice in the same round.
+        var same = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            service.AddMatchAsync(first.Id, Match(SeedIds.Arsenal, SeedIds.Chelsea, kickoff), ActingUser, Ct));
+        Assert.Equal("match.alreadyInSeason", same.Key);
+
+        // The return leg, or the same pair in another competition, is a different match.
+        await service.AddMatchAsync(second.Id, Match(SeedIds.Chelsea, SeedIds.Arsenal, kickoff), ActingUser, Ct);
+        await service.AddMatchAsync(second.Id, Match(SeedIds.Arsenal, SeedIds.Chelsea, kickoff, Competition.FACup), ActingUser, Ct);
+    }
+
+    [Fact]
+    public async Task UpdateMatch_refuses_turning_a_match_into_one_held_elsewhere_but_edits_it_otherwise()
+    {
+        using var db = CreateContext();
+        var service = CreateService(db);
+        var first = await CreateDraftRound(service, 1);
+        var second = await CreateDraftRound(service, 2);
+        var kickoff = new DateTime(2025, 8, 10, 14, 0, 0, DateTimeKind.Utc);
+        await service.AddMatchAsync(first.Id, Match(SeedIds.Arsenal, SeedIds.Chelsea, kickoff), ActingUser, Ct);
+        var other = await service.AddMatchAsync(second.Id, Match(SeedIds.Liverpool, SeedIds.Newcastle, kickoff), ActingUser, Ct);
+
+        var ex = await Assert.ThrowsAsync<BusinessRuleException>(() => service.UpdateMatchAsync(other.Id, new UpdateMatchRequest
+        {
+            Competition = Competition.PremierLeague,
+            Phase = MatchPhase.Regular,
+            HomeTeamId = SeedIds.Arsenal,
+            AwayTeamId = SeedIds.Chelsea,
+            StartsAt = kickoff,
+        }, ActingUser, Ct));
+        Assert.Equal("match.alreadyInSeason", ex.Key);
+
+        // Moving its own kickoff is fine.
+        var moved = await service.UpdateMatchAsync(other.Id, new UpdateMatchRequest
+        {
+            Competition = Competition.PremierLeague,
+            Phase = MatchPhase.Regular,
+            HomeTeamId = SeedIds.Liverpool,
+            AwayTeamId = SeedIds.Newcastle,
+            StartsAt = kickoff.AddDays(1),
+        }, ActingUser, Ct);
+        Assert.Equal(kickoff.AddDays(1), moved.StartsAt);
+    }
 }

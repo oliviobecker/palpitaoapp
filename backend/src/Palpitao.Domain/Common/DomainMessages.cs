@@ -189,6 +189,9 @@ public static class DomainMessages
             ["match.phaseRequired"] = ("A fase é obrigatória.", "The phase is required."),
             ["match.dateRequired"] = ("A data/hora do jogo é obrigatória.", "The match date/time is required."),
             ["match.sameTeam"] = ("Mandante e visitante não podem ser o mesmo time.", "Home and away cannot be the same team."),
+            ["match.alreadyInSeason"] = (
+                "Esse jogo já está em outra rodada desta temporada.",
+                "This match is already in another round of this season."),
             ["match.multiplierJustificationRequired"] = ("É necessário justificar o multiplicador manual.", "A justification is required for the manual multiplier."),
             ["match.leagueOneSingle"] = (
                 "A rodada não pode ter mais de um jogo da League One sem override manual justificado.",

@@ -73,7 +73,7 @@
       <div
         class="card mb-2"
         [class.border-primary]="selected().has(f.externalId)"
-        [class.opacity-50]="f.isAlreadyAddedToRound"
+        [class.opacity-50]="f.isAlreadyAddedToRound || lockedElsewhere(f)"
       >
         <div class="card-body py-2">
           <div class="d-flex align-items-start gap-2">
@@ -82,7 +82,8 @@
               class="form-check-input mt-1"
               style="transform: scale(1.4)"
               [checked]="selected().has(f.externalId)"
-              [disabled]="f.isAlreadyAddedToRound"
+              [disabled]="f.isAlreadyAddedToRound || lockedElsewhere(f)"
+              [attr.aria-label]="f.homeTeamName + ' x ' + f.awayTeamName"
               (change)="toggle(f.externalId)"
             />
             <div class="flex-grow-1">
@@ -102,6 +103,12 @@
                 }
                 @if (f.isAlreadyAddedToRound) {
                   <span class="badge badge-soft">{{ 'fixtures.alreadyAdded' | translate }}</span>
+                } @else if (lockedElsewhere(f)) {
+                  <span class="badge badge-soft">{{
+                    'fixtures.inOtherRound'
+                      | translate
+                        : { round: (f.existingRoundNumber | roundLabel: f.existingRoundPart ?? 0) }
+                  }}</span>
                 }
               </div>
               <div class="small text-muted">{{ f.startsAt | localDate: 'dd/MM/yyyy HH:mm' }}</div>
@@ -116,6 +123,12 @@
         </div>
       </div>
     }
+  }
+
+  @if (mixedLabel(); as mixed) {
+    <div class="alert alert-warning py-2 small mt-2 mb-0" role="status">
+      {{ 'fixtures.mixedWarning' | translate: { list: mixed } }}
+    </div>
   }
 
   @if (leagueOneConflict()) {

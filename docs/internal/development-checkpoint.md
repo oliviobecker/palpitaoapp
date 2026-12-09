@@ -554,6 +554,19 @@ and `verify.sql` asserts the result (`reset-scoring.sql` undoes the scoring).
 
 ## 9. Files changed this session (highlights)
 
+**Period calendar and one match per season (branch `claude/calendar-rounds-selection-9c47fc`).**
+Backend: `Fixtures/SeasonMatchIndex` (a season's held matches, by provider id or competition +
+phase + canonical home/away, cancelled rounds excluded); the search flags `ExistingRoundNumber/Part`,
+import/add/edit refuse a match held by another round (`match.alreadyInSeason`); test helpers use
+`TestSeed.NeutralPairFor` / `BigSevenPairFor` so built seasons never repeat a pairing. Frontend:
+`shared/components/period-calendar` (lanes per competition, tap snapping, suggested windows,
+partial-round "Include", R-markers; pure logic + spec in `period-calendar.util.ts`), competition
+palette `--comp-*` in `styles.scss`, `FixtureSearchStore` now a pool of fetched weeks filtered by
+period (no search button), locked "Already in round N" fixtures, mixed-matchday notice +
+confirmation on save/import (`mixedMatchdays`). No migration. The calendar sees only what the
+provider returns: until OneFootball's `loadmore` paging ships (commit `efe48a9` on
+`claude/busy-northcutt-b89c71`), months beyond the first 2–3 weeks stay sparse.
+
 **Competition matchday on matches (branch `claude/rodada-numero-listagem-b2f1e6`).** Backend:
 `RoundMatch.CompetitionMatchday` (`int?`, migration `20261209213739_AddRoundMatchCompetitionMatchday`),
 pure `Fixtures/CompetitionMatchdayParser` ("Matchday 15", "Regular Season - 15", "Third round" → 3;

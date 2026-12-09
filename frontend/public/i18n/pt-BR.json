@@ -535,6 +535,43 @@
       "Championship": "Championship",
       "LeagueOne": "League One",
       "FifaWorldCup": "Copa do Mundo FIFA"
+    },
+    "inOtherRound": "Já está na rodada {{round}}",
+    "mixedWarning": "Você escolheu jogos de mais de uma rodada da mesma competição: {{list}}.",
+    "mixedConfirmTitle": "Rodadas misturadas",
+    "mixedConfirm": "Os jogos vêm de mais de uma rodada da mesma competição: {{list}}. Salvar mesmo assim?",
+    "mixedConfirmOk": "Salvar mesmo assim",
+    "typeDates": "Digitar as datas"
+  },
+  "periodCalendar": {
+    "title": "Período da rodada",
+    "prevMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "suggestions": "Sugestões: próximas janelas de jogos",
+    "games": "{{count}} jogo(s)",
+    "legendRound": "rodada já criada",
+    "hint": "Toque num dia: o período se ajusta às rodadas que têm jogos nele.",
+    "loading": "Carregando os jogos do mês…",
+    "noFixtures": "Nenhum jogo encontrado nestas semanas. Escolha o período tocando nos dias.",
+    "noteNoGames": "Sem jogos em {{day}}. Toque no dia final.",
+    "noteStartsEarlier": "Começa {{day}}, quando começa(m) {{rounds}}.",
+    "noteSuggestedEnd": "Fim sugerido: {{day}}, último jogo dessas rodadas. Toque em outro dia para mudar.",
+    "noteStartMoved": "Início ajustado para {{day}}.",
+    "noteEndSnapped": "Fim ajustado para {{day}}, último jogo de {{rounds}}.",
+    "noteEndMoved": "Fim em {{day}}.",
+    "onlyThisDay": "Usar só {{day}}",
+    "summary": "{{days}} dia(s) · {{count}} jogo(s)",
+    "outside": "{{count}} de {{total}} jogos fora ({{days}})",
+    "include": "Incluir",
+    "mixed": "O período tem mais de uma rodada de {{competition}}.",
+    "dayGames": "{{round}}: {{count}} jogo(s)",
+    "noGames": "sem jogos",
+    "short": {
+      "PremierLeague": "PL",
+      "Championship": "CH",
+      "LeagueOne": "L1",
+      "FACup": "FA",
+      "FifaWorldCup": "Copa"
     }
   },
   "roundDetail": {

@@ -121,6 +121,12 @@ public class FixtureImportService : IFixtureImportService
             ? await _config.GetRuleSetForRoundAsync(ruleRoundId, ct)
             : null;
 
+        // Matches already in another round of the season are locked in the picker.
+        var seasonId = request.RoundId is Guid seasonRoundId
+            ? await _db.Rounds.Where(r => r.Id == seasonRoundId).Select(r => (Guid?)r.SeasonId).FirstOrDefaultAsync(ct)
+            : request.SeasonId;
+        var seasonMatches = seasonId is Guid sid ? await SeasonMatchIndex.LoadAsync(_db, sid, ct) : null;
+
         foreach (var c in candidates.OfType<FixtureCandidateDto>())
         {
             c.IsClassicMatch = FootballReference.IsClassicPair(c.HomeTeamName, c.AwayTeamName);
@@ -130,6 +136,10 @@ public class FixtureImportService : IFixtureImportService
             c.SuggestedMultiplier = _scoring.GetMultiplier(ruleSet, c.Competition, c.Phase, c.IsClassicMatch);
             c.Source = string.IsNullOrWhiteSpace(c.Source) ? _provider.SourceName : c.Source;
             c.IsAlreadyAddedToRound = existingKeys.Contains(MatchKey(c.HomeTeamName, c.AwayTeamName, c.StartsAt));
+            var holder = seasonMatches?.Find(
+                c.Competition, c.Phase, c.HomeTeamName, c.AwayTeamName, c.ExternalId, exceptRoundId: request.RoundId);
+            c.ExistingRoundNumber = holder?.Number;
+            c.ExistingRoundPart = holder?.Part;
         }
 
         var ordered = candidates
@@ -222,6 +232,18 @@ public class FixtureImportService : IFixtureImportService
             if (!TournamentRules.IsPhaseAllowed(season.TournamentType, item.Phase))
             {
                 throw new BusinessRuleException("tournament.phaseNotAllowed");
+            }
+        }
+
+        // One real match, one round per season: a fixture already in another round is refused
+        // (the picker locks it, so this only fires on a stale screen or a crafted request).
+        var seasonMatches = await SeasonMatchIndex.LoadAsync(_db, round.SeasonId, ct);
+        foreach (var item in selected)
+        {
+            if (seasonMatches.Find(item.Competition, item.Phase, item.HomeTeamName, item.AwayTeamName,
+                    item.ExternalId, exceptRoundId: round.Id) is not null)
+            {
+                throw new BusinessRuleException("match.alreadyInSeason");
             }
         }
 
